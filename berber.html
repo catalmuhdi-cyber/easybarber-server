@@ -680,7 +680,7 @@ var API={
  getBookings:function(silent){return apiFetch("/barber/bookings",null,null,silent)},
  createBooking:function(b){return apiFetch("/barber/bookings","POST",{booking:b})},
  bookingAction:function(id,action){return apiFetch("/bookings/"+encodeURIComponent(id)+"/"+action,"POST",{},false,25000)},
- health:function(){return apiFetch("/health",null,null,true,20000)},
+ health:function(ms){return apiFetch("/health",null,null,true,ms||20000)},
  getMessages:function(silent){return apiFetch("/messages",null,null,silent)},
  postMessage:function(m){return apiFetch("/messages","POST",m)},
  putServices:function(services){return apiFetch("/barber/services","PUT",{services:services})},
@@ -720,15 +720,24 @@ function apiGuard(promise){return promise.catch(function(err){
  else if(err&&err.status===409){toast(t("slotFull"))}
  else{toast(t("serverErr"))}
  throw err})}
-var _refreshP=null,_refreshQueued=false,_lastRefreshAt=0;
-function refreshFromServer(silent,light){if(!apiOn()||!S.token)return Promise.resolve(false);
- if(_refreshP){_refreshQueued=true;return _refreshP.then(function(){return refreshFromServer(silent,light)})}
+var _refreshP=null,_refreshQueued=false,_lastRefreshAt=0,_recentActs={};
+/* queue=true only for an explicit post-action refresh: polling (every 4s)
+   merely joins the in-flight refresh, so a slow server can never chain
+   refresh after refresh and starve a button press forever. */
+function refreshFromServer(silent,light,queue){if(!apiOn()||!S.token)return Promise.resolve(false);
+ if(_refreshP){if(queue)_refreshQueued=true;return _refreshP}
  var before=JSON.stringify([S.bookings,S.messages,myShop()]);
  var jobs=light?[Promise.resolve(null),API.getBookings(silent),API.getMessages(silent)]
                :[API.getShop(silent),API.getBookings(silent),API.getMessages(silent)];
  _refreshP=Promise.all(jobs).then(function(r){
   if(r[0]&&r[0].shop){mergeShop(r[0].shop);ui.barberShop=r[0].shop.id}
-  if(r[1]&&Array.isArray(r[1].bookings))S.bookings=r[1].bookings.map(normBooking);
+  if(r[1]&&Array.isArray(r[1].bookings)){var nowMs=Date.now();
+   S.bookings=r[1].bookings.map(normBooking).map(function(b){
+    /* a refresh that started before approve/reject/cancel landed must not
+       resurrect the old status on the card */
+    var ra=_recentActs[b.id];
+    if(ra){if(ra.until<nowMs||b.status===ra.status)delete _recentActs[b.id];else b.status=ra.status}
+    return b})}
   if(r[2]&&Array.isArray(r[2].messages)){var temps=S.messages.filter(function(m){return m._tmp});
    S.messages=r[2].messages.map(normMessage);
    temps.forEach(function(tm){var dup=S.messages.some(function(m){return m.bookingId===tm.bookingId&&m.from===tm.from&&m.text===tm.text&&Math.abs(m.date-tm.date)<120000});
@@ -1165,40 +1174,53 @@ function barberAct(id,st){var b=booking(id);if(!b)return;
  ui._actBusy[id]=st;
  function rerender(){if(ui.screen!=="barber")return;if(ui.thread)renderKeepChat();else render()}
  rerender(); /* spinner + disabled buttons immediately */
- function done(){delete ui._actBusy[id];rerender()}
- function succeed(r){if(r&&r.booking){var nb=normBooking(r.booking);
+ /* The busy lock ALWAYS clears: success, error, 401/404/409, and even a
+    watchdog if a request somehow never settles. No hanging "İşleniyor". */
+ var settled=false,watchdog=setTimeout(function(){
+  if(settled)return;settled=true;
+  delete ui._actBusy[id];rerender();toast(t("serverErr"));
+  refreshFromServer(true,true,true).then(function(){rerender()})},65000);
+ function done(){clearTimeout(watchdog);delete ui._actBusy[id];rerender()}
+ function refreshAfter(){refreshFromServer(true,true,true).then(function(){rerender()})}
+ function succeed(r){if(settled){/* late answer after watchdog: still apply it */
+   var late=booking(id);if(late&&late.status!==st){late.status=st;save();rerender()}return}
+  settled=true;
+  if(r&&r.booking){var nb=normBooking(r.booking);
    var i=S.bookings.findIndex(function(x){return x.id===nb.id});
-   if(i>=0)S.bookings[i]=nb;else S.bookings.push(nb)}
+   if(i>=0)S.bookings[i]=nb;else S.bookings.push(nb);
+   var cur2=booking(id);if(cur2)cur2.status=st}
   else{var cur=booking(id);if(cur)cur.status=st}
-  save();toast(t(st));done();autoRefresh(true)}
- function fail(err){
-  if(err&&err.status===401){delete ui._actBusy[id];sessionExpired();return}
-  if(err&&err.status===404){refreshFromServer(true,true).then(function(){
-    if(ui.screen!=="barber")return;toast(t("bookingNotFound"));done()});return}
-  if(err&&err.status===409){refreshFromServer(true,true).then(function(){
-    if(ui.screen!=="barber")return;var cur=booking(id);
-    if(cur&&cur.status===st){toast(t(st))}else{toast(t("slotFull"))}
-    done()});return}
-  toast(t("serverErr"));done();autoRefresh(true)}
+  _recentActs[id]={status:st,until:Date.now()+20000};
+  save();toast(t(st));done(); /* card updates/removes right now */
+  refreshAfter()}
+ function fail(err){if(settled)return;settled=true;
+  if(err&&err.status===401){done();sessionExpired();return}
+  if(err&&err.status===404){/* stale card: drop it now, refresh behind it */
+   S.bookings=S.bookings.filter(function(x){return x.id!==id});
+   save();toast(t("bookingNotFound"));done();refreshAfter();return}
+  if(err&&err.status===409){done(); /* unlock first, never wait on refresh */
+   refreshFromServer(true,true,true).then(function(){
+    var cur=booking(id);
+    if(cur&&cur.status===st){_recentActs[id]={status:st,until:Date.now()+20000};toast(t(st))}
+    else toast(t("slotFull"));
+    rerender()});return}
+  toast(t("serverErr"));done();refreshAfter()}
  function attempt(retried){
   return API.bookingAction(id,action).then(succeed,function(err){
    var network=!err||!err.status; /* timeout / offline / server asleep */
-   if(network&&!retried){
-    /* wake the server, then retry the same approve/reject exactly once */
-    return API.health().catch(function(){}).then(function(){
+   if(network&&!retried&&!settled){
+    /* wake the server, then retry the same action exactly once */
+    return API.health(8000).catch(function(){}).then(function(){
      return new Promise(function(res){setTimeout(res,1200)})})
      .then(function(){return attempt(true)})}
-   fail(err)})}
- /* use the booking id/status from the latest refresh; polling is every 4s,
-    so only refresh first when the list is actually stale */
- var fresh=Date.now()-_lastRefreshAt<10000;
- var prep=fresh?Promise.resolve(true):refreshFromServer(true,true);
- prep.then(function(){
-  if(ui.screen!=="barber"||!S.token){delete ui._actBusy[id];return} /* 401 already handled */
-  var cur=booking(id);
-  if(!cur){toast(t("bookingNotFound"));done();return}
-  if(cur.status===st){toast(t(st));done();return}
-  attempt(false)}).catch(function(err){fail(err)})}
+   fail(err)}).catch(function(err){ /* finally: lock can never survive */
+    if(ui._actBusy&&ui._actBusy[id]===st){clearTimeout(watchdog);delete ui._actBusy[id];rerender()}
+    fail(err)})}
+ /* Send the action IMMEDIATELY. Never wait for a list refresh first: a slow
+    or queued refresh used to leave the button on "İşleniyor" forever while
+    the cancel/reject was never even sent. The server validates the id. */
+ if(b.status===st){settled=true;toast(t(st));done();return}
+ attempt(false)}
 function viewToday(){var sh=myShop();
  var list=shopBookings(sh.id,todayStr()).filter(function(b){return b.status!=="cancelled"&&b.status!=="rejected"});
  var pending=pendingBookings();
