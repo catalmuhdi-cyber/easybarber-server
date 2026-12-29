@@ -104,7 +104,9 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "GET" && (p === "/" || p === "/musteri" || p === "/berber")) {
       if (p === "/") return send(res, 200, { ok: true, app: "EasyBarber Server",
         customer: "/musteri", barber: "/berber", health: "/health" });
-      const file = path.join(__dirname, "public", p === "/musteri" ? "musteri.html" : "berber.html");
+      const name = p === "/musteri" ? "musteri.html" : "berber.html";
+      let file = path.join(__dirname, "public", name);
+      if (!fs.existsSync(file)) file = path.join(__dirname, name);
       if (fs.existsSync(file)) {
         res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
         return res.end(fs.readFileSync(file));
