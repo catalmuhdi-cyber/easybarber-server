@@ -367,14 +367,36 @@ html,body{overflow-x:clip}
    EasyBarber MÜŞTERİ — SUNUCU BAĞLANTI YERİ / SERVER CONNECTION
    ------------------------------------------------------------
    Uygulama ilk açılışta aşağıdaki sunucuya otomatik bağlanır.
-   Profil ekranından sunucu adresi değiştirilebilir veya silinebilir;
-   adres silinirse uygulama bu cihazda (localStorage) çalışır.
+   Profil ekranından sunucu adresi değiştirilebilir; adres boş veya
+   yanlışsa uygulama sessizce bu cihazda çalışmaz, aşağıdaki
+   varsayılan sunucuya geri döner.
    Beklenen uçlar: GET /shops · POST /bookings
    GET /customers/me/bookings · POST /bookings/:id/cancel
    GET /messages · POST /messages
    ============================================================ */
 const EASYBARBER_API_BASE_URL = "https://easybarber-server.onrender.com";
-function apiBase(){try{var v=localStorage.getItem("easybarber_api_base_url");if(v!==null)return v.replace(/\/+$/,"")}catch(e){}return (EASYBARBER_API_BASE_URL||"").replace(/\/+$/,"")}
+/* Normalize a saved/typed server address. Returns "" for empty or invalid
+   values; strips app-page paths (…/musteri, …/berber) pasted by mistake and
+   any path on the known EasyBarber server (its API lives at the root). */
+function normalizeApiBase(v){
+ if(v==null)return "";
+ v=String(v).trim();if(!v)return "";
+ if(!/^https?:\/\//i.test(v))v="https://"+v;
+ try{var u=new URL(v);
+  if(u.protocol!=="http:"&&u.protocol!=="https:")return "";
+  if(!u.hostname||(u.hostname.indexOf(".")<0&&u.hostname!=="localhost"))return "";
+  var path=u.pathname.replace(/\/+$/,"").replace(/\/(musteri|berber|admin|index\.html?)$/i,"");
+  if(u.hostname==="easybarber-server.onrender.com")path="";
+  return u.protocol+"//"+u.host+path;
+ }catch(e){return ""}}
+function apiBase(){
+ try{var v=localStorage.getItem("easybarber_api_base_url");
+  if(v!==null){var n=normalizeApiBase(v);
+   if(n){if(n!==v){try{localStorage.setItem("easybarber_api_base_url",n)}catch(e){}}return n}
+   /* empty/wrong saved address: heal it — never silently local-only */
+   try{localStorage.removeItem("easybarber_api_base_url")}catch(e){}}
+ }catch(e){}
+ return EASYBARBER_API_BASE_URL}
 function apiOn(){return !!apiBase()}
 /* Free Render servers sleep when idle and take ~50s to wake. A slow request is
    NOT an error: show "server waking" after 2.5s, wait up to 60s, retry once,
@@ -391,19 +413,25 @@ function apiFetch(path,opts){return apiFetchTry(path,opts||{},0)}
 function apiFetchTry(path,opts,attempt){
  serverState.pending++;
  var wake=opts._quiet?null:setTimeout(function(){if(serverState.pending>0)setServerStatus("waking")},2500);
- var o={},k;for(k in opts)if(k!=="_retry"&&k!=="_quiet")o[k]=opts[k];
+ var o={},k;for(k in opts)if(k!=="_retry"&&k!=="_quiet"&&k!=="_timeout")o[k]=opts[k];
  o.headers=Object.assign({"Content-Type":"application/json"},opts.headers||{});
  try{o.cache="no-store"}catch(e){}
- var ctrl=null,timer=null;
- if(window.AbortController){ctrl=new AbortController();o.signal=ctrl.signal;
-  timer=setTimeout(function(){try{ctrl.abort()}catch(e){}},60000)}
- function done(){serverState.pending=Math.max(0,serverState.pending-1);if(wake)clearTimeout(wake);if(timer)clearTimeout(timer)}
- return fetch(apiBase()+path,o).then(function(r){
+ var ctrl=null,timer=null,doneFlag=false;
+ if(window.AbortController){ctrl=new AbortController();o.signal=ctrl.signal}
+ /* hard timeout race: the promise ALWAYS settles, even if fetch or the
+    response body hangs, so no button/spinner can spin forever */
+ var timeoutMs=opts._timeout||60000;
+ function done(){if(doneFlag)return;doneFlag=true;
+  serverState.pending=Math.max(0,serverState.pending-1);if(wake)clearTimeout(wake);if(timer)clearTimeout(timer)}
+ var fetchP=fetch(apiBase()+path,o).then(function(r){
   return r.text().then(function(txt){var d={};try{d=txt?JSON.parse(txt):{}}catch(e){}
-   done();
    if(!r.ok){var err=new Error((d&&d.error)||("HTTP "+r.status));err.status=r.status;err.body=d;throw err}
-   setServerStatus("online");return d});
- }).catch(function(err){
+   setServerStatus("online");try{d._httpStatus=r.status}catch(e){}return d});
+ });
+ var timeoutP=new Promise(function(_,reject){
+  timer=setTimeout(function(){if(ctrl){try{ctrl.abort()}catch(e){}}
+   var err=new Error("timeout");err.timeout=true;reject(err)},timeoutMs)});
+ return Promise.race([fetchP,timeoutP]).then(function(d){done();return d}).catch(function(err){
   done();
   var retryable=!err.status||err.status===429||err.status===502||err.status===503||err.status===504;
   if(retryable&&opts._retry!==false&&attempt<1){setServerStatus("waking");
@@ -438,22 +466,53 @@ function normMessage(m){m=Object.assign({},m);m.id=safeId(m.id);m.bookingId=safe
 var API={
  getShops:function(){return apiFetch("/shops")},
  health:function(){return apiFetch("/health")},
- myBookingsFor:function(phone,quiet){return apiFetch("/customers/me/bookings?phone="+encodeURIComponent(phone||""),quiet?{_retry:false,_quiet:true}:undefined)},
+ myBookingsFor:function(phone,quiet,extra){var o=quiet?{_retry:false,_quiet:true}:{};if(extra)for(var k in extra)o[k]=extra[k];
+  return apiFetch("/customers/me/bookings?phone="+encodeURIComponent(phone||""),o)},
  myBookings:function(quiet){return API.myBookingsFor(S.customer?S.customer.phone:"",quiet)},
  getMessages:function(quiet){return apiFetch("/messages?phone="+encodeURIComponent(S.customer?S.customer.phone:""),quiet?{_retry:false,_quiet:true}:undefined)},
  /* POSTs are retried safely: if the answer was lost, first check whether the
     server already stored it (same client id) instead of creating a duplicate. */
- createBooking:function(b){var payload=Object.assign({},b);delete payload.syncPending;delete payload.cancelPending;
-  var send=function(){return apiFetch("/bookings",{method:"POST",body:JSON.stringify(payload),_retry:false})};
-  return send().catch(function(err){if(err.status)throw err;
-   return API.myBookingsFor(b.phone).then(function(d){var list=Array.isArray(d)?d:(d.bookings||[]);
-    var found=list.filter(function(x){return x.id===b.id})[0];
-    return found?{booking:found}:send()})})},
- cancelBooking:function(id,phone){var send=function(){return apiFetch("/bookings/"+encodeURIComponent(id)+"/cancel",{method:"POST",body:"{}",_retry:false})};
-  return send().catch(function(err){if(err.status)throw err;
-   return API.myBookingsFor(phone).then(function(d){var list=Array.isArray(d)?d:(d.bookings||[]);
+ createBooking:function(b){
+  /* explicit payload matching the server: shopId shop1/shop2, stable
+     serviceId (svc-hair/…), YYYY-MM-DD date, HH:MM time, digits-only phone */
+  var payload={id:b.id,shopId:b.shopId,serviceId:fixServiceId(b),serviceName:b.serviceName,
+   price:+b.price||0,dur:+b.dur||30,date:b.date,time:b.time,name:b.name,
+   phone:String(b.phone||"").replace(/\D/g,""),status:"pending",created:b.created||Date.now()};
+  if(payload.serviceId)b.serviceId=payload.serviceId;
+  var send=function(){return apiFetch("/bookings",{method:"POST",body:JSON.stringify(payload),_retry:false,_timeout:60000})};
+  function verify(id,tries){
+   return API.myBookingsFor(payload.phone,false,{_retry:false,_timeout:20000,_quiet:true}).then(function(d){
+    var list=Array.isArray(d)?d:(d.bookings||[]);
     var found=list.filter(function(x){return x.id===id})[0];
-    return found&&normStatus(found.status)==="cancelled"?{booking:found}:send()})})},
+    if(found)return{booking:found,verified:true};
+    if(tries>0)return new Promise(function(res){setTimeout(res,900)}).then(function(){return verify(id,tries-1)});
+    var err=new Error("booking not verified on server");err.verifyFailed=true;throw err})}
+  function accept(d){
+   var sb=d&&d.booking;
+   if(!sb||!sb.id){var err=new Error("server returned no booking id");err.noBookingId=true;throw err}
+   return verify(sb.id,1).then(function(v){v.httpStatus=d._httpStatus;return v})}
+  return send().then(accept).catch(function(err){
+   if(err.status)throw err;
+   /* answer lost / unverified: check the server before re-sending the
+      same client id, so a stored booking is never duplicated */
+   return API.myBookingsFor(payload.phone,false,{_retry:false,_timeout:20000,_quiet:true}).then(function(d){
+    var list=Array.isArray(d)?d:(d.bookings||[]);
+    var found=list.filter(function(x){return x.id===b.id})[0];
+    if(found)return{booking:found,verified:true};
+    if(err.verifyFailed||err.noBookingId)throw err;
+    return send().then(accept)},
+   function(){throw err})})},
+ /* Cancel: 20s timeout per attempt, ONE retry. If the first answer was lost
+    (timeout/network), check the server state before re-sending so an
+    already-cancelled booking counts as success instead of an error. */
+ cancelBooking:function(id,phone){var send=function(){return apiFetch("/bookings/"+encodeURIComponent(id)+"/cancel",{method:"POST",body:"{}",_retry:false,_timeout:45000})};
+  return send().catch(function(err){
+   if(err.status&&err.status!==429&&err.status<500)throw err;
+   return API.myBookingsFor(phone,false,{_retry:false,_timeout:12000}).then(function(d){
+    var list=Array.isArray(d)?d:(d.bookings||[]);
+    var found=list.filter(function(x){return x.id===id})[0];
+    return found&&normStatus(found.status)==="cancelled"?{booking:found}:send()},
+   function(){return send()})})},
  sendMessage:function(m){var payload={id:m.id,bookingId:m.bookingId,shopId:m.shopId||"",from:m.from,text:m.text,phone:m.phone||(S.customer?S.customer.phone:"")};
   var send=function(){return apiFetch("/messages",{method:"POST",body:JSON.stringify(payload),_retry:false})};
   return send().catch(function(err){if(err.status)throw err;
@@ -482,10 +541,17 @@ function apiSync(opts){opts=opts||{};
  if(S.customer&&S.customer.phone){
   jobs.push(API.myBookings().then(function(d){
    var list=Array.isArray(d)?d:d.bookings;if(!list)return;
-   var server=list.map(normBooking),ids={};
-   server.forEach(function(sb){ids[sb.id]=1;var lb=booking(sb.id);
-    if(lb&&lb.cancelPending){sb.status="cancelled";sb.cancelPending=true}});
-   S.bookings=server.concat(S.bookings.filter(function(b){return !ids[b.id]&&b.syncPending}))}));
+   var server=list.map(normBooking),ids={};_bookingsChecked=true;
+   server.forEach(function(sb){sb.serverConfirmed=true;ids[sb.id]=1;var lb=booking(sb.id);
+    if(lb&&lb.cancelPending){sb.cancelPending=true;if(lb.status==="cancelled")sb.status="cancelled"}});
+   S.bookings=server.concat(S.bookings.filter(function(b){
+    if(ids[b.id])return false;
+    if(b.syncPending)return true;
+    if(b.serverConfirmed&&S.customer&&b.phone!==S.customer.phone)return true;
+    /* stuck booking from an older version / local-only spell: it never
+       reached the server, so queue it again instead of dropping it */
+    if(isRescuableBooking(b)){b.syncPending=true;return true}
+    return false}))}));
   jobs.push(API.getMessages().then(function(d){
    var list=Array.isArray(d)?d:d.messages;if(!list)return;
    var seen={},server=[];
@@ -500,49 +566,128 @@ function apiSync(opts){opts=opts||{};
  }
  function finish(ok){_syncPromise=null;save();
   if(JSON.stringify([S.shops,S.bookings,S.messages,S.reviews])!==before)render();
-  if(ok)flushPending();
+  flushPending();
   return ok}
  /* wait for every job (and its retry) before deciding success/error */
  _syncPromise=Promise.all(jobs.map(function(j){return j.then(function(){return true},function(){return false})}))
   .then(function(results){var ok=results.every(function(r){return r});
+   if(!results.some(function(r){return r}))maybeHealApiBase();
    var done=finish(ok);if(!ok&&!opts.silent)serverErrorToast();return done});
  return _syncPromise}
 /* ---- pending queue: bookings / cancels / messages that could not reach the server yet ---- */
-function syncBooking(b){if(!apiOn()){b.syncPending=false;return Promise.resolve(true)}
- return API.createBooking(b).then(function(d){b.syncPending=false;
-   if(d&&d.booking&&b.status!=="cancelled")b.status=normStatus(d.booking.status);
+var cancelBusy={},bookingSyncBusy={},_bookingsChecked=false;
+/* A local booking the server has never confirmed (older version, empty or
+   wrong saved server address, lost error) must be sent again — visibly. */
+function isRescuableBooking(b){
+ if(!b||b.serverConfirmed||b.syncPending)return false;
+ if(b.status!=="pending"&&b.status!=="approved")return false;
+ var sh=shop(b.shopId);if(sh&&sh.localOnly)return false;
+ if(!sh&&b.shopId!=="shop1"&&b.shopId!=="shop2")return false;
+ if(String(b.phone||"").replace(/\D/g,"").length<10)return false;
+ if(b.date<todayStr())return false;
+ if(b.date===todayStr()&&mins(b.time)<(new Date().getHours()*60+new Date().getMinutes())-15)return false;
+ return true}
+/* Map a booking to the server's stable service ids. Older local seed shops
+   carried random service ids the server rejects, silently losing bookings. */
+function fixServiceId(b){
+ var sh=shop(b.shopId),known=(b.shopId==="shop1"||b.shopId==="shop2");
+ if(sh&&sh.services){
+  for(var i=0;i<sh.services.length;i++)
+   if(sh.services[i].id===b.serviceId&&(!known||/^svc-/.test(b.serviceId||"")))return b.serviceId;
+  var names=[b.serviceName&&b.serviceName.tr,b.serviceName&&b.serviceName.en,b.serviceName&&b.serviceName.ar].filter(Boolean);
+  for(var j=0;j<sh.services.length;j++){var sv=sh.services[j];
+   if((!known||/^svc-/.test(sv.id))&&names.some(function(n){return sv.name&&(sv.name.tr===n||sv.name.en===n||sv.name.ar===n)}))return sv.id}}
+ var n=((b.serviceName&&(b.serviceName.tr||b.serviceName.en))||"").toLowerCase();
+ if(n.indexOf("saç + sakal")>=0||n.indexOf("hair + beard")>=0)return "svc-both";
+ if(n.indexOf("çocuk")>=0||n.indexOf("kids")>=0)return "svc-kids";
+ if(n.indexOf("sakal")>=0||n.indexOf("beard")>=0)return "svc-beard";
+ if(n.indexOf("saç")>=0||n.indexOf("hair")>=0)return "svc-hair";
+ return b.serviceId||"svc-hair"}
+/* If a saved custom address answers nothing at all but the default
+   EasyBarber server is up, fall back to the default and flush the queue. */
+var _healBusy=false,_healLast=0;
+function maybeHealApiBase(){
+ if(_healBusy||apiBase()===EASYBARBER_API_BASE_URL)return;
+ if(Date.now()-_healLast<300000)return;
+ _healBusy=true;_healLast=Date.now();
+ var ctrl=window.AbortController?new AbortController():null;
+ var timer=setTimeout(function(){if(ctrl){try{ctrl.abort()}catch(e){}}},20000);
+ fetch(EASYBARBER_API_BASE_URL+"/health",{cache:"no-store",signal:ctrl?ctrl.signal:undefined})
+  .then(function(r){clearTimeout(timer);_healBusy=false;
+   if(r.ok){try{localStorage.setItem("easybarber_api_base_url",EASYBARBER_API_BASE_URL)}catch(e){}
+    setServerStatus("online");
+    apiSync({silent:true}).then(function(){flushPending(true)})}})
+  .catch(function(){clearTimeout(timer);_healBusy=false})}
+function syncBooking(b,opts){opts=opts||{};
+ if(bookingSyncBusy[b.id])return bookingSyncBusy[b.id];
+ b.syncPending=true;b.syncError=false;save();render();
+ var p=API.createBooking(b).then(function(d){
+   var sb=d&&d.booking;
+   if(!sb||!sb.id)throw new Error("no booking id");
+   if(sb.id!==b.id){S.messages.forEach(function(m){if(m.bookingId===b.id)m.bookingId=sb.id});b.id=sb.id}
+   b.syncPending=false;b.syncError=false;b.syncAttempts=0;b.syncNextTry=0;b.serverConfirmed=true;
+   if(b.status!=="cancelled")b.status=normStatus(sb.status);
    save();render();
    if(b.status==="cancelled"&&!b._cancelSent){b.cancelPending=true;syncCancel(b)}
    return true}).catch(function(err){
-   if(err.status===409){b.syncPending=false;b.status="rejected";save();render();toast(t("slotFull"))}
-   else if(err.status){b.syncPending=false;save();render();serverErrorToast()}
-   else{save();render();serverErrorToast()}
-   return false})}
+   if(err.status===409){b.syncPending=false;b.syncError=false;
+    if(b.status!=="cancelled")b.status="rejected";b.cancelPending=false;save();render();
+    if(opts.notify)toast(t("slotFull"))}
+   else{/* keep it queued with a visible error + retry; never drop it */
+    b.syncPending=true;b.syncError=true;
+    b.syncAttempts=(b.syncAttempts||0)+1;
+    b.syncNextTry=Date.now()+Math.min(60000,5000*Math.pow(2,Math.min(4,b.syncAttempts-1)));
+    save();render();
+    if(opts.notify)toast(t("bookingNotSent"));
+    if(!err.status||err.status===404)maybeHealApiBase()}
+   return false}).then(function(ok){delete bookingSyncBusy[b.id];render();return ok},
+   function(err){delete bookingSyncBusy[b.id];render();throw err});
+ bookingSyncBusy[b.id]=p;return p}
+/* Always clears cancelPending (finally-style) and resolves true/false;
+   the caller shows the honest success/error and re-enables the button. */
 function syncCancel(b){if(!apiOn()){b.cancelPending=false;b._cancelSent=true;return Promise.resolve(true)}
- return API.cancelBooking(b.id,b.phone).then(function(){b.cancelPending=false;b._cancelSent=true;save();render();return true})
-  .catch(function(err){
-   if(err.status===404&&b.syncPending){save();return false} /* booking not on server yet; retried after create */
-   if(err.status){b.cancelPending=false;save();render()}
-   else{save();render();serverErrorToast()}
-   return false})}
-function syncMessage(m){if(!apiOn()){m.syncPending=false;return Promise.resolve(true)}
- return API.sendMessage(m).then(function(){m.syncPending=false;save();render();return true})
-  .catch(function(err){if(err.status)m.syncPending=false;save();render();if(!err.status)serverErrorToast();return false})}
-var _flushing=false;
-function flushPending(){if(!apiOn()||_flushing)return;
- var jobs=[];
- S.bookings.forEach(function(b){if(b.syncPending&&b.status!=="cancelled")jobs.push(syncBooking(b));
-  else if(b.cancelPending)jobs.push(syncCancel(b))});
- S.messages.forEach(function(m){if(m.syncPending)jobs.push(syncMessage(m))});
- if(!jobs.length)return;_flushing=true;
- Promise.all(jobs).then(function(){_flushing=false})}
+ return API.cancelBooking(b.id,b.phone).then(function(){b._cancelSent=true;return true},
+  function(){return false}).then(function(ok){
+   var cur=booking(b.id);
+   b.cancelPending=false;if(cur&&cur!==b){cur.cancelPending=false;if(ok)cur._cancelSent=true}
+   save();render();return ok})}
+function syncMessage(m){
+ return API.sendMessage(m).then(function(){m.syncPending=false;m.syncError=false;m.syncNextTry=0;save();render();return true})
+  .catch(function(err){m.syncPending=true;m.syncError=true;
+   m.syncAttempts=(m.syncAttempts||0)+1;
+   m.syncNextTry=Date.now()+Math.min(60000,5000*Math.pow(2,Math.min(4,m.syncAttempts-1)));
+   save();render();return false})}
+var _flushing=false,_flushQueued=false,_flushForce=false;
+/* Flush the pending queue: on app open, on booking, on every poll.
+   Bookings go first (a cancel/message for a not-yet-created booking would
+   404); automatic retries respect a backoff, forced flushes ignore it. */
+function flushPending(force){
+ if(_flushing){_flushQueued=true;if(force)_flushForce=true;return Promise.resolve(false)}
+ var now=Date.now(),bjobs=[],ojobs=[];
+ S.bookings.forEach(function(b){
+  if(!b.syncPending&&_bookingsChecked&&isRescuableBooking(b))b.syncPending=true;
+  if(b.syncPending){if(force||!b.syncNextTry||b.syncNextTry<=now)bjobs.push(b)}
+  else if(b.cancelPending&&!cancelBusy[b.id])ojobs.push(function(){return syncCancel(b)});
+ });
+ S.messages.forEach(function(m){
+  if(m.syncPending&&(force||!m.syncNextTry||m.syncNextTry<=now))
+   ojobs.push(function(){return syncMessage(m)})});
+ if(!bjobs.length&&!ojobs.length)return Promise.resolve(false);
+ _flushing=true;save();
+ function done(){_flushing=false;
+  if(_flushQueued){var f=_flushForce;_flushQueued=false;_flushForce=false;flushPending(f)}
+  return true}
+ return Promise.all(bjobs.map(function(b){return syncBooking(b,{notify:false})}))
+  .then(function(){return Promise.all(ojobs.map(function(f){return f()}))})
+  .then(done,done)}
 
 /* ---- fast polling: server answers /messages in ~0.5s; the old 45s interval
    was why messages seemed to arrive late or never. Poll bookings+messages
    every 4s while the app is visible; render only when something changed. ---- */
 var _pollPromise=null;
 function pollMessages(){
- if(!apiOn()||!S.customer||!S.customer.phone||document.hidden||ui.screen!=="customer")return Promise.resolve(false);
+ flushPending();
+ if(!S.customer||!S.customer.phone||document.hidden||ui.screen!=="customer")return Promise.resolve(false);
  if(_pollPromise)return _pollPromise;
  var before=JSON.stringify([S.bookings,S.messages]);
  var nearBottom=(window.innerHeight+window.scrollY)>=(document.body.scrollHeight-260);
@@ -560,17 +705,23 @@ function pollMessages(){
    S.messages=server.concat(keep).sort(function(a,b){return (a.date||0)-(b.date||0)})}),
   API.myBookings(true).then(function(d){
    var list=Array.isArray(d)?d:d.bookings;if(!list)return;
-   var server=list.map(normBooking),ids={};
-   server.forEach(function(sb){ids[sb.id]=1;var lb=booking(sb.id);
-    if(lb&&lb.cancelPending){sb.status="cancelled";sb.cancelPending=true}});
-   S.bookings=server.concat(S.bookings.filter(function(b){return !ids[b.id]&&b.syncPending}))})
+   var server=list.map(normBooking),ids={};_bookingsChecked=true;
+   server.forEach(function(sb){sb.serverConfirmed=true;ids[sb.id]=1;var lb=booking(sb.id);
+    if(lb&&lb.cancelPending){sb.cancelPending=true;if(lb.status==="cancelled")sb.status="cancelled"}});
+   S.bookings=server.concat(S.bookings.filter(function(b){
+    if(ids[b.id])return false;
+    if(b.syncPending)return true;
+    if(b.serverConfirmed&&S.customer&&b.phone!==S.customer.phone)return true;
+    if(isRescuableBooking(b)){b.syncPending=true;return true}
+    return false}))})
  ];
  _pollPromise=Promise.all(jobs.map(function(j){return j.then(function(){return true},function(){return false})}))
   .then(function(results){_pollPromise=null;
    var changed=JSON.stringify([S.bookings,S.messages])!==before;
    if(changed){save();render();
     if(ui.thread&&nearBottom)setTimeout(function(){window.scrollTo(0,document.body.scrollHeight)},50)}
-   if(results.some(function(r){return r})&&serverState.status==="online")flushPending();
+   if(!results.some(function(r){return r}))maybeHealApiBase();
+   flushPending();
    return changed});
  return _pollPromise}
 
@@ -686,9 +837,9 @@ function citiesOf(code){var c=countryByCode(code);if(code==="TR")return TR_CITIE
 function districtsOf(code,city){if(code==="TR"&&TR_DISTRICTS[city])return TR_DISTRICTS[city].split("|");return[]}
 /* ============ i18n ============ */
 var L={
-tr:{tagline:"Berber randevunu kolayca al",customer:"Müşteri Uygulaması",customerSub:"Berber bul, randevu al, mesajlaş",barber:"Berber Uygulaması",barberSub:"Randevuları ve dükkânını yönet",admin:"Yönetici girişi",home:"Ana Sayfa",favs:"Favoriler",requests:"Taleplerim",messages:"Mesajlar",profile:"Profil",today:"Bugün",calendar:"Takvim",services:"Hizmetler",earnings:"Gelir",shops:"Dükkânlar",stats:"İstatistik",users:"Kullanıcılar",templates:"Mesaj Şablonları",searchPh:"Berber, şehir veya ilçe ara…",nearby:"Yakındaki berberler",all:"Tümü",openNow:"Şimdi açık",topRated:"En yüksek puan",noShop:"Berber bulunamadı",reviews:"yorum",chairs:"koltuk",staff:"çalışan",book:"Randevu Al",chooseService:"Hizmet seç",chooseDay:"Gün seç",chooseTime:"Saat seç",full:"Dolu",yourName:"Adın",phone:"Telefon (zorunlu)",phonePh:"5xx xxx xx xx",confirm:"Randevuyu Gönder",sent:"Talebin berbere mesaj olarak gönderildi",pending:"Onay bekliyor",approved:"Onaylandı",rejected:"Reddedildi",cancelled:"İptal edildi",completed:"Tamamlandı",noshow:"Gelmedi",cancel:"İptal Et",approve:"Onayla",reject:"Reddet",complete:"Tamamla",markNoshow:"Gelmedi işaretle",welcome:"Hoş geldin",onboardSub:"Randevu alabilmek için bilgilerini doldur. Telefon zorunludur.",name:"Ad Soyad",country:"Ülke",city:"Şehir / İl",district:"İlçe",manual:"Diğer (elle yaz)",save:"Kaydet",saved:"Kaydedildi",start:"Başla",phoneReq:"Telefon zorunlu — geçerli bir numara yaz",nameReq:"Adını yaz",login:"Giriş Yap",password:"Şifre",wrongPass:"Şifre yanlış",chooseShop:"Dükkânını seç",logout:"Çıkış Yap",back:"Geri",writeMsg:"Mesaj yaz…",send:"Gönder",noMsg:"Henüz mesaj yok",noReq:"Henüz randevu talebin yok",noFav:"Henüz favorin yok. Berber kartındaki kalbe bas.",rate:"Puan ver",commentPh:"Yorumun (isteğe bağlı)",submitReview:"Yorumu Gönder",thanks:"Teşekkürler!",chairBoard:"Koltuk Panosu",free:"Boş",blocked:"Kapalı saatler",addBlock:"Saat kapat",date:"Tarih",time:"Saat",add:"Ekle",del:"Sil",edit:"Düzenle",price:"Fiyat (₺)",duration:"Süre (dk)",svcNameTr:"Hizmet adı (TR)",svcNameEn:"Hizmet adı (EN)",svcNameAr:"Hizmet adı (AR)",addService:"Hizmet Ekle",shopNameTr:"Dükkân adı (TR)",shopNameEn:"Dükkân adı (EN)",shopNameAr:"Dükkân adı (AR)",address:"Adres",openTime:"Açılış",closeTime:"Kapanış",breakStart:"Mola başlangıcı",breakEnd:"Mola bitişi",slotInterval:"Saat aralığı (dk)",cancelHours:"İptal süresi (saat önce)",chairCount:"Koltuk sayısı",staffCount:"Çalışan sayısı",newPass:"Yeni şifre",changePass:"Şifreyi Değiştir",phoneMissing:"Telefon numaran eksik! Müşterilerin sana ulaşması için telefon zorunlu.",totalBookings:"Toplam randevu",totalShops:"Dükkân",totalUsers:"Kullanıcı",totalRevenue:"Toplam gelir",suspend:"Askıya Al",activate:"Aktifleştir",suspended:"Askıda",active:"Aktif",resetPass:"Şifre sıfırla",addShop:"Dükkân Ekle",complaints:"Şikâyetler",complaint:"Şikâyet gönder",complaintPh:"Şikâyetini yaz…",help:"Yardım",privacy:"Gizlilik",terms:"Kullanım Şartları",deleteData:"Verilerimi Sil",deleteConfirm:"Tüm veriler bu cihazdan silinsin mi?",reminder:"Hatırlatma",tplApprove:"Onay mesajı",tplReject:"Red mesajı",tplCancel:"İptal mesajı",tplReminder:"Hatırlatma mesajı",last7:"Son 7 gün",todayBookings:"Bugünkü randevular",noBookings:"Randevu yok",walkin:"Kapı müşterisi ekle",guestName:"Müşteri adı",filterCity:"Şehir",allCities:"Tüm şehirler",sortNear:"Yakınlık",sortRate:"Puan",sortPrice:"Fiyat",fromPrice:"başlayan",min:"dk",at:"saat",newRequest:"Yeni randevu talebi",yourBooking:"Randevun",status:"Durum",service:"Hizmet",shop:"Dükkân",customerLbl:"Müşteri",adminPass:"Yönetici şifresi",offlineNote:"Bu HTML tek dosyadır; veriler bu cihazda saklanır, cihazlar arası senkron yoktur.",reviewsTitle:"Yorumlar",noReview:"Henüz yorum yok",directions:"Yol tarifi",call:"Ara",server:"Sunucu adresi (bağlantı)",serverPh:"https://… (boş = bu cihazda çalışır)",serverSave:"Sunucuyu Kaydet",serverOn:"Sunucuya bağlı",serverOff:"Bu cihazda çalışıyor (sunucu yok)"},
-en:{tagline:"Book your barber easily",customer:"Customer App",customerSub:"Find a barber, book, message",barber:"Barber App",barberSub:"Manage bookings and your shop",admin:"Admin login",home:"Home",favs:"Favorites",requests:"My Requests",messages:"Messages",profile:"Profile",today:"Today",calendar:"Calendar",services:"Services",earnings:"Earnings",shops:"Shops",stats:"Statistics",users:"Users",templates:"Message Templates",searchPh:"Search barber, city or district…",nearby:"Nearby barbers",all:"All",openNow:"Open now",topRated:"Top rated",noShop:"No barbers found",reviews:"reviews",chairs:"chairs",staff:"staff",book:"Book",chooseService:"Choose a service",chooseDay:"Choose a day",chooseTime:"Choose a time",full:"Full",yourName:"Your name",phone:"Phone (required)",phonePh:"5xx xxx xx xx",confirm:"Send Booking Request",sent:"Your request was sent to the barber as a message",pending:"Pending",approved:"Approved",rejected:"Rejected",cancelled:"Cancelled",completed:"Completed",noshow:"No-show",cancel:"Cancel",approve:"Approve",reject:"Reject",complete:"Complete",markNoshow:"Mark no-show",welcome:"Welcome",onboardSub:"Fill in your details to book. Phone is required.",name:"Full name",country:"Country",city:"City",district:"District",manual:"Other (type manually)",save:"Save",saved:"Saved",start:"Start",phoneReq:"Phone is required — enter a valid number",nameReq:"Enter your name",login:"Log In",password:"Password",wrongPass:"Wrong password",chooseShop:"Choose your shop",logout:"Log Out",back:"Back",writeMsg:"Write a message…",send:"Send",noMsg:"No messages yet",noReq:"No booking requests yet",noFav:"No favorites yet. Tap the heart on a barber card.",rate:"Rate",commentPh:"Your comment (optional)",submitReview:"Send Review",thanks:"Thank you!",chairBoard:"Chair Board",free:"Free",blocked:"Blocked times",addBlock:"Block a time",date:"Date",time:"Time",add:"Add",del:"Delete",edit:"Edit",price:"Price (₺)",duration:"Duration (min)",svcNameTr:"Service name (TR)",svcNameEn:"Service name (EN)",svcNameAr:"Service name (AR)",addService:"Add Service",shopNameTr:"Shop name (TR)",shopNameEn:"Shop name (EN)",shopNameAr:"Shop name (AR)",address:"Address",openTime:"Opening",closeTime:"Closing",breakStart:"Break start",breakEnd:"Break end",slotInterval:"Slot interval (min)",cancelHours:"Cancellation window (hours before)",chairCount:"Chairs",staffCount:"Staff",newPass:"New password",changePass:"Change Password",phoneMissing:"Your phone number is missing! Phone is required so customers can reach you.",totalBookings:"Total bookings",totalShops:"Shops",totalUsers:"Users",totalRevenue:"Total revenue",suspend:"Suspend",activate:"Activate",suspended:"Suspended",active:"Active",resetPass:"Reset password",addShop:"Add Shop",complaints:"Complaints",complaint:"Send a complaint",complaintPh:"Write your complaint…",help:"Help",privacy:"Privacy",terms:"Terms of Use",deleteData:"Delete My Data",deleteConfirm:"Delete all data from this device?",reminder:"Reminder",tplApprove:"Approval message",tplReject:"Rejection message",tplCancel:"Cancellation message",tplReminder:"Reminder message",last7:"Last 7 days",todayBookings:"Today's bookings",noBookings:"No bookings",walkin:"Add walk-in customer",guestName:"Customer name",filterCity:"City",allCities:"All cities",sortNear:"Nearest",sortRate:"Rating",sortPrice:"Price",fromPrice:"from",min:"min",at:"at",newRequest:"New booking request",yourBooking:"Your booking",status:"Status",service:"Service",shop:"Shop",customerLbl:"Customer",adminPass:"Admin password",offlineNote:"This HTML is a single file; data stays on this device, no cross-device sync.",reviewsTitle:"Reviews",noReview:"No reviews yet",directions:"Directions",call:"Call",server:"Server address (connection)",serverPh:"https://… (empty = works on this device)",serverSave:"Save Server",serverOn:"Connected to server",serverOff:"Works on this device (no server)"},
-ar:{tagline:"احجز حلاقك بسهولة",customer:"تطبيق العميل",customerSub:"ابحث عن حلاق واحجز وراسل",barber:"تطبيق الحلاق",barberSub:"أدر الحجوزات ومحلك",admin:"دخول المدير",home:"الرئيسية",favs:"المفضلة",requests:"طلباتي",messages:"الرسائل",profile:"الملف الشخصي",today:"اليوم",calendar:"التقويم",services:"الخدمات",earnings:"الأرباح",shops:"المحلات",stats:"الإحصائيات",users:"المستخدمون",templates:"قوالب الرسائل",searchPh:"ابحث عن حلاق أو مدينة أو حي…",nearby:"حلاقون قريبون",all:"الكل",openNow:"مفتوح الآن",topRated:"الأعلى تقييمًا",noShop:"لا يوجد حلاقون",reviews:"تقييم",chairs:"كرسي",staff:"موظف",book:"احجز",chooseService:"اختر الخدمة",chooseDay:"اختر اليوم",chooseTime:"اختر الوقت",full:"ممتلئ",yourName:"اسمك",phone:"الهاتف (إلزامي)",phonePh:"5xx xxx xx xx",confirm:"إرسال طلب الحجز",sent:"أُرسل طلبك إلى الحلاق كرسالة",pending:"بانتظار الموافقة",approved:"تمت الموافقة",rejected:"مرفوض",cancelled:"ملغي",completed:"مكتمل",noshow:"لم يحضر",cancel:"إلغاء",approve:"موافقة",reject:"رفض",complete:"إكمال",markNoshow:"تسجيل عدم حضور",welcome:"أهلًا بك",onboardSub:"املأ بياناتك للحجز. الهاتف إلزامي.",name:"الاسم الكامل",country:"الدولة",city:"المدينة",district:"الحي / المنطقة",manual:"أخرى (اكتب يدويًا)",save:"حفظ",saved:"تم الحفظ",start:"ابدأ",phoneReq:"الهاتف إلزامي — أدخل رقمًا صحيحًا",nameReq:"أدخل اسمك",login:"تسجيل الدخول",password:"كلمة المرور",wrongPass:"كلمة المرور خاطئة",chooseShop:"اختر محلك",logout:"تسجيل الخروج",back:"رجوع",writeMsg:"اكتب رسالة…",send:"إرسال",noMsg:"لا رسائل بعد",noReq:"لا طلبات حجز بعد",noFav:"لا مفضلة بعد. اضغط القلب على بطاقة الحلاق.",rate:"قيّم",commentPh:"تعليقك (اختياري)",submitReview:"إرسال التقييم",thanks:"شكرًا لك!",chairBoard:"لوحة الكراسي",free:"فارغ",blocked:"الأوقات المغلقة",addBlock:"إغلاق وقت",date:"التاريخ",time:"الوقت",add:"إضافة",del:"حذف",edit:"تعديل",price:"السعر (₺)",duration:"المدة (دقيقة)",svcNameTr:"اسم الخدمة (TR)",svcNameEn:"اسم الخدمة (EN)",svcNameAr:"اسم الخدمة (AR)",addService:"إضافة خدمة",shopNameTr:"اسم المحل (TR)",shopNameEn:"اسم المحل (EN)",shopNameAr:"اسم المحل (AR)",address:"العنوان",openTime:"الافتتاح",closeTime:"الإغلاق",breakStart:"بداية الاستراحة",breakEnd:"نهاية الاستراحة",slotInterval:"الفاصل الزمني (دقيقة)",cancelHours:"مهلة الإلغاء (ساعات قبل)",chairCount:"عدد الكراسي",staffCount:"عدد الموظفين",newPass:"كلمة مرور جديدة",changePass:"تغيير كلمة المرور",phoneMissing:"رقم هاتفك مفقود! الهاتف إلزامي ليصل إليك العملاء.",totalBookings:"إجمالي الحجوزات",totalShops:"المحلات",totalUsers:"المستخدمون",totalRevenue:"إجمالي الدخل",suspend:"إيقاف",activate:"تفعيل",suspended:"موقوف",active:"نشط",resetPass:"إعادة تعيين كلمة المرور",addShop:"إضافة محل",complaints:"الشكاوى",complaint:"إرسال شكوى",complaintPh:"اكتب شكواك…",help:"مساعدة",privacy:"الخصوصية",terms:"شروط الاستخدام",deleteData:"حذف بياناتي",deleteConfirm:"حذف كل البيانات من هذا الجهاز؟",reminder:"تذكير",tplApprove:"رسالة الموافقة",tplReject:"رسالة الرفض",tplCancel:"رسالة الإلغاء",tplReminder:"رسالة التذكير",last7:"آخر 7 أيام",todayBookings:"حجوزات اليوم",noBookings:"لا حجوزات",walkin:"إضافة عميل مباشر",guestName:"اسم العميل",filterCity:"المدينة",allCities:"كل المدن",sortNear:"الأقرب",sortRate:"التقييم",sortPrice:"السعر",fromPrice:"يبدأ من",min:"دقيقة",at:"الساعة",newRequest:"طلب حجز جديد",yourBooking:"حجزك",status:"الحالة",service:"الخدمة",shop:"المحل",customerLbl:"العميل",adminPass:"كلمة مرور المدير",offlineNote:"هذا الملف HTML واحد؛ البيانات تبقى على هذا الجهاز دون مزامنة.",reviewsTitle:"التقييمات",noReview:"لا تقييمات بعد",directions:"الاتجاهات",call:"اتصال",server:"عنوان الخادم (الاتصال)",serverPh:"https://… (فارغ = يعمل على هذا الجهاز)",serverSave:"حفظ الخادم",serverOn:"متصل بالخادم",serverOff:"يعمل على هذا الجهاز (بدون خادم)"}
+tr:{tagline:"Berber randevunu kolayca al",customer:"Müşteri Uygulaması",customerSub:"Berber bul, randevu al, mesajlaş",barber:"Berber Uygulaması",barberSub:"Randevuları ve dükkânını yönet",admin:"Yönetici girişi",home:"Ana Sayfa",favs:"Favoriler",requests:"Taleplerim",messages:"Mesajlar",profile:"Profil",today:"Bugün",calendar:"Takvim",services:"Hizmetler",earnings:"Gelir",shops:"Dükkânlar",stats:"İstatistik",users:"Kullanıcılar",templates:"Mesaj Şablonları",searchPh:"Berber, şehir veya ilçe ara…",nearby:"Yakındaki berberler",all:"Tümü",openNow:"Şimdi açık",topRated:"En yüksek puan",noShop:"Berber bulunamadı",reviews:"yorum",chairs:"koltuk",staff:"çalışan",book:"Randevu Al",chooseService:"Hizmet seç",chooseDay:"Gün seç",chooseTime:"Saat seç",full:"Dolu",yourName:"Adın",phone:"Telefon (zorunlu)",phonePh:"5xx xxx xx xx",confirm:"Randevuyu Gönder",sent:"Talebin berbere mesaj olarak gönderildi",pending:"Onay bekliyor",approved:"Onaylandı",rejected:"Reddedildi",cancelled:"İptal edildi",completed:"Tamamlandı",noshow:"Gelmedi",cancel:"İptal Et",approve:"Onayla",reject:"Reddet",complete:"Tamamla",markNoshow:"Gelmedi işaretle",welcome:"Hoş geldin",onboardSub:"Randevu alabilmek için bilgilerini doldur. Telefon zorunludur.",name:"Ad Soyad",country:"Ülke",city:"Şehir / İl",district:"İlçe",manual:"Diğer (elle yaz)",save:"Kaydet",saved:"Kaydedildi",start:"Başla",phoneReq:"Telefon zorunlu — geçerli bir numara yaz",nameReq:"Adını yaz",login:"Giriş Yap",password:"Şifre",wrongPass:"Şifre yanlış",chooseShop:"Dükkânını seç",logout:"Çıkış Yap",back:"Geri",writeMsg:"Mesaj yaz…",send:"Gönder",noMsg:"Henüz mesaj yok",noReq:"Henüz randevu talebin yok",noFav:"Henüz favorin yok. Berber kartındaki kalbe bas.",rate:"Puan ver",commentPh:"Yorumun (isteğe bağlı)",submitReview:"Yorumu Gönder",thanks:"Teşekkürler!",chairBoard:"Koltuk Panosu",free:"Boş",blocked:"Kapalı saatler",addBlock:"Saat kapat",date:"Tarih",time:"Saat",add:"Ekle",del:"Sil",edit:"Düzenle",price:"Fiyat (₺)",duration:"Süre (dk)",svcNameTr:"Hizmet adı (TR)",svcNameEn:"Hizmet adı (EN)",svcNameAr:"Hizmet adı (AR)",addService:"Hizmet Ekle",shopNameTr:"Dükkân adı (TR)",shopNameEn:"Dükkân adı (EN)",shopNameAr:"Dükkân adı (AR)",address:"Adres",openTime:"Açılış",closeTime:"Kapanış",breakStart:"Mola başlangıcı",breakEnd:"Mola bitişi",slotInterval:"Saat aralığı (dk)",cancelHours:"İptal süresi (saat önce)",chairCount:"Koltuk sayısı",staffCount:"Çalışan sayısı",newPass:"Yeni şifre",changePass:"Şifreyi Değiştir",phoneMissing:"Telefon numaran eksik! Müşterilerin sana ulaşması için telefon zorunlu.",totalBookings:"Toplam randevu",totalShops:"Dükkân",totalUsers:"Kullanıcı",totalRevenue:"Toplam gelir",suspend:"Askıya Al",activate:"Aktifleştir",suspended:"Askıda",active:"Aktif",resetPass:"Şifre sıfırla",addShop:"Dükkân Ekle",complaints:"Şikâyetler",complaint:"Şikâyet gönder",complaintPh:"Şikâyetini yaz…",help:"Yardım",privacy:"Gizlilik",terms:"Kullanım Şartları",deleteData:"Verilerimi Sil",deleteConfirm:"Tüm veriler bu cihazdan silinsin mi?",reminder:"Hatırlatma",tplApprove:"Onay mesajı",tplReject:"Red mesajı",tplCancel:"İptal mesajı",tplReminder:"Hatırlatma mesajı",last7:"Son 7 gün",todayBookings:"Bugünkü randevular",noBookings:"Randevu yok",walkin:"Kapı müşterisi ekle",guestName:"Müşteri adı",filterCity:"Şehir",allCities:"Tüm şehirler",sortNear:"Yakınlık",sortRate:"Puan",sortPrice:"Fiyat",fromPrice:"başlayan",min:"dk",at:"saat",newRequest:"Yeni randevu talebi",yourBooking:"Randevun",status:"Durum",service:"Hizmet",shop:"Dükkân",customerLbl:"Müşteri",adminPass:"Yönetici şifresi",offlineNote:"Bu HTML tek dosyadır; veriler bu cihazda saklanır, cihazlar arası senkron yoktur.",reviewsTitle:"Yorumlar",noReview:"Henüz yorum yok",directions:"Yol tarifi",call:"Ara",server:"Sunucu adresi (bağlantı)",serverPh:"https://… (boş = EasyBarber sunucusu)",serverSave:"Sunucuyu Kaydet",serverOn:"Sunucuya bağlı",serverOff:"Bu cihazda çalışıyor (sunucu yok)"},
+en:{tagline:"Book your barber easily",customer:"Customer App",customerSub:"Find a barber, book, message",barber:"Barber App",barberSub:"Manage bookings and your shop",admin:"Admin login",home:"Home",favs:"Favorites",requests:"My Requests",messages:"Messages",profile:"Profile",today:"Today",calendar:"Calendar",services:"Services",earnings:"Earnings",shops:"Shops",stats:"Statistics",users:"Users",templates:"Message Templates",searchPh:"Search barber, city or district…",nearby:"Nearby barbers",all:"All",openNow:"Open now",topRated:"Top rated",noShop:"No barbers found",reviews:"reviews",chairs:"chairs",staff:"staff",book:"Book",chooseService:"Choose a service",chooseDay:"Choose a day",chooseTime:"Choose a time",full:"Full",yourName:"Your name",phone:"Phone (required)",phonePh:"5xx xxx xx xx",confirm:"Send Booking Request",sent:"Your request was sent to the barber as a message",pending:"Pending",approved:"Approved",rejected:"Rejected",cancelled:"Cancelled",completed:"Completed",noshow:"No-show",cancel:"Cancel",approve:"Approve",reject:"Reject",complete:"Complete",markNoshow:"Mark no-show",welcome:"Welcome",onboardSub:"Fill in your details to book. Phone is required.",name:"Full name",country:"Country",city:"City",district:"District",manual:"Other (type manually)",save:"Save",saved:"Saved",start:"Start",phoneReq:"Phone is required — enter a valid number",nameReq:"Enter your name",login:"Log In",password:"Password",wrongPass:"Wrong password",chooseShop:"Choose your shop",logout:"Log Out",back:"Back",writeMsg:"Write a message…",send:"Send",noMsg:"No messages yet",noReq:"No booking requests yet",noFav:"No favorites yet. Tap the heart on a barber card.",rate:"Rate",commentPh:"Your comment (optional)",submitReview:"Send Review",thanks:"Thank you!",chairBoard:"Chair Board",free:"Free",blocked:"Blocked times",addBlock:"Block a time",date:"Date",time:"Time",add:"Add",del:"Delete",edit:"Edit",price:"Price (₺)",duration:"Duration (min)",svcNameTr:"Service name (TR)",svcNameEn:"Service name (EN)",svcNameAr:"Service name (AR)",addService:"Add Service",shopNameTr:"Shop name (TR)",shopNameEn:"Shop name (EN)",shopNameAr:"Shop name (AR)",address:"Address",openTime:"Opening",closeTime:"Closing",breakStart:"Break start",breakEnd:"Break end",slotInterval:"Slot interval (min)",cancelHours:"Cancellation window (hours before)",chairCount:"Chairs",staffCount:"Staff",newPass:"New password",changePass:"Change Password",phoneMissing:"Your phone number is missing! Phone is required so customers can reach you.",totalBookings:"Total bookings",totalShops:"Shops",totalUsers:"Users",totalRevenue:"Total revenue",suspend:"Suspend",activate:"Activate",suspended:"Suspended",active:"Active",resetPass:"Reset password",addShop:"Add Shop",complaints:"Complaints",complaint:"Send a complaint",complaintPh:"Write your complaint…",help:"Help",privacy:"Privacy",terms:"Terms of Use",deleteData:"Delete My Data",deleteConfirm:"Delete all data from this device?",reminder:"Reminder",tplApprove:"Approval message",tplReject:"Rejection message",tplCancel:"Cancellation message",tplReminder:"Reminder message",last7:"Last 7 days",todayBookings:"Today's bookings",noBookings:"No bookings",walkin:"Add walk-in customer",guestName:"Customer name",filterCity:"City",allCities:"All cities",sortNear:"Nearest",sortRate:"Rating",sortPrice:"Price",fromPrice:"from",min:"min",at:"at",newRequest:"New booking request",yourBooking:"Your booking",status:"Status",service:"Service",shop:"Shop",customerLbl:"Customer",adminPass:"Admin password",offlineNote:"This HTML is a single file; data stays on this device, no cross-device sync.",reviewsTitle:"Reviews",noReview:"No reviews yet",directions:"Directions",call:"Call",server:"Server address (connection)",serverPh:"https://… (empty = EasyBarber server)",serverSave:"Save Server",serverOn:"Connected to server",serverOff:"Works on this device (no server)"},
+ar:{tagline:"احجز حلاقك بسهولة",customer:"تطبيق العميل",customerSub:"ابحث عن حلاق واحجز وراسل",barber:"تطبيق الحلاق",barberSub:"أدر الحجوزات ومحلك",admin:"دخول المدير",home:"الرئيسية",favs:"المفضلة",requests:"طلباتي",messages:"الرسائل",profile:"الملف الشخصي",today:"اليوم",calendar:"التقويم",services:"الخدمات",earnings:"الأرباح",shops:"المحلات",stats:"الإحصائيات",users:"المستخدمون",templates:"قوالب الرسائل",searchPh:"ابحث عن حلاق أو مدينة أو حي…",nearby:"حلاقون قريبون",all:"الكل",openNow:"مفتوح الآن",topRated:"الأعلى تقييمًا",noShop:"لا يوجد حلاقون",reviews:"تقييم",chairs:"كرسي",staff:"موظف",book:"احجز",chooseService:"اختر الخدمة",chooseDay:"اختر اليوم",chooseTime:"اختر الوقت",full:"ممتلئ",yourName:"اسمك",phone:"الهاتف (إلزامي)",phonePh:"5xx xxx xx xx",confirm:"إرسال طلب الحجز",sent:"أُرسل طلبك إلى الحلاق كرسالة",pending:"بانتظار الموافقة",approved:"تمت الموافقة",rejected:"مرفوض",cancelled:"ملغي",completed:"مكتمل",noshow:"لم يحضر",cancel:"إلغاء",approve:"موافقة",reject:"رفض",complete:"إكمال",markNoshow:"تسجيل عدم حضور",welcome:"أهلًا بك",onboardSub:"املأ بياناتك للحجز. الهاتف إلزامي.",name:"الاسم الكامل",country:"الدولة",city:"المدينة",district:"الحي / المنطقة",manual:"أخرى (اكتب يدويًا)",save:"حفظ",saved:"تم الحفظ",start:"ابدأ",phoneReq:"الهاتف إلزامي — أدخل رقمًا صحيحًا",nameReq:"أدخل اسمك",login:"تسجيل الدخول",password:"كلمة المرور",wrongPass:"كلمة المرور خاطئة",chooseShop:"اختر محلك",logout:"تسجيل الخروج",back:"رجوع",writeMsg:"اكتب رسالة…",send:"إرسال",noMsg:"لا رسائل بعد",noReq:"لا طلبات حجز بعد",noFav:"لا مفضلة بعد. اضغط القلب على بطاقة الحلاق.",rate:"قيّم",commentPh:"تعليقك (اختياري)",submitReview:"إرسال التقييم",thanks:"شكرًا لك!",chairBoard:"لوحة الكراسي",free:"فارغ",blocked:"الأوقات المغلقة",addBlock:"إغلاق وقت",date:"التاريخ",time:"الوقت",add:"إضافة",del:"حذف",edit:"تعديل",price:"السعر (₺)",duration:"المدة (دقيقة)",svcNameTr:"اسم الخدمة (TR)",svcNameEn:"اسم الخدمة (EN)",svcNameAr:"اسم الخدمة (AR)",addService:"إضافة خدمة",shopNameTr:"اسم المحل (TR)",shopNameEn:"اسم المحل (EN)",shopNameAr:"اسم المحل (AR)",address:"العنوان",openTime:"الافتتاح",closeTime:"الإغلاق",breakStart:"بداية الاستراحة",breakEnd:"نهاية الاستراحة",slotInterval:"الفاصل الزمني (دقيقة)",cancelHours:"مهلة الإلغاء (ساعات قبل)",chairCount:"عدد الكراسي",staffCount:"عدد الموظفين",newPass:"كلمة مرور جديدة",changePass:"تغيير كلمة المرور",phoneMissing:"رقم هاتفك مفقود! الهاتف إلزامي ليصل إليك العملاء.",totalBookings:"إجمالي الحجوزات",totalShops:"المحلات",totalUsers:"المستخدمون",totalRevenue:"إجمالي الدخل",suspend:"إيقاف",activate:"تفعيل",suspended:"موقوف",active:"نشط",resetPass:"إعادة تعيين كلمة المرور",addShop:"إضافة محل",complaints:"الشكاوى",complaint:"إرسال شكوى",complaintPh:"اكتب شكواك…",help:"مساعدة",privacy:"الخصوصية",terms:"شروط الاستخدام",deleteData:"حذف بياناتي",deleteConfirm:"حذف كل البيانات من هذا الجهاز؟",reminder:"تذكير",tplApprove:"رسالة الموافقة",tplReject:"رسالة الرفض",tplCancel:"رسالة الإلغاء",tplReminder:"رسالة التذكير",last7:"آخر 7 أيام",todayBookings:"حجوزات اليوم",noBookings:"لا حجوزات",walkin:"إضافة عميل مباشر",guestName:"اسم العميل",filterCity:"المدينة",allCities:"كل المدن",sortNear:"الأقرب",sortRate:"التقييم",sortPrice:"السعر",fromPrice:"يبدأ من",min:"دقيقة",at:"الساعة",newRequest:"طلب حجز جديد",yourBooking:"حجزك",status:"الحالة",service:"الخدمة",shop:"المحل",customerLbl:"العميل",adminPass:"كلمة مرور المدير",offlineNote:"هذا الملف HTML واحد؛ البيانات تبقى على هذا الجهاز دون مزامنة.",reviewsTitle:"التقييمات",noReview:"لا تقييمات بعد",directions:"الاتجاهات",call:"اتصال",server:"عنوان الخادم (الاتصال)",serverPh:"https://… (فارغ = خادم EasyBarber)",serverSave:"حفظ الخادم",serverOn:"متصل بالخادم",serverOff:"يعمل على هذا الجهاز (بدون خادم)"}
 };
 Object.assign(L.tr,{mapTitle:"Harita",mapNote:"Haritayı sürükleyebilir, + / − ile yakınlaşabilirsin. Bir berbere bas: harita o dükkâna gider.",locateMe:"Konumumu bul",locating:"Konum bulunuyor…",locError:"Konum alınamadı; berberler haritada gösteriliyor.",youHere:"Sen buradasın",away:"uzakta",showOnMap:"Haritada göster",stepInfo:"Bilgilerin",stepLoc:"Konumun",stepPhone:"Telefonun",feat1:"Yakındaki berberleri haritada gör",feat2:"Dolu saatleri gör, hemen randevu al",feat3:"Berberle uygulama içinde mesajlaş",hello:"Merhaba",openCount:"şu an açık",shopCount:"berber",north:"K"});
 Object.assign(L.en,{mapTitle:"Map",mapNote:"Drag the map, use + / − to zoom. Tap a barber and the map moves to that shop.",locateMe:"Find my location",locating:"Locating…",locError:"Location unavailable; showing the barbers on the map.",youHere:"You are here",away:"away",showOnMap:"Show on map",stepInfo:"Your details",stepLoc:"Your location",stepPhone:"Your phone",feat1:"See nearby barbers on the map",feat2:"See busy times, book instantly",feat3:"Message your barber in the app",hello:"Hello",openCount:"open now",shopCount:"barbers",north:"N"});
@@ -731,16 +882,30 @@ Object.assign(L.nl,{"slide1t":"Vind kappers bij jou in de buurt","slide1d":"Zie 
 Object.assign(L.pl,{"slide1t":"Znajdź barberów w pobliżu","slide1d":"Zobacz barberów, odległość i trasę na mapie. Wybierz najbliższy salon w kilka sekund.","slide2t":"Umów się na wolny fotel","slide2d":"Zajęte godziny są pełne; wybierz usługę, dzień i godzinę, a zgłoszenie dotrze od razu.","slide3t":"Pisz z barberem w aplikacji","slide3d":"Potwierdzenia, anulowania i przypomnienia przychodzą jako wiadomości. Telefon jest wymagany, by barber mógł się skontaktować.","mapNote":"Przesuwaj mapę, + / − zmienia skalę. Dotknij barbera, a mapa przejdzie do jego salonu.","locating":"Ustalanie lokalizacji…","locError":"Lokalizacja niedostępna; barberzy są na mapie.","north":"N","zoomIn":"Powiększ","zoomOut":"Pomniejsz","mapLoading":"Ładowanie mapy…","mapFail":"Mapa się nie wczytała; barberzy są na szkicu.","mapRetry":"Spróbuj ponownie","mapOpen":"Otwórz w Google Maps","serverChecking":"Sprawdzanie serwera…","serverDown":"Serwer niedostępny","serverBadUrl":"Podaj poprawny adres serwera (https://…)","accountExists":"Konto z tym numerem już istnieje. Zaloguj się.","passShort":"Hasło musi mieć co najmniej 4 znaki","userNotFound":"Brak konta z tym numerem. Zarejestruj się lub kontynuuj jako gość.","resetNote":"Hasło jest na tym urządzeniu; bez SMS. Podaj telefon i nowe hasło.","resetDone":"Hasło zaktualizowane, możesz się zalogować","slotFull":"Ta godzina właśnie się zapełniła, wybierz inną.","offlineNote":"Ten HTML to jeden plik; dane zostają na urządzeniu, bez synchronizacji.","helpText":"1) Wybierz barbera. 2) Wybierz usługę, dzień i wolną godzinę. 3) Wyślij zgłoszenie; po zatwierdzeniu przyjdzie wiadomość. Śledź w Moje zgłoszenia i Wiadomości.","privacyText":"Twoje dane są na tym urządzeniu. Jeśli połączysz serwer w Profilu, rezerwacje trafią na ten serwer. Dane usuniesz w Profilu.","sent":"Twoje zgłoszenie wysłano do barbera jako wiadomość","newRequest":"Nowe zgłoszenie rezerwacji","topRated":"Najlepiej oceniani"});
 Object.assign(L.hi,{"slide1t":"अपने पास के नाई खोजें","slide1d":"मानचित्र पर नाई, दूरी और रास्ता देखें। सबसे पास की दुकान सेकंडों में चुनें।","slide2t":"खाली कुर्सी का समय बुक करें","slide2d":"भरे समय बंद दिखते हैं; सेवा, दिन और समय चुनें, अनुरोध तुरंत पहुँचेगा।","slide3t":"ऐप में नाई से संदेश भेजें","slide3d":"स्वीकृति, रद्द और याद-दिलाना संदेश के रूप में आते हैं। नाई आपसे संपर्क कर सके, इसलिए फ़ोन अनिवार्य है।","mapNote":"मानचित्र खींचें, + / − से बड़ा-छोटा करें। नाई को दबाएँ, मानचित्र उसकी दुकान पर जाएगा।","locating":"जगह खोजी जा रही है…","locError":"जगह नहीं मिली; नाई मानचित्र पर दिख रहे हैं।","north":"उ","zoomIn":"बड़ा करें","zoomOut":"छोटा करें","mapLoading":"मानचित्र लोड हो रहा है…","mapFail":"मानचित्र नहीं लोड हुआ; नाई रेखाचित्र पर दिख रहे हैं।","mapRetry":"फिर कोशिश करें","mapOpen":"Google Maps में खोलें","serverChecking":"सर्वर जाँचा जा रहा है…","serverDown":"सर्वर तक पहुँच नहीं","serverBadUrl":"सही सर्वर पता लिखें (https://…)","accountExists":"इस फ़ोन से खाता पहले से है। लॉग इन करें।","passShort":"पासवर्ड कम से कम 4 अक्षर का हो","userNotFound":"इस फ़ोन से खाता नहीं मिला। रजिस्टर करें या मेहमान बनकर जारी रखें।","resetNote":"पासवर्ड इस डिवाइस पर रहता है; SMS नहीं भेजा जाता। फ़ोन और नया पासवर्ड लिखें।","resetDone":"पासवर्ड बदल गया, लॉग इन कर सकते हैं","slotFull":"यह समय अभी भर गया, दूसरा चुनें।","offlineNote":"यह HTML एक फ़ाइल है; डेटा इस डिवाइस पर रहता है, सिंक नहीं होता।","helpText":"1) नाई चुनें। 2) सेवा, दिन और खाली समय चुनें। 3) अनुरोध भेजें; स्वीकृति पर संदेश आएगा। मेरे अनुरोध और संदेश में देखें।","privacyText":"आपका डेटा इस डिवाइस पर रहता है। प्रोफ़ाइल में सर्वर जोड़ें तो बुकिंग उस सर्वर पर जाएगी। डेटा प्रोफ़ाइल से हटाया जा सकता है।","sent":"आपका अनुरोध नाई को संदेश के रूप में भेजा गया","newRequest":"नया बुकिंग अनुरोध","topRated":"सबसे अच्छी रेटिंग"});
 Object.assign(L.ur,{"slide1t":"اپنے قریب حجام تلاش کریں","slide1d":"نقشے پر حجام، فاصلہ اور راستہ دیکھیں۔ سب سے قریبی دکان سیکنڈوں میں منتخب کریں۔","slide2t":"خالی کرسی کا وقت بک کریں","slide2d":"بھرے اوقات بند نظر آتے ہیں؛ خدمت، دن اور وقت منتخب کریں، درخواست فوراً پہنچے گی۔","slide3t":"ایپ میں حجام کو پیغام بھیجیں","slide3d":"منظوری، منسوخی اور یاد دہانی پیغامات کی صورت میں آتی ہیں۔ حجام آپ سے رابطہ کر سکے، اس لیے فون لازمی ہے۔","mapNote":"نقشہ کھینچیں، + / − سے بڑا چھوٹا کریں۔ حجام کو دبائیں، نقشہ اس کی دکان پر جائے گا۔","locating":"جگہ تلاش کی جا رہی ہے…","locError":"جگہ نہیں ملی؛ حجام نقشے پر نظر آ رہے ہیں۔","north":"ش","zoomIn":"بڑا کریں","zoomOut":"چھوٹا کریں","mapLoading":"نقشہ لوڈ ہو رہا ہے…","mapFail":"نقشہ لوڈ نہیں ہوا؛ حجام خاکے پر نظر آ رہے ہیں۔","mapRetry":"دوبارہ کوشش کریں","mapOpen":"Google Maps میں کھولیں","serverChecking":"سرور چیک کیا جا رہا ہے…","serverDown":"سرور تک رسائی نہیں","serverBadUrl":"درست سرور پتہ لکھیں (https://…)","accountExists":"اس فون سے اکاؤنٹ پہلے سے ہے۔ لاگ ان کریں۔","passShort":"پاس ورڈ کم از کم 4 حروف کا ہو","userNotFound":"اس فون سے اکاؤنٹ نہیں ملا۔ رجسٹر کریں یا مہمان کے طور پر جاری رکھیں۔","resetNote":"پاس ورڈ اس ڈیوائس پر رہتا ہے؛ SMS نہیں بھیجا جاتا۔ فون اور نیا پاس ورڈ لکھیں۔","resetDone":"پاس ورڈ بدل گیا، لاگ ان کر سکتے ہیں","slotFull":"یہ وقت ابھی بھر گیا، دوسرا منتخب کریں۔","offlineNote":"یہ HTML ایک فائل ہے؛ ڈیٹا اس ڈیوائس پر رہتا ہے، ہم آہنگی نہیں ہوتی۔","helpText":"1) حجام منتخب کریں۔ 2) خدمت، دن اور خالی وقت منتخب کریں۔ 3) درخواست بھیجیں؛ منظوری پر پیغام آئے گا۔ میری درخواستیں اور پیغامات میں دیکھیں۔","privacyText":"آپ کا ڈیٹا اس ڈیوائس پر رہتا ہے۔ پروفائل میں سرور جوڑیں تو بکنگ اس سرور پر جائے گی۔ ڈیٹا پروفائل سے حذف کیا جا سکتا ہے۔","sent":"آپ کی درخواست حجام کو پیغام کے طور پر بھیجی گئی","newRequest":"نئی بکنگ درخواست","topRated":"بہترین درجہ بندی"});
+
+Object.assign(L.tr,{bookingNotSent:"Randevun berbere gönderilemedi. İnterneti kontrol edip Tekrar Gönder'e bas.",retrySend:"Tekrar Gönder"});
+Object.assign(L.en,{bookingNotSent:"Your booking could not be sent to the barber. Check your internet and tap Send Again.",retrySend:"Send Again"});
+Object.assign(L.ar,{bookingNotSent:"لم يتم إرسال حجزك إلى الحلاق. تحقق من الإنترنت واضغط إرسال مرة أخرى.",retrySend:"إرسال مرة أخرى"});
+Object.assign(L.es,{bookingNotSent:"Tu reserva no se pudo enviar al barbero. Revisa tu conexión y toca Enviar de nuevo.",retrySend:"Enviar de nuevo"});
+Object.assign(L.fr,{bookingNotSent:"Votre réservation n'a pas pu être envoyée au barbier. Vérifiez votre connexion et touchez Renvoyer.",retrySend:"Renvoyer"});
+Object.assign(L.de,{bookingNotSent:"Deine Buchung konnte nicht an den Barber gesendet werden. Prüfe deine Verbindung und tippe auf Erneut senden.",retrySend:"Erneut senden"});
+Object.assign(L.it,{bookingNotSent:"La prenotazione non è stata inviata al barbiere. Controlla la connessione e tocca Invia di nuovo.",retrySend:"Invia di nuovo"});
+Object.assign(L.pt,{bookingNotSent:"A sua reserva não foi enviada ao barbeiro. Verifique a internet e toque em Enviar novamente.",retrySend:"Enviar novamente"});
+Object.assign(L.ru,{bookingNotSent:"Заявка не отправлена барберу. Проверьте интернет и нажмите «Отправить снова».",retrySend:"Отправить снова"});
+Object.assign(L.nl,{bookingNotSent:"Je boeking kon niet naar de kapper worden verzonden. Controleer je internet en tik op Opnieuw verzenden.",retrySend:"Opnieuw verzenden"});
+Object.assign(L.pl,{bookingNotSent:"Nie udało się wysłać rezerwacji do barbera. Sprawdź internet i dotknij Wyślij ponownie.",retrySend:"Wyślij ponownie"});
+Object.assign(L.hi,{bookingNotSent:"आपकी बुकिंग नाई को नहीं भेजी जा सकी। इंटरनेट जाँचें और फिर से भेजें दबाएँ।",retrySend:"फिर से भेजें"});
+Object.assign(L.ur,{bookingNotSent:"آپ کی بکنگ حجام کو نہیں بھیجی جا سکی۔ انٹرنیٹ چیک کریں اور دوبارہ بھیجیں دبائیں۔",retrySend:"دوبارہ بھیجیں"});
 function t(k){return (L[S.lang]&&L[S.lang][k])||L.en[k]||L.tr[k]||k}
 function nm(o){return o? (o[S.lang]||o.en||o.tr||o.ar||""):""}
 /* ============ State (localStorage, same device) ============ */
 var KEY="easybarber_musteri_html_v1";
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function seedServices(){return[
- {id:uid(),name:{tr:"Saç kesimi",en:"Haircut",ar:"قص شعر"},price:300,dur:45},
- {id:uid(),name:{tr:"Sakal",en:"Beard trim",ar:"تهذيب لحية"},price:150,dur:30},
- {id:uid(),name:{tr:"Saç + Sakal",en:"Hair + Beard",ar:"شعر + لحية"},price:400,dur:60},
- {id:uid(),name:{tr:"Çocuk traşı",en:"Kids' haircut",ar:"قص شعر أطفال"},price:200,dur:30}]}
+ {id:"svc-hair",name:{tr:"Saç kesimi",en:"Haircut",ar:"قص شعر"},price:300,dur:45},
+ {id:"svc-beard",name:{tr:"Sakal",en:"Beard trim",ar:"تهذيب لحية"},price:150,dur:30},
+ {id:"svc-both",name:{tr:"Saç + Sakal",en:"Hair + Beard",ar:"شعر + لحية"},price:400,dur:60},
+ {id:"svc-kids",name:{tr:"Çocuk traşı",en:"Kids' haircut",ar:"قص شعر أطفال"},price:200,dur:30}]}
 function seed(){return{
  lang:"tr",customer:null,favorites:[],
  shops:[
@@ -1183,7 +1348,7 @@ function guestEnter(){S.seenWelcome=true;S.session="guest";
  save();enterApp()}
 function doLogout(){S.session=null;save();closeSheet();ui.screen="auth";ui.authTab="login";ui.tab="home";ui.shopId=null;ui.thread=null;ui.loading=false;render();window.scrollTo(0,0)}
 function enterApp(){ui.screen="customer";ui.tab="home";ui.shopId=null;ui.thread=null;ui.loading=true;render();window.scrollTo(0,0);
- apiSync({silent:true});
+ apiSync({silent:true});flushPending(true);
  setTimeout(function(){ui.loading=false;if(ui.screen==="customer")render()},650)}
 /* ============ Bottom sheets ============ */
 function openSheet(type){ui.sheet=type;renderSheet();document.getElementById("sheetOverlay").classList.add("show")}
@@ -1294,6 +1459,7 @@ function viewCustomerHome(){
 function renderList(){var el=document.getElementById("shopList");if(!el)return;var list=filteredShops();el.innerHTML=list.length?list.map(shopCard).join(""):emptyBox(ui.tab==="favs"?"heart":"scissors",t("noShop"));var mw=document.getElementById("mapWrap");if(mw){if(filterActive()){mw.style.display="none";mw.innerHTML=""}else{mw.style.display="";mw.innerHTML=mapSection(list);initMap()}}}
 function openShop(id){var sh=shop(id);if(!sh){toast(t("noShop"));return}ui.shopId=id;ui.svcId=sh.services[0]?sh.services[0].id:null;ui.date=todayStr();ui.time=null;render();window.scrollTo(0,0)}
 function viewShopDetail(){var sh=shop(ui.shopId);if(!sh)return viewCustomerHome();var r=shopRating(sh.id);
+ if(!sh.services.some(function(s){return s.id===ui.svcId}))ui.svcId=sh.services[0]?sh.services[0].id:null;
  var days=[];for(var i=0;i<14;i++){var d=new Date();d.setDate(d.getDate()+i);days.push(d)}
  var slots=slotsFor(sh,ui.date);
  var revs=S.reviews.filter(function(x){return x.shopId===sh.id}).slice().reverse();
@@ -1311,38 +1477,83 @@ function viewShopDetail(){var sh=shop(ui.shopId);if(!sh)return viewCustomerHome(
  +'<button class="btn gold block" '+(ui.time&&ui.svcId?"":"disabled")+' onclick="makeBooking()">'+t("confirm")+(ui.time?' · '+fmtDate(ui.date)+' '+ui.time:'')+'</button></div>'
  +'<h2 class="sec">'+t("reviewsTitle")+'</h2>'+(revs.length?revs.map(function(x){return '<div class="card" style="padding:13px 16px"><div class="row"><b class="grow">'+esc(x.name)+'</b><span class="stars">'+"★".repeat(x.stars)+"☆".repeat(5-x.stars)+'</span></div>'+(x.text?'<div class="mut" style="margin-top:4px">'+esc(x.text)+'</div>':'')+'</div>'}).join(""):emptyBox("star",t("noReview")))}
 function makeBooking(){if(ui.bookingBusy)return;var sh=shop(ui.shopId);if(!sh)return;
- var svc=sh.services.filter(function(s){return s.id===ui.svcId})[0];
+ var svc=sh.services.filter(function(s){return s.id===ui.svcId})[0]||sh.services[0];
  var name=document.getElementById("bkName").value.trim();var phone=checkPhone("bk");
- if(!name){toast(t("nameReq"));return}if(!phone||!svc||!ui.time)return;
+ if(!name){toast(t("nameReq"));return}
+ if(!phone)return; /* checkPhone already shows the phone error */
+ if(!svc){toast(t("chooseService"));return}
+ if(!ui.time||!ui.date){toast(t("chooseTime"));return}
+ var dup=S.bookings.filter(function(x){return x.syncPending&&x.shopId===sh.id&&x.date===ui.date&&x.time===ui.time&&x.phone===phone})[0];
+ if(dup){ui.shopId=null;ui.tab="requests";render();toast(t("syncPending"));flushPending(true);return}
  var slot=slotsFor(sh,ui.date).filter(function(s){return s.time===ui.time})[0];
  if(!slot||slot.full){toast(t("full"));render();return}
  ui.bookingBusy=true;setTimeout(function(){ui.bookingBusy=false},1200);
- var b={id:uid(),shopId:sh.id,serviceId:svc.id,serviceName:svc.name,price:svc.price,dur:svc.dur,date:ui.date,time:ui.time,name:name,phone:phone,status:"pending",created:Date.now()};
- b.syncPending=apiOn()&&!sh.localOnly;
+ var b={id:uid(),shopId:sh.id,serviceId:svc.id,serviceName:svc.name,price:svc.price,dur:svc.dur,date:ui.date,time:ui.time,name:name,phone:phone,status:"pending",created:Date.now(),syncPending:true,syncError:false};
  S.bookings.push(b);
- if(!S.customer)S.customer={name:name,phone:phone,country:sh.country||"TR",city:sh.city,district:sh.district};
+ if(!S.customer||!S.session||S.session==="guest")
+  S.customer={name:name,phone:phone,country:sh.country||"TR",city:sh.city,district:sh.district};
  pushMsg(b.id,"customer","📅 "+t("newRequest")+": "+nm(svc.name)+" · "+fmtDate(b.date)+" "+b.time+" · "+name+" · +"+phone,"booking");
  save();ui.shopId=null;ui.tab="requests";render();
- if(b.syncPending)syncBooking(b).then(function(ok){if(ok)showSuccess(t("sent"));pollMessages()});
- else showSuccess(t("sent"))}
-function myBookings(){return S.bookings.filter(function(b){return S.customer&&b.phone===S.customer.phone}).slice().sort(function(a,b){return (b.date+b.time).localeCompare(a.date+a.time)})}
+ /* success is shown ONLY after the server stored the booking (201 with a
+    booking id, verified by GET); otherwise an honest error + retry button */
+ syncBooking(b,{notify:true}).then(function(ok){
+  if(ok)showSuccess(t("sent"));
+  flushPending();pollMessages()})}
+function myBookings(){return S.bookings.filter(function(b){return b.syncPending||b.syncError||(S.customer&&b.phone===S.customer.phone)}).slice().sort(function(a,b){return (b.date+b.time).localeCompare(a.date+a.time)})}
+function syncStatusHtml(b){
+ if(b.cancelPending&&!b.syncPending)
+  return '<div style="margin-top:7px"><span class="tag warn">⏳ '+t("syncPending")+'</span></div>';
+ if(!b.syncPending)return "";
+ if(bookingSyncBusy[b.id])
+  return '<div style="margin-top:7px"><span class="tag warn">⏳ '+t("syncPending")+'</span></div>';
+ if(b.syncError)
+  return '<div style="margin-top:9px"><span class="tag bad" style="display:block;border-radius:12px;padding:9px 12px;line-height:1.45">⚠ '+t("bookingNotSent")+'</span>'
+   +'<button class="btn gold sm" style="margin-top:8px" onclick="retryBooking(\''+b.id+'\')">'+t("retrySend")+'</button></div>';
+ return '<div style="margin-top:7px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="tag warn">⏳ '+t("syncPending")+'</span>'
+  +'<button class="btn gold sm" onclick="retryBooking(\''+b.id+'\')">'+t("retrySend")+'</button></div>'}
+function retryBooking(id){var b=booking(id);if(!b||bookingSyncBusy[id])return;
+ b.syncPending=true;b.syncNextTry=0;save();render();
+ syncBooking(b,{notify:true}).then(function(ok){if(ok)showSuccess(t("sent"));pollMessages()})}
 function bookingCard(b,role){var sh=shop(b.shopId);
  var actions="";
  if(role==="customer"){
-   if(b.status==="pending"||b.status==="approved")actions+='<button class="btn bad sm" onclick="custCancel(\''+b.id+'\')">'+t("cancel")+'</button>';
+   if(b.status==="pending"||b.status==="approved")actions+=cancelBusy[b.id]
+     ?'<button class="btn bad sm" disabled>⏳ '+t("syncPending")+'</button>'
+     :'<button class="btn bad sm" onclick="custCancel(\''+b.id+'\')">'+t("cancel")+'</button>';
    if(b.status==="completed"||b.status==="approved")actions+='<button class="btn ghost sm" onclick="ui.rateFor=\''+(ui.rateFor===b.id?"":b.id)+'\';ui.rate=0;render()">★ '+t("rate")+'</button>';
  }
  var rateForm=(role==="customer"&&ui.rateFor===b.id)?'<hr class="sep"><div class="row">'+[1,2,3,4,5].map(function(n){return '<button class="ratebtn '+(ui.rate>=n?"on":"")+'" onclick="ui.rate='+n+';render()">★</button>'}).join("")+'</div><input class="inp" id="revText" placeholder="'+t("commentPh")+'" style="margin:8px 0"><button class="btn gold sm" onclick="submitReview(\''+b.id+'\')">'+t("submitReview")+'</button>':"";
  return '<div class="card"><div class="row"><h3 class="grow">'+esc(sh?nm(sh.name):"")+'</h3>'+statusTag(b.status)+'</div>'
- +((b.syncPending||b.cancelPending)?'<div style="margin-top:7px"><span class="tag warn">⏳ '+t("syncPending")+'</span></div>':"")
+ +syncStatusHtml(b)
  +'<div class="kv"><span>'+t("service")+'</span><b>'+esc(nm(b.serviceName))+' · '+b.price+'₺</b></div>'
  +'<div class="kv"><span>'+t("date")+'</span><b>'+fmtDate(b.date)+' · '+esc(b.time)+'</b></div>'
  +'<div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="btn ghost sm" onclick="openThread(\''+b.id+'\')">💬 '+t("messages")+'</button>'+actions+'</div>'+rateForm+'</div>'}
-function custCancel(id){var b=booking(id);if(!b)return;var sh=shop(b.shopId);
- b.status="cancelled";
- pushMsg(id,"customer","❌ "+t("cancelled")+": "+fmtDate(b.date)+" "+b.time,"cancel");
- if(apiOn()&&!(sh&&sh.localOnly)){b.cancelPending=true;save();toast(t("cancelled"));render();syncCancel(b).then(function(){pollMessages()})}
- else{save();toast(t("cancelled"));render()}}
+function custCancel(id){var b=booking(id);if(!b||cancelBusy[id])return;var sh=shop(b.shopId);
+ if(b.status!=="pending"&&b.status!=="approved")return;
+ var prev=b.status;
+ /* local mode, local-only shop, or a booking that never reached the server:
+    cancel here and drop the queued create so it cannot resurrect later.
+    If its create is in flight right now, queue the cancel behind it. */
+ if(!apiOn()||(sh&&sh.localOnly)||b.syncPending){
+  b.status="cancelled";
+  if(b.syncPending&&bookingSyncBusy[id]){b.cancelPending=true;b._cancelSent=false}
+  else{b.syncPending=false;b.cancelPending=false;b._cancelSent=true}
+  pushMsg(id,"customer","❌ "+t("cancelled")+": "+fmtDate(b.date)+" "+b.time,"cancel");
+  save();toast(t("cancelled"));render();return}
+ /* server booking: button shows processing and is disabled while in flight;
+    status changes only on real success, error is shown and the button is
+    re-enabled, and the busy state always clears (finally-style) */
+ cancelBusy[id]=true;b.cancelPending=true;save();render();
+ function clearBusy(){delete cancelBusy[id];
+  var cur=booking(id);if(cur)cur.cancelPending=false;save();render()}
+ syncCancel(b).then(function(ok){
+  var cur=booking(id)||b;
+  if(ok){cur.status="cancelled";cur.cancelPending=false;
+   pushMsg(id,"customer","❌ "+t("cancelled")+": "+fmtDate(cur.date)+" "+cur.time,"cancel");
+   save();toast(t("cancelled"));render();pollMessages()}
+  else{cur.status=prev;cur.cancelPending=false;save();render();toast(t("serverError"))}
+ },function(){var cur=booking(id)||b;cur.status=prev;cur.cancelPending=false;
+  save();render();toast(t("serverError"))}).then(clearBusy,clearBusy)}
 function submitReview(bid){var b=booking(bid);if(!b)return;if(!ui.rate){toast("★");return}S.reviews.push({id:uid(),shopId:b.shopId,name:b.name,stars:ui.rate,text:document.getElementById("revText").value.trim(),date:Date.now()});ui.rateFor=null;save();toast(t("thanks"));render()}
 function viewRequests(){var list=myBookings();return '<h2 class="sec">'+t("requests")+'</h2>'+(list.length?list.map(function(b){return bookingCard(b,"customer")}).join(""):emptyBox("cal",t("noReq")))}
 function threadsFor(role,shopId){var seen={},out=[];S.messages.slice().reverse().forEach(function(m){var b=booking(m.bookingId);if(!b||seen[b.id])return;if(!S.customer||b.phone!==S.customer.phone)return;seen[b.id]=1;out.push({b:b,last:m})});return out}
@@ -1357,10 +1568,12 @@ function viewThread(role){var b=booking(ui.thread);if(!b){ui.thread=null;return 
  var msgs=S.messages.filter(function(m){return m.bookingId===b.id});
  var head=sh?nm(sh.name):"";
  var actions="";
- if(role==="customer"&&(b.status==="pending"||b.status==="approved"))actions='<div class="row" style="margin-bottom:12px"><button class="btn bad grow" onclick="custCancel(\''+b.id+'\')">'+t("cancel")+'</button></div>';
+ if(role==="customer"&&(b.status==="pending"||b.status==="approved"))actions='<div class="row" style="margin-bottom:12px">'+(cancelBusy[b.id]
+   ?'<button class="btn bad grow" disabled>⏳ '+t("syncPending")+'</button>'
+   :'<button class="btn bad grow" onclick="custCancel(\''+b.id+'\')">'+t("cancel")+'</button>')+'</div>';
  return '<div class="row" style="margin-bottom:10px"><button class="btn ghost sm" onclick="ui.thread=null;render()">‹ '+t("back")+'</button><h3 class="grow" style="margin:0">'+esc(head)+'</h3>'+statusTag(b.status)+'</div>'
  +'<div class="card" style="padding:12px 16px"><div class="kv"><span>'+t("service")+'</span><b>'+esc(nm(b.serviceName))+' · '+b.price+'₺</b></div><div class="kv"><span>'+t("date")+'</span><b>'+fmtDate(b.date)+' · '+esc(b.time)+'</b></div></div>'
- +actions
+ +actions+syncStatusHtml(b)
  +'<div class="thread">'+msgs.map(function(m){var mine=m.from==="customer";var st=mine?(m.syncPending?' · ⏳ '+t("msgSending"):(apiOn()?' · ✓ '+t("msgSent"):"")):"";return '<div class="bub '+(mine?"me":"them")+'">'+esc(m.text)+'<small>'+new Date(m.date).toLocaleTimeString(localeOf(),{hour:"2-digit",minute:"2-digit"})+st+'</small></div>'}).join("")+'</div>'
  +'<div class="searchrow"><input class="inp" id="chatInp" placeholder="'+t("writeMsg")+'" onkeydown="if(event.key===\'Enter\')sendChat(\''+role+'\')"><button class="btn gold" onclick="sendChat(\''+role+'\')">'+t("send")+'</button></div>'}
 function sendChat(role){var inp=document.getElementById("chatInp");var v=inp.value.trim();if(!v||!booking(ui.thread))return;
@@ -1406,12 +1619,14 @@ function saveProfile(){var name=document.getElementById("pfName").value.trim();v
  if(S.session&&S.session!=="guest")S.session=phone;
  ui._pfKey=phone+"|"+(S.session||"");
  save();toast(t("saved"));render();apiSync({silent:true})}
-function saveServer(){var v=document.getElementById("apiUrl").value.trim().replace(/\/+$/,"");
- if(v&&!/^https?:\/\//i.test(v)){toast(t("serverBadUrl"));return}
- try{localStorage.setItem("easybarber_api_base_url",v)}catch(e){}
- if(!v){setServerStatus("off");toast(t("saved"));render();return}
+function saveServer(){var raw=document.getElementById("apiUrl").value.trim();
+ var v=normalizeApiBase(raw);
+ if(raw&&!v){toast(t("serverBadUrl"));return}
+ /* empty resets to the default EasyBarber server — never local-only */
+ try{if(v)localStorage.setItem("easybarber_api_base_url",v);
+  else localStorage.removeItem("easybarber_api_base_url")}catch(e){}
  setServerStatus("checking");render();
- apiSync({silent:true}).then(function(ok){toast(ok?t("serverOn"):t("serverError"));render()})}
+ apiSync({silent:true}).then(function(ok){toast(ok?t("serverOn"):t("serverError"));render();flushPending(true)})}
 function sendComplaint(){var el=document.getElementById("compText");var v=el.value.trim();if(!v)return;el.value="";
  S.complaints.push({id:uid(),name:S.customer?S.customer.name:"",phone:S.customer?S.customer.phone:"",text:v,date:Date.now()});
  save();toast(t("thanks"));render()}
@@ -1452,7 +1667,7 @@ function render(){
 }
 render();
 setTimeout(splashDone,1500);
-apiSync();
+apiSync();flushPending(true);
 /* pull-to-refresh: waits for the real server sync (incl. wake-up) */
 (function(){var startY=null,pulling=false;
  document.addEventListener("touchstart",function(e){if(ui.screen==="customer"&&window.scrollY<=0)startY=e.touches[0].clientY},{passive:true});
@@ -1469,9 +1684,9 @@ apiSync();
 setInterval(function(){pollMessages()},4000);
 setInterval(function(){if(ui.screen==="customer"&&!document.hidden)apiSync({silent:true})},45000);
 document.addEventListener("visibilitychange",function(){
- if(!document.hidden)pollMessages()});
-window.addEventListener("focus",function(){pollMessages()});
-window.addEventListener("online",function(){pollMessages();flushPending()});
+ if(!document.hidden){flushPending(true);pollMessages()}});
+window.addEventListener("focus",function(){flushPending();pollMessages()});
+window.addEventListener("online",function(){flushPending(true);pollMessages()});
 </script>
 </body>
 </html>
