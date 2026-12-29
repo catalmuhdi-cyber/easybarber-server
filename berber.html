@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:,">
 <title>EasyBarber — Berber</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Noto+Kufi+Arabic:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Noto+Kufi+Arabic:wght@500;700;800&family=Noto+Sans+Devanagari:wght@500;700;800&family=Noto+Nastaliq+Urdu:wght@500;700&display=swap" rel="stylesheet">
 <style>
 
 :root{--navy:#12263f;--navy2:#1b3658;--cream:#f7f1e5;--paper:#fffdf8;--gold:#c99a3c;--gold2:#e7c476;--ink:#1d2733;--mut:#71808f;--line:#e7ddcb;--ok:#1e7d4f;--bad:#b3372f;--warn:#b07a12}
@@ -130,7 +130,7 @@ details.server .inp{margin:8px 0}
 
 /* ===== 2026 design refresh: premium navy-teal + gold ===== */
 :root{--navy:#0b2239;--navy2:#123a5c;--teal:#0e7c7b;--teal2:#14a39a;--cream:#eef4f3;--paper:#ffffff;--gold:#d9a441;--gold2:#f2cd7e;--ink:#16232e;--mut:#647482;--line:#dce6e3}
-body{background:linear-gradient(160deg,#071a2c,#0b2f47 55%,#0a3d3c);font-family:"Plus Jakarta Sans","Noto Kufi Arabic",system-ui,-apple-system,"Segoe UI",sans-serif}
+body{background:linear-gradient(160deg,#071a2c,#0b2f47 55%,#0a3d3c);font-family:"Plus Jakarta Sans","Noto Kufi Arabic","Noto Sans Devanagari","Noto Nastaliq Urdu",system-ui,-apple-system,"Segoe UI",sans-serif}
 #app{background:linear-gradient(180deg,#e9f2f1,#f6f3ea 340px);border-radius:0}
 @media(min-width:900px){#app{border-radius:28px;margin:18px auto;min-height:calc(100vh - 36px);overflow:hidden}}
 .topbar{background:linear-gradient(120deg,#0b2239,#11405f 60%,#0e6b6a);padding:16px 18px;border-radius:0 0 22px 22px;box-shadow:0 10px 26px rgba(7,26,44,.28)}
@@ -342,11 +342,21 @@ main{padding-bottom:124px}
  .splashApp h1{font-size:52px}
 }
 
+.wakeBar{position:fixed;top:14px;left:50%;transform:translate(-50%,-16px);z-index:95;background:var(--navy);color:#fff;font-weight:750;font-size:14px;padding:12px 18px;border-radius:99px;box-shadow:0 14px 34px rgba(7,26,44,.4);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;max-width:92vw;text-align:center}
+.wakeBar.show{opacity:1;transform:translate(-50%,0)}
+.wakeBar i{display:inline-block;width:14px;height:14px;border:2.5px solid rgba(255,255,255,.35);border-top-color:var(--gold2);border-radius:50%;vertical-align:-2px;margin-inline-end:8px;animation:wakeSpin .8s linear infinite}
+@keyframes wakeSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.wakeBar i{animation:none}.wakeBar{transition:none}}
+.mapTiles{position:absolute;inset:0;overflow:hidden;z-index:2}
+.mapTiles img{position:absolute;width:256px;height:256px;max-width:none;user-select:none;-webkit-user-drag:none}
+.mapAttr{position:absolute;bottom:10px;inset-inline-end:10px;z-index:5;background:rgba(255,255,255,.85);color:#44555f;border-radius:8px;padding:3px 8px;font-size:10.5px;font-weight:650;direction:ltr}
+.langGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:12px}.langOpt{border:1.5px solid var(--line);background:#fff;color:var(--navy);border-radius:14px;padding:12px 10px;font-weight:750;font-size:15px;min-height:50px;text-align:center}.langOpt.on{background:linear-gradient(120deg,var(--navy2),var(--teal));color:#fff;border-color:transparent;box-shadow:0 8px 20px rgba(14,124,123,.25)}@media(min-width:640px){.langGrid{grid-template-columns:repeat(3,1fr)}}.bub.sending{opacity:.65}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <div class="toast" id="toast"></div>
+<div class="wakeBar" id="wakeBar" role="status"></div>
 <script>
 "use strict";
 /* ================================================================
@@ -367,7 +377,7 @@ main{padding-bottom:124px}
      PUT  /barber/hours            {open, close, breakStart, breakEnd, slot, blocked}
    Ayrıca uygulama içindeki "Sunucu adresi" alanından da yazılabilir.
    ================================================================ */
-const EASYBARBER_API_BASE_URL = "";
+const EASYBARBER_API_BASE_URL = "https://easybarber-server.onrender.com";
 /* ============ Icons (inline SVG) ============ */
 var IC={
 scissors:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 8 20 19M8.5 16 20 5"/></svg>',
@@ -491,14 +501,33 @@ Object.assign(L.ar,{map:"موقع المحل (الخريطة)",mapNote:"لتغي
 Object.assign(L.tr,{skip:"Atla",next:"İleri",start:"Başla",ob1t:"Koltuklarını ve randevularını yönet",ob1d:"Bugünkü randevuların, koltuk panon ve bekleyen talepler tek ekranda. Dükkânın her an elinin altında.",ob2t:"Talepleri mesajla onayla",ob2d:"Yeni randevu talebi geldiğinde tek dokunuşla onayla ya da reddet; müşteriye uygulama içinden mesaj gitsin.",ob3t:"Gelirini takip et",ob3d:"Bugünkü ve son 7 günün gelirini, tamamlanan randevuları ve hizmetlerini kolayca gör.",createShopTitle:"Yeni berber dükkanı oluştur",remember:"Beni hatırla",forgot:"Şifremi unuttum",forgotTitle:"Şifreni mi unuttun?",forgotNote:"Dükkân şifreni unuttuysan yönetici (admin) sıfırlayabilir. Yöneticiyle iletişime geç; yeni şifrenle buradan giriş yaparsın.",ownerName:"Dükkân sahibi adı",confirmPass:"Şifre tekrar",passMatch:"Şifreler aynı değil",stepOf:"Adım",chooseServices:"Hizmetlerini seç",shopInfo:"Dükkân bilgileri",contactLoc:"İletişim ve konum",hoursCounts:"Çalışma düzeni",servicesPass:"Hizmetler ve şifre",notifications:"Bildirimler",noNotif:"Yeni bildirim yok",openNow:"Şu an açık",closedNow:"Şu an kapalı",cityReq:"Şehir seç",hoursErr:"Kapanış, açılıştan sonra olmalı",svcReq:"En az bir hizmet seç",close:"Kapat",orWord:"veya",summary:"Özet",owner:"Sahibi",loginTitle:"Giriş Yap",newHere:"Yeni misin?",langLabel:"Dil / Language"});
 Object.assign(L.en,{skip:"Skip",next:"Next",start:"Get Started",ob1t:"Manage your chairs and bookings",ob1d:"Today's bookings, your chair board and pending requests on one screen. Your shop is always in your pocket.",ob2t:"Approve requests by message",ob2d:"When a new booking request arrives, approve or reject with one tap and message the customer in the app.",ob3t:"Track your earnings",ob3d:"See today's and the last 7 days' earnings, completed bookings and your services at a glance.",createShopTitle:"Create a new barber shop",remember:"Remember me",forgot:"Forgot password",forgotTitle:"Forgot your password?",forgotNote:"If you forgot your shop password, the admin can reset it. Contact the admin, then log in here with your new password.",ownerName:"Shop owner name",confirmPass:"Password again",passMatch:"Passwords do not match",stepOf:"Step",chooseServices:"Choose your services",shopInfo:"Shop details",contactLoc:"Contact & location",hoursCounts:"Working setup",servicesPass:"Services & password",notifications:"Notifications",noNotif:"No new notifications",openNow:"Open now",closedNow:"Closed now",cityReq:"Choose a city",hoursErr:"Closing must be after opening",svcReq:"Choose at least one service",close:"Close",orWord:"or",summary:"Summary",owner:"Owner",loginTitle:"Log In",newHere:"New here?",langLabel:"Language / Dil"});
 Object.assign(L.ar,{skip:"تخطي",next:"التالي",start:"ابدأ",ob1t:"أدر كراسيك وحجوزاتك",ob1d:"حجوزات اليوم ولوحة الكراسي والطلبات المعلقة في شاشة واحدة. محلك دائماً في جيبك.",ob2t:"وافق على الطلبات بالرسائل",ob2d:"عند وصول طلب حجز جديد، وافق أو ارفض بلمسة واحدة وراسل الزبون داخل التطبيق.",ob3t:"تابع دخلك",ob3d:"شاهد دخل اليوم وآخر 7 أيام والحجوزات المكتملة وخدماتك بسهولة.",createShopTitle:"إنشاء محل حلاقة جديد",remember:"تذكرني",forgot:"نسيت كلمة المرور",forgotTitle:"نسيت كلمة المرور؟",forgotNote:"إذا نسيت كلمة مرور محلك، يمكن للمدير إعادة تعيينها. تواصل مع المدير ثم سجّل الدخول هنا بكلمة المرور الجديدة.",ownerName:"اسم صاحب المحل",confirmPass:"كلمة المرور مرة أخرى",passMatch:"كلمتا المرور غير متطابقتين",stepOf:"خطوة",chooseServices:"اختر خدماتك",shopInfo:"بيانات المحل",contactLoc:"التواصل والموقع",hoursCounts:"تنظيم العمل",servicesPass:"الخدمات وكلمة المرور",notifications:"الإشعارات",noNotif:"لا إشعارات جديدة",openNow:"مفتوح الآن",closedNow:"مغلق الآن",cityReq:"اختر مدينة",hoursErr:"يجب أن يكون الإغلاق بعد الافتتاح",svcReq:"اختر خدمة واحدة على الأقل",close:"إغلاق",orWord:"أو",summary:"الملخص",owner:"المالك",loginTitle:"تسجيل الدخول",newHere:"جديد هنا؟",langLabel:"اللغة / Language"});
-function t(k){return (L[S.lang]&&L[S.lang][k])||L.tr[k]||k}
-function nm(o){if(!o)return"";return o[S.lang]||o.tr||o.en||o.ar||""}
+Object.assign(L.tr,{waking:"Sunucu uyanıyor, bekle…",connecting:"Bağlanılıyor…",sessionExpired:"Oturumun doldu, tekrar giriş yap",confirmed:"Onaylandı",slotFull:"Bu saat dolu",serverNote:"Boş bırakırsan hazır EasyBarber sunucusuna bağlanır. Kendi sunucun varsa adresini yaz."});
+Object.assign(L.en,{waking:"Server is waking up, please wait…",connecting:"Connecting…",sessionExpired:"Your session expired, log in again",confirmed:"Approved",slotFull:"This time is full",serverNote:"Leave empty to use the ready EasyBarber server. If you have your own server, type its address."});
+Object.assign(L.ar,{waking:"الخادم يستيقظ، انتظر…",connecting:"جارٍ الاتصال…",sessionExpired:"انتهت جلستك، سجّل الدخول من جديد",confirmed:"تمت الموافقة",slotFull:"هذا الوقت ممتلئ",serverNote:"اتركه فارغًا للاتصال بخادم EasyBarber الجاهز. إذا كان لديك خادمك الخاص فاكتب عنوانه."});
+/* ===== 10 ek dil (Profil) / 10 more languages (Profile) ===== */
+var LANGS=[["tr","Türkçe"],["en","English"],["ar","العربية"],["es","Español"],["fr","Français"],["de","Deutsch"],["it","Italiano"],["pt","Português"],["ru","Русский"],["nl","Nederlands"],["pl","Polski"],["hi","हिन्दी"],["ur","اردو"]];
+var RTL_LANGS={ar:1,ur:1};
+var LOCALES={tr:"tr-TR",en:"en-GB",ar:"ar",es:"es-ES",fr:"fr-FR",de:"de-DE",it:"it-IT",pt:"pt-PT",ru:"ru-RU",nl:"nl-NL",pl:"pl-PL",hi:"hi-IN",ur:"ur-PK"};
+function locale(){return LOCALES[S.lang]||"en-GB"}
+function isLang(l){return LANGS.some(function(x){return x[0]===l})}
+L.es={tagline:"Gestiona tus reservas y tu barbería",barber:"App del barbero",barberSub:"Gestiona tus reservas y tu barbería",today:"Hoy",calendar:"Calendario",messages:"Mensajes",services:"Servicios",earnings:"Ingresos",profile:"Perfil",pending:"Pendiente",approved:"Aprobada",rejected:"Rechazada",cancelled:"Cancelada",completed:"Completada",noshow:"No se presentó",cancel:"Cancelar",approve:"Aprobar",reject:"Rechazar",complete:"Completar",markNoshow:"Marcar ausencia",login:"Iniciar sesión",password:"Contraseña",wrongPass:"Contraseña incorrecta",chooseShop:"Elige tu barbería",logout:"Cerrar sesión",back:"Atrás",writeMsg:"Escribe un mensaje…",send:"Enviar",noMsg:"Aún no hay mensajes",phone:"Teléfono (obligatorio)",phoneReq:"El teléfono es obligatorio: escribe un número válido",nameReq:"Escribe tu nombre",country:"País",city:"Ciudad",district:"Distrito",manual:"Otro (escribir)",save:"Guardar",saved:"Guardado",chairBoard:"Panel de sillas",free:"Libre",blocked:"Horas cerradas",addBlock:"Toca una hora para cerrarla / abrirla",date:"Fecha",time:"Hora",add:"Añadir",del:"Eliminar",price:"Precio (₺)",duration:"Duración (min)",addService:"Añadir servicio",address:"Dirección",openTime:"Apertura",closeTime:"Cierre",breakStart:"Inicio del descanso",breakEnd:"Fin del descanso",slotInterval:"Intervalo (min)",cancelHours:"Cancelación (horas antes)",chairCount:"Sillas",staffCount:"Empleados",newPass:"Nueva contraseña",changePass:"Cambiar contraseña",phoneMissing:"¡Falta tu teléfono! Es obligatorio para que los clientes te contacten.",totalRevenue:"Ingresos totales",last7:"Últimos 7 días",todayBookings:"Reservas de hoy",noBookings:"Sin reservas",walkin:"Añadir cliente sin cita",guestName:"Nombre del cliente",service:"Servicio",shop:"Barbería",register:"Registro de barbero",registerSub:"Crea tu barbería y entra con tu contraseña",barberName:"Nombre del barbero / barbería",createShop:"Crear barbería",haveShop:"Ya tengo una barbería",passReq:"Escribe una contraseña (mín. 4 caracteres)",server:"Dirección del servidor",serverNote:"Déjalo vacío para usar el servidor EasyBarber. Si tienes tu propio servidor, escribe su dirección.",serverSaved:"Dirección guardada",serverErr:"No se pudo conectar con el servidor",chairs:"sillas",staff:"empleados",todayEarn:"Ingresos de hoy",weekEarn:"Ingresos de 7 días",doneCount:"Completadas",pendingCount:"Solicitudes pendientes",newRequest:"Nueva solicitud de reserva",map:"Ubicación (mapa)",mapNote:"Para cambiar la ubicación, escribe las coordenadas o toca «Usar mi ubicación» y guarda.",useLocation:"📍 Usar mi ubicación",directions:"Cómo llegar",lat:"Latitud (lat)",lng:"Longitud (lng)",quick:"Acciones rápidas",hello:"Bienvenido",mapFeat:"Mapa",calFeat:"Calendario",msgFeat:"Mensajes",welcomeBack:"Bienvenido de nuevo",loginSub:"Elige tu barbería y escribe tu contraseña",stepLoc:"Ubicación",locSet:"Ubicación guardada ✓",locErr:"No se pudo obtener la ubicación",skip:"Saltar",next:"Siguiente",start:"Empezar",ob1t:"Gestiona tus sillas y reservas",ob1d:"Las reservas de hoy, el panel de sillas y las solicitudes en una pantalla. Tu barbería siempre en tu bolsillo.",ob2t:"Aprueba solicitudes por mensaje",ob2d:"Cuando llegue una solicitud, apruébala o recházala con un toque y escribe al cliente en la app.",ob3t:"Controla tus ingresos",ob3d:"Mira los ingresos de hoy y de los últimos 7 días, las reservas completadas y tus servicios.",createShopTitle:"Crear una barbería nueva",remember:"Recuérdame",forgot:"Olvidé mi contraseña",forgotTitle:"¿Olvidaste tu contraseña?",forgotNote:"Si olvidaste la contraseña, el administrador puede restablecerla. Contáctalo y entra con la nueva.",ownerName:"Nombre del dueño",confirmPass:"Repite la contraseña",passMatch:"Las contraseñas no coinciden",stepOf:"Paso",chooseServices:"Elige tus servicios",shopInfo:"Datos de la barbería",contactLoc:"Contacto y ubicación",hoursCounts:"Horario y equipo",servicesPass:"Servicios y contraseña",notifications:"Notificaciones",noNotif:"Sin notificaciones nuevas",openNow:"Abierto ahora",closedNow:"Cerrado ahora",cityReq:"Elige una ciudad",hoursErr:"El cierre debe ser después de la apertura",svcReq:"Elige al menos un servicio",close:"Cerrar",orWord:"o",summary:"Resumen",owner:"Dueño",loginTitle:"Iniciar sesión",newHere:"¿Eres nuevo?",langLabel:"Idioma",waking:"El servidor está despertando, espera…",connecting:"Conectando…",sessionExpired:"Tu sesión expiró, entra de nuevo",confirmed:"Aprobada",slotFull:"Esta hora está completa"};
+L.fr={tagline:"Gérez vos réservations et votre salon",barber:"App du barbier",barberSub:"Gérez vos réservations et votre salon",today:"Aujourd'hui",calendar:"Calendrier",messages:"Messages",services:"Services",earnings:"Revenus",profile:"Profil",pending:"En attente",approved:"Approuvée",rejected:"Refusée",cancelled:"Annulée",completed:"Terminée",noshow:"Absent",cancel:"Annuler",approve:"Approuver",reject:"Refuser",complete:"Terminer",markNoshow:"Marquer absent",login:"Se connecter",password:"Mot de passe",wrongPass:"Mot de passe incorrect",chooseShop:"Choisissez votre salon",logout:"Se déconnecter",back:"Retour",writeMsg:"Écrire un message…",send:"Envoyer",noMsg:"Aucun message",phone:"Téléphone (obligatoire)",phoneReq:"Téléphone obligatoire : numéro valide requis",nameReq:"Entrez votre nom",country:"Pays",city:"Ville",district:"Quartier",manual:"Autre (saisir)",save:"Enregistrer",saved:"Enregistré",chairBoard:"Tableau des fauteuils",free:"Libre",blocked:"Heures fermées",addBlock:"Touchez une heure pour la fermer / ouvrir",date:"Date",time:"Heure",add:"Ajouter",del:"Supprimer",price:"Prix (₺)",duration:"Durée (min)",addService:"Ajouter un service",address:"Adresse",openTime:"Ouverture",closeTime:"Fermeture",breakStart:"Début de pause",breakEnd:"Fin de pause",slotInterval:"Intervalle (min)",cancelHours:"Annulation (heures avant)",chairCount:"Fauteuils",staffCount:"Employés",newPass:"Nouveau mot de passe",changePass:"Changer le mot de passe",phoneMissing:"Votre téléphone manque ! Il est obligatoire pour les clients.",totalRevenue:"Revenus totaux",last7:"7 derniers jours",todayBookings:"Réservations du jour",noBookings:"Aucune réservation",walkin:"Ajouter un client sans RDV",guestName:"Nom du client",service:"Service",shop:"Salon",register:"Inscription barbier",registerSub:"Créez votre salon, connectez-vous avec votre mot de passe",barberName:"Nom du barbier / salon",createShop:"Créer le salon",haveShop:"J'ai déjà un salon",passReq:"Mot de passe (4 caractères min.)",server:"Adresse du serveur",serverNote:"Laissez vide pour le serveur EasyBarber. Sinon, entrez l'adresse de votre serveur.",serverSaved:"Adresse enregistrée",serverErr:"Serveur injoignable",chairs:"fauteuils",staff:"employés",todayEarn:"Revenus du jour",weekEarn:"Revenus sur 7 jours",doneCount:"Terminées",pendingCount:"Demandes en attente",newRequest:"Nouvelle demande de réservation",map:"Emplacement (carte)",mapNote:"Pour changer l'emplacement, entrez les coordonnées ou touchez « Ma position », puis Enregistrer.",useLocation:"📍 Ma position",directions:"Itinéraire",lat:"Latitude (lat)",lng:"Longitude (lng)",quick:"Actions rapides",hello:"Bienvenue",mapFeat:"Carte",calFeat:"Calendrier",msgFeat:"Messages",welcomeBack:"Bon retour",loginSub:"Choisissez votre salon, entrez votre mot de passe",stepLoc:"Emplacement",locSet:"Position enregistrée ✓",locErr:"Position introuvable",skip:"Passer",next:"Suivant",start:"Commencer",ob1t:"Gérez fauteuils et réservations",ob1d:"Réservations du jour, tableau des fauteuils et demandes sur un écran. Votre salon toujours en poche.",ob2t:"Approuvez par message",ob2d:"À chaque demande, approuvez ou refusez en un geste et écrivez au client dans l'app.",ob3t:"Suivez vos revenus",ob3d:"Revenus du jour et des 7 derniers jours, réservations terminées et services en un coup d'œil.",createShopTitle:"Créer un nouveau salon",remember:"Se souvenir de moi",forgot:"Mot de passe oublié",forgotTitle:"Mot de passe oublié ?",forgotNote:"L'administrateur peut réinitialiser votre mot de passe. Contactez-le, puis connectez-vous avec le nouveau.",ownerName:"Nom du propriétaire",confirmPass:"Répéter le mot de passe",passMatch:"Les mots de passe diffèrent",stepOf:"Étape",chooseServices:"Choisissez vos services",shopInfo:"Infos du salon",contactLoc:"Contact et emplacement",hoursCounts:"Horaires et équipe",servicesPass:"Services et mot de passe",notifications:"Notifications",noNotif:"Aucune notification",openNow:"Ouvert",closedNow:"Fermé",cityReq:"Choisissez une ville",hoursErr:"La fermeture doit suivre l'ouverture",svcReq:"Choisissez au moins un service",close:"Fermer",orWord:"ou",summary:"Résumé",owner:"Propriétaire",loginTitle:"Se connecter",newHere:"Nouveau ici ?",langLabel:"Langue",waking:"Le serveur se réveille, patientez…",connecting:"Connexion…",sessionExpired:"Session expirée, reconnectez-vous",confirmed:"Approuvée",slotFull:"Cette heure est complète"};
+L.de={tagline:"Verwalte Termine und deinen Salon",barber:"Barber-App",barberSub:"Verwalte Termine und deinen Salon",today:"Heute",calendar:"Kalender",messages:"Nachrichten",services:"Leistungen",earnings:"Einnahmen",profile:"Profil",pending:"Ausstehend",approved:"Bestätigt",rejected:"Abgelehnt",cancelled:"Storniert",completed:"Abgeschlossen",noshow:"Nicht erschienen",cancel:"Stornieren",approve:"Bestätigen",reject:"Ablehnen",complete:"Abschließen",markNoshow:"Als fehlend markieren",login:"Anmelden",password:"Passwort",wrongPass:"Falsches Passwort",chooseShop:"Wähle deinen Salon",logout:"Abmelden",back:"Zurück",writeMsg:"Nachricht schreiben…",send:"Senden",noMsg:"Noch keine Nachrichten",phone:"Telefon (Pflicht)",phoneReq:"Telefon ist Pflicht – gültige Nummer eingeben",nameReq:"Name eingeben",country:"Land",city:"Stadt",district:"Bezirk",manual:"Andere (eingeben)",save:"Speichern",saved:"Gespeichert",chairBoard:"Stuhlplan",free:"Frei",blocked:"Gesperrte Zeiten",addBlock:"Zeit antippen zum Sperren / Öffnen",date:"Datum",time:"Uhrzeit",add:"Hinzufügen",del:"Löschen",price:"Preis (₺)",duration:"Dauer (Min.)",addService:"Leistung hinzufügen",address:"Adresse",openTime:"Öffnung",closeTime:"Schließung",breakStart:"Pausenbeginn",breakEnd:"Pausenende",slotInterval:"Intervall (Min.)",cancelHours:"Storno (Std. vorher)",chairCount:"Stühle",staffCount:"Mitarbeiter",newPass:"Neues Passwort",changePass:"Passwort ändern",phoneMissing:"Telefonnummer fehlt! Sie ist Pflicht, damit Kunden dich erreichen.",totalRevenue:"Gesamteinnahmen",last7:"Letzte 7 Tage",todayBookings:"Termine heute",noBookings:"Keine Termine",walkin:"Laufkunde hinzufügen",guestName:"Kundenname",service:"Leistung",shop:"Salon",register:"Neuer Barber",registerSub:"Salon erstellen, mit eigenem Passwort anmelden",barberName:"Barber- / Salonname",createShop:"Salon erstellen",haveShop:"Ich habe schon einen Salon",passReq:"Passwort eingeben (mind. 4 Zeichen)",server:"Serveradresse",serverNote:"Leer lassen für den EasyBarber-Server. Eigenen Server? Adresse eintragen.",serverSaved:"Serveradresse gespeichert",serverErr:"Server nicht erreichbar",chairs:"Stühle",staff:"Mitarbeiter",todayEarn:"Einnahmen heute",weekEarn:"Einnahmen 7 Tage",doneCount:"Abgeschlossen",pendingCount:"Offene Anfragen",newRequest:"Neue Terminanfrage",map:"Standort (Karte)",mapNote:"Koordinaten eingeben oder „Mein Standort“ tippen, dann Speichern.",useLocation:"📍 Mein Standort",directions:"Route",lat:"Breite (lat)",lng:"Länge (lng)",quick:"Schnellaktionen",hello:"Willkommen",mapFeat:"Karte",calFeat:"Kalender",msgFeat:"Nachrichten",welcomeBack:"Willkommen zurück",loginSub:"Salon wählen, Passwort eingeben",stepLoc:"Standort",locSet:"Standort gesetzt ✓",locErr:"Standort nicht gefunden",skip:"Überspringen",next:"Weiter",start:"Los geht's",ob1t:"Stühle und Termine verwalten",ob1d:"Heutige Termine, Stuhlplan und offene Anfragen auf einem Bildschirm. Dein Salon immer dabei.",ob2t:"Anfragen per Nachricht bestätigen",ob2d:"Neue Anfrage? Mit einem Tippen bestätigen oder ablehnen und dem Kunden in der App schreiben.",ob3t:"Einnahmen im Blick",ob3d:"Einnahmen von heute und den letzten 7 Tagen, abgeschlossene Termine und Leistungen.",createShopTitle:"Neuen Salon erstellen",remember:"Angemeldet bleiben",forgot:"Passwort vergessen",forgotTitle:"Passwort vergessen?",forgotNote:"Der Admin kann dein Passwort zurücksetzen. Kontaktiere ihn und melde dich mit dem neuen an.",ownerName:"Name des Inhabers",confirmPass:"Passwort wiederholen",passMatch:"Passwörter stimmen nicht überein",stepOf:"Schritt",chooseServices:"Leistungen wählen",shopInfo:"Salondaten",contactLoc:"Kontakt & Standort",hoursCounts:"Zeiten & Team",servicesPass:"Leistungen & Passwort",notifications:"Mitteilungen",noNotif:"Keine neuen Mitteilungen",openNow:"Jetzt geöffnet",closedNow:"Jetzt geschlossen",cityReq:"Stadt wählen",hoursErr:"Schließung muss nach Öffnung liegen",svcReq:"Mindestens eine Leistung wählen",close:"Schließen",orWord:"oder",summary:"Übersicht",owner:"Inhaber",loginTitle:"Anmelden",newHere:"Neu hier?",langLabel:"Sprache",waking:"Server wacht auf, bitte warten…",connecting:"Verbinden…",sessionExpired:"Sitzung abgelaufen, erneut anmelden",confirmed:"Bestätigt",slotFull:"Diese Zeit ist voll"};
+L.it={tagline:"Gestisci prenotazioni e negozio",barber:"App barbiere",barberSub:"Gestisci prenotazioni e negozio",today:"Oggi",calendar:"Calendario",messages:"Messaggi",services:"Servizi",earnings:"Guadagni",profile:"Profilo",pending:"In attesa",approved:"Approvata",rejected:"Rifiutata",cancelled:"Annullata",completed:"Completata",noshow:"Non presentato",cancel:"Annulla",approve:"Approva",reject:"Rifiuta",complete:"Completa",markNoshow:"Segna assenza",login:"Accedi",password:"Password",wrongPass:"Password errata",chooseShop:"Scegli il tuo negozio",logout:"Esci",back:"Indietro",writeMsg:"Scrivi un messaggio…",send:"Invia",noMsg:"Nessun messaggio",phone:"Telefono (obbligatorio)",phoneReq:"Telefono obbligatorio: numero valido",nameReq:"Inserisci il nome",country:"Paese",city:"Città",district:"Quartiere",manual:"Altro (scrivi)",save:"Salva",saved:"Salvato",chairBoard:"Pannello poltrone",free:"Libera",blocked:"Orari chiusi",addBlock:"Tocca un orario per chiuderlo / aprirlo",date:"Data",time:"Ora",add:"Aggiungi",del:"Elimina",price:"Prezzo (₺)",duration:"Durata (min)",addService:"Aggiungi servizio",address:"Indirizzo",openTime:"Apertura",closeTime:"Chiusura",breakStart:"Inizio pausa",breakEnd:"Fine pausa",slotInterval:"Intervallo (min)",cancelHours:"Annullamento (ore prima)",chairCount:"Poltrone",staffCount:"Dipendenti",newPass:"Nuova password",changePass:"Cambia password",phoneMissing:"Manca il telefono! È obbligatorio per i clienti.",totalRevenue:"Guadagni totali",last7:"Ultimi 7 giorni",todayBookings:"Prenotazioni di oggi",noBookings:"Nessuna prenotazione",walkin:"Aggiungi cliente senza appuntamento",guestName:"Nome cliente",service:"Servizio",shop:"Negozio",register:"Registrazione barbiere",registerSub:"Crea il negozio, accedi con la tua password",barberName:"Nome barbiere / negozio",createShop:"Crea negozio",haveShop:"Ho già un negozio",passReq:"Password (min. 4 caratteri)",server:"Indirizzo server",serverNote:"Lascia vuoto per il server EasyBarber. Se hai un tuo server, scrivi l'indirizzo.",serverSaved:"Indirizzo salvato",serverErr:"Server non raggiungibile",chairs:"poltrone",staff:"dipendenti",todayEarn:"Guadagni di oggi",weekEarn:"Guadagni 7 giorni",doneCount:"Completate",pendingCount:"Richieste in attesa",newRequest:"Nuova richiesta",map:"Posizione (mappa)",mapNote:"Per cambiare posizione scrivi le coordinate o tocca «La mia posizione», poi Salva.",useLocation:"📍 La mia posizione",directions:"Indicazioni",lat:"Latitudine (lat)",lng:"Longitudine (lng)",quick:"Azioni rapide",hello:"Benvenuto",mapFeat:"Mappa",calFeat:"Calendario",msgFeat:"Messaggi",welcomeBack:"Bentornato",loginSub:"Scegli il negozio, inserisci la password",stepLoc:"Posizione",locSet:"Posizione salvata ✓",locErr:"Posizione non trovata",skip:"Salta",next:"Avanti",start:"Inizia",ob1t:"Gestisci poltrone e prenotazioni",ob1d:"Prenotazioni di oggi, pannello poltrone e richieste in una schermata. Il negozio sempre in tasca.",ob2t:"Approva con un messaggio",ob2d:"A ogni richiesta, approva o rifiuta con un tocco e scrivi al cliente nell'app.",ob3t:"Controlla i guadagni",ob3d:"Guadagni di oggi e degli ultimi 7 giorni, prenotazioni completate e servizi.",createShopTitle:"Crea un nuovo negozio",remember:"Ricordami",forgot:"Password dimenticata",forgotTitle:"Password dimenticata?",forgotNote:"L'amministratore può reimpostarla. Contattalo e accedi con la nuova password.",ownerName:"Nome del titolare",confirmPass:"Ripeti password",passMatch:"Le password non coincidono",stepOf:"Passo",chooseServices:"Scegli i servizi",shopInfo:"Dati negozio",contactLoc:"Contatto e posizione",hoursCounts:"Orari e team",servicesPass:"Servizi e password",notifications:"Notifiche",noNotif:"Nessuna notifica",openNow:"Aperto ora",closedNow:"Chiuso ora",cityReq:"Scegli una città",hoursErr:"La chiusura deve seguire l'apertura",svcReq:"Scegli almeno un servizio",close:"Chiudi",orWord:"o",summary:"Riepilogo",owner:"Titolare",loginTitle:"Accedi",newHere:"Nuovo qui?",langLabel:"Lingua",waking:"Il server si sta svegliando, attendi…",connecting:"Connessione…",sessionExpired:"Sessione scaduta, accedi di nuovo",confirmed:"Approvata",slotFull:"Questo orario è pieno"};
+L.pt={tagline:"Gerencie reservas e sua barbearia",barber:"App do barbeiro",barberSub:"Gerencie reservas e sua barbearia",today:"Hoje",calendar:"Calendário",messages:"Mensagens",services:"Serviços",earnings:"Ganhos",profile:"Perfil",pending:"Pendente",approved:"Aprovada",rejected:"Recusada",cancelled:"Cancelada",completed:"Concluída",noshow:"Não compareceu",cancel:"Cancelar",approve:"Aprovar",reject:"Recusar",complete:"Concluir",markNoshow:"Marcar falta",login:"Entrar",password:"Senha",wrongPass:"Senha errada",chooseShop:"Escolha sua barbearia",logout:"Sair",back:"Voltar",writeMsg:"Escreva uma mensagem…",send:"Enviar",noMsg:"Sem mensagens",phone:"Telefone (obrigatório)",phoneReq:"Telefone obrigatório: número válido",nameReq:"Escreva seu nome",country:"País",city:"Cidade",district:"Bairro",manual:"Outro (escrever)",save:"Salvar",saved:"Salvo",chairBoard:"Painel de cadeiras",free:"Livre",blocked:"Horários fechados",addBlock:"Toque num horário para fechar / abrir",date:"Data",time:"Hora",add:"Adicionar",del:"Excluir",price:"Preço (₺)",duration:"Duração (min)",addService:"Adicionar serviço",address:"Endereço",openTime:"Abertura",closeTime:"Fechamento",breakStart:"Início da pausa",breakEnd:"Fim da pausa",slotInterval:"Intervalo (min)",cancelHours:"Cancelamento (horas antes)",chairCount:"Cadeiras",staffCount:"Funcionários",newPass:"Nova senha",changePass:"Alterar senha",phoneMissing:"Falta seu telefone! É obrigatório para os clientes.",totalRevenue:"Ganhos totais",last7:"Últimos 7 dias",todayBookings:"Reservas de hoje",noBookings:"Sem reservas",walkin:"Adicionar cliente sem marcação",guestName:"Nome do cliente",service:"Serviço",shop:"Barbearia",register:"Cadastro de barbeiro",registerSub:"Crie sua barbearia e entre com sua senha",barberName:"Nome do barbeiro / barbearia",createShop:"Criar barbearia",haveShop:"Já tenho uma barbearia",passReq:"Senha (mín. 4 caracteres)",server:"Endereço do servidor",serverNote:"Deixe vazio para o servidor EasyBarber. Se tiver seu servidor, escreva o endereço.",serverSaved:"Endereço salvo",serverErr:"Servidor inacessível",chairs:"cadeiras",staff:"funcionários",todayEarn:"Ganhos de hoje",weekEarn:"Ganhos de 7 dias",doneCount:"Concluídas",pendingCount:"Pedidos pendentes",newRequest:"Novo pedido de reserva",map:"Localização (mapa)",mapNote:"Para mudar a localização, escreva as coordenadas ou toque «Minha localização» e salve.",useLocation:"📍 Minha localização",directions:"Como chegar",lat:"Latitude (lat)",lng:"Longitude (lng)",quick:"Ações rápidas",hello:"Bem-vindo",mapFeat:"Mapa",calFeat:"Calendário",msgFeat:"Mensagens",welcomeBack:"Bem-vindo de volta",loginSub:"Escolha sua barbearia e digite a senha",stepLoc:"Localização",locSet:"Localização salva ✓",locErr:"Localização não encontrada",skip:"Pular",next:"Seguinte",start:"Começar",ob1t:"Gerencie cadeiras e reservas",ob1d:"Reservas de hoje, painel de cadeiras e pedidos numa tela. Sua barbearia sempre no bolso.",ob2t:"Aprove por mensagem",ob2d:"A cada pedido, aprove ou recuse com um toque e fale com o cliente no app.",ob3t:"Acompanhe seus ganhos",ob3d:"Ganhos de hoje e dos últimos 7 dias, reservas concluídas e serviços.",createShopTitle:"Criar nova barbearia",remember:"Lembrar de mim",forgot:"Esqueci a senha",forgotTitle:"Esqueceu a senha?",forgotNote:"O administrador pode redefinir sua senha. Fale com ele e entre com a nova.",ownerName:"Nome do dono",confirmPass:"Repita a senha",passMatch:"As senhas não coincidem",stepOf:"Passo",chooseServices:"Escolha seus serviços",shopInfo:"Dados da barbearia",contactLoc:"Contato e localização",hoursCounts:"Horário e equipe",servicesPass:"Serviços e senha",notifications:"Notificações",noNotif:"Sem notificações",openNow:"Aberto agora",closedNow:"Fechado agora",cityReq:"Escolha uma cidade",hoursErr:"O fechamento deve ser depois da abertura",svcReq:"Escolha pelo menos um serviço",close:"Fechar",orWord:"ou",summary:"Resumo",owner:"Dono",loginTitle:"Entrar",newHere:"Novo aqui?",langLabel:"Idioma",waking:"O servidor está acordando, aguarde…",connecting:"Conectando…",sessionExpired:"Sessão expirada, entre novamente",confirmed:"Aprovada",slotFull:"Este horário está cheio"};
+L.ru={tagline:"Управляйте записями и салоном",barber:"Приложение барбера",barberSub:"Управляйте записями и салоном",today:"Сегодня",calendar:"Календарь",messages:"Сообщения",services:"Услуги",earnings:"Доход",profile:"Профиль",pending:"Ожидает",approved:"Подтверждено",rejected:"Отклонено",cancelled:"Отменено",completed:"Завершено",noshow:"Не пришёл",cancel:"Отменить",approve:"Подтвердить",reject:"Отклонить",complete:"Завершить",markNoshow:"Отметить неявку",login:"Войти",password:"Пароль",wrongPass:"Неверный пароль",chooseShop:"Выберите салон",logout:"Выйти",back:"Назад",writeMsg:"Написать сообщение…",send:"Отправить",noMsg:"Сообщений пока нет",phone:"Телефон (обязательно)",phoneReq:"Телефон обязателен — введите верный номер",nameReq:"Введите имя",country:"Страна",city:"Город",district:"Район",manual:"Другой (ввести)",save:"Сохранить",saved:"Сохранено",chairBoard:"Панель кресел",free:"Свободно",blocked:"Закрытые часы",addBlock:"Нажмите время, чтобы закрыть / открыть",date:"Дата",time:"Время",add:"Добавить",del:"Удалить",price:"Цена (₺)",duration:"Длительность (мин)",addService:"Добавить услугу",address:"Адрес",openTime:"Открытие",closeTime:"Закрытие",breakStart:"Начало перерыва",breakEnd:"Конец перерыва",slotInterval:"Интервал (мин)",cancelHours:"Отмена (часов до)",chairCount:"Кресла",staffCount:"Сотрудники",newPass:"Новый пароль",changePass:"Сменить пароль",phoneMissing:"Нет телефона! Он обязателен, чтобы клиенты могли связаться.",totalRevenue:"Общий доход",last7:"Последние 7 дней",todayBookings:"Записи на сегодня",noBookings:"Нет записей",walkin:"Добавить клиента без записи",guestName:"Имя клиента",service:"Услуга",shop:"Салон",register:"Регистрация барбера",registerSub:"Создайте салон, входите со своим паролем",barberName:"Имя барбера / салона",createShop:"Создать салон",haveShop:"У меня уже есть салон",passReq:"Пароль (мин. 4 символа)",server:"Адрес сервера",serverNote:"Оставьте пустым для сервера EasyBarber. Свой сервер — введите адрес.",serverSaved:"Адрес сохранён",serverErr:"Сервер недоступен",chairs:"кресел",staff:"сотрудников",todayEarn:"Доход сегодня",weekEarn:"Доход за 7 дней",doneCount:"Завершено",pendingCount:"Ожидающие заявки",newRequest:"Новая заявка",map:"Местоположение (карта)",mapNote:"Введите координаты или нажмите «Моё местоположение», затем Сохранить.",useLocation:"📍 Моё местоположение",directions:"Маршрут",lat:"Широта (lat)",lng:"Долгота (lng)",quick:"Быстрые действия",hello:"Добро пожаловать",mapFeat:"Карта",calFeat:"Календарь",msgFeat:"Сообщения",welcomeBack:"С возвращением",loginSub:"Выберите салон, введите пароль",stepLoc:"Местоположение",locSet:"Местоположение сохранено ✓",locErr:"Не удалось определить место",skip:"Пропустить",next:"Далее",start:"Начать",ob1t:"Управляйте креслами и записями",ob1d:"Записи на сегодня, панель кресел и заявки на одном экране. Салон всегда в кармане.",ob2t:"Подтверждайте сообщениями",ob2d:"Новая заявка — подтвердите или отклоните одним нажатием и напишите клиенту в приложении.",ob3t:"Следите за доходом",ob3d:"Доход сегодня и за 7 дней, завершённые записи и услуги.",createShopTitle:"Создать новый салон",remember:"Запомнить меня",forgot:"Забыл пароль",forgotTitle:"Забыли пароль?",forgotNote:"Администратор может сбросить пароль. Свяжитесь с ним и входите с новым.",ownerName:"Имя владельца",confirmPass:"Пароль ещё раз",passMatch:"Пароли не совпадают",stepOf:"Шаг",chooseServices:"Выберите услуги",shopInfo:"Данные салона",contactLoc:"Контакт и место",hoursCounts:"График и команда",servicesPass:"Услуги и пароль",notifications:"Уведомления",noNotif:"Нет уведомлений",openNow:"Сейчас открыто",closedNow:"Сейчас закрыто",cityReq:"Выберите город",hoursErr:"Закрытие должно быть после открытия",svcReq:"Выберите хотя бы одну услугу",close:"Закрыть",orWord:"или",summary:"Итог",owner:"Владелец",loginTitle:"Войти",newHere:"Вы здесь впервые?",langLabel:"Язык",waking:"Сервер просыпается, подождите…",connecting:"Подключение…",sessionExpired:"Сессия истекла, войдите снова",confirmed:"Подтверждено",slotFull:"Это время занято"};
+L.nl={tagline:"Beheer boekingen en je zaak",barber:"Barber-app",barberSub:"Beheer boekingen en je zaak",today:"Vandaag",calendar:"Kalender",messages:"Berichten",services:"Diensten",earnings:"Inkomsten",profile:"Profiel",pending:"In afwachting",approved:"Goedgekeurd",rejected:"Afgewezen",cancelled:"Geannuleerd",completed:"Voltooid",noshow:"Niet verschenen",cancel:"Annuleren",approve:"Goedkeuren",reject:"Afwijzen",complete:"Voltooien",markNoshow:"Markeer afwezig",login:"Inloggen",password:"Wachtwoord",wrongPass:"Verkeerd wachtwoord",chooseShop:"Kies je zaak",logout:"Uitloggen",back:"Terug",writeMsg:"Schrijf een bericht…",send:"Versturen",noMsg:"Nog geen berichten",phone:"Telefoon (verplicht)",phoneReq:"Telefoon verplicht — geldig nummer",nameReq:"Vul je naam in",country:"Land",city:"Stad",district:"Wijk",manual:"Anders (typen)",save:"Opslaan",saved:"Opgeslagen",chairBoard:"Stoelenbord",free:"Vrij",blocked:"Gesloten tijden",addBlock:"Tik op een tijd om te sluiten / openen",date:"Datum",time:"Tijd",add:"Toevoegen",del:"Verwijderen",price:"Prijs (₺)",duration:"Duur (min)",addService:"Dienst toevoegen",address:"Adres",openTime:"Opening",closeTime:"Sluiting",breakStart:"Pauze start",breakEnd:"Pauze einde",slotInterval:"Interval (min)",cancelHours:"Annulering (uur vooraf)",chairCount:"Stoelen",staffCount:"Medewerkers",newPass:"Nieuw wachtwoord",changePass:"Wachtwoord wijzigen",phoneMissing:"Je telefoonnummer ontbreekt! Verplicht voor klanten.",totalRevenue:"Totale inkomsten",last7:"Laatste 7 dagen",todayBookings:"Boekingen vandaag",noBookings:"Geen boekingen",walkin:"Klant zonder afspraak toevoegen",guestName:"Klantnaam",service:"Dienst",shop:"Zaak",register:"Nieuwe barber",registerSub:"Maak je zaak, log in met je wachtwoord",barberName:"Barber- / zaaknaam",createShop:"Zaak aanmaken",haveShop:"Ik heb al een zaak",passReq:"Wachtwoord (min. 4 tekens)",server:"Serveradres",serverNote:"Leeg laten voor de EasyBarber-server. Eigen server? Vul het adres in.",serverSaved:"Adres opgeslagen",serverErr:"Server onbereikbaar",chairs:"stoelen",staff:"medewerkers",todayEarn:"Inkomsten vandaag",weekEarn:"Inkomsten 7 dagen",doneCount:"Voltooid",pendingCount:"Openstaande aanvragen",newRequest:"Nieuwe aanvraag",map:"Locatie (kaart)",mapNote:"Typ coördinaten of tik op «Mijn locatie», daarna Opslaan.",useLocation:"📍 Mijn locatie",directions:"Route",lat:"Breedte (lat)",lng:"Lengte (lng)",quick:"Snelle acties",hello:"Welkom",mapFeat:"Kaart",calFeat:"Kalender",msgFeat:"Berichten",welcomeBack:"Welkom terug",loginSub:"Kies je zaak, vul je wachtwoord in",stepLoc:"Locatie",locSet:"Locatie opgeslagen ✓",locErr:"Locatie niet gevonden",skip:"Overslaan",next:"Volgende",start:"Starten",ob1t:"Beheer stoelen en boekingen",ob1d:"Boekingen van vandaag, stoelenbord en aanvragen op één scherm. Je zaak altijd op zak.",ob2t:"Keur goed via berichten",ob2d:"Nieuwe aanvraag? Keur goed of wijs af met één tik en bericht de klant in de app.",ob3t:"Volg je inkomsten",ob3d:"Inkomsten van vandaag en 7 dagen, voltooide boekingen en diensten.",createShopTitle:"Nieuwe zaak aanmaken",remember:"Onthoud mij",forgot:"Wachtwoord vergeten",forgotTitle:"Wachtwoord vergeten?",forgotNote:"De beheerder kan je wachtwoord resetten. Neem contact op en log in met het nieuwe.",ownerName:"Naam eigenaar",confirmPass:"Wachtwoord opnieuw",passMatch:"Wachtwoorden verschillen",stepOf:"Stap",chooseServices:"Kies je diensten",shopInfo:"Zaakgegevens",contactLoc:"Contact & locatie",hoursCounts:"Tijden & team",servicesPass:"Diensten & wachtwoord",notifications:"Meldingen",noNotif:"Geen meldingen",openNow:"Nu open",closedNow:"Nu gesloten",cityReq:"Kies een stad",hoursErr:"Sluiting moet na opening zijn",svcReq:"Kies minstens één dienst",close:"Sluiten",orWord:"of",summary:"Overzicht",owner:"Eigenaar",loginTitle:"Inloggen",newHere:"Nieuw hier?",langLabel:"Taal",waking:"Server wordt wakker, even wachten…",connecting:"Verbinden…",sessionExpired:"Sessie verlopen, log opnieuw in",confirmed:"Goedgekeurd",slotFull:"Deze tijd is vol"};
+L.pl={tagline:"Zarządzaj rezerwacjami i zakładem",barber:"Aplikacja barbera",barberSub:"Zarządzaj rezerwacjami i zakładem",today:"Dziś",calendar:"Kalendarz",messages:"Wiadomości",services:"Usługi",earnings:"Zarobki",profile:"Profil",pending:"Oczekująca",approved:"Zatwierdzona",rejected:"Odrzucona",cancelled:"Anulowana",completed:"Zakończona",noshow:"Nie przyszedł",cancel:"Anuluj",approve:"Zatwierdź",reject:"Odrzuć",complete:"Zakończ",markNoshow:"Oznacz nieobecność",login:"Zaloguj się",password:"Hasło",wrongPass:"Błędne hasło",chooseShop:"Wybierz zakład",logout:"Wyloguj się",back:"Wstecz",writeMsg:"Napisz wiadomość…",send:"Wyślij",noMsg:"Brak wiadomości",phone:"Telefon (wymagany)",phoneReq:"Telefon wymagany — poprawny numer",nameReq:"Wpisz imię",country:"Kraj",city:"Miasto",district:"Dzielnica",manual:"Inne (wpisz)",save:"Zapisz",saved:"Zapisano",chairBoard:"Tablica foteli",free:"Wolny",blocked:"Zamknięte godziny",addBlock:"Dotknij godziny, by zamknąć / otworzyć",date:"Data",time:"Godzina",add:"Dodaj",del:"Usuń",price:"Cena (₺)",duration:"Czas (min)",addService:"Dodaj usługę",address:"Adres",openTime:"Otwarcie",closeTime:"Zamknięcie",breakStart:"Początek przerwy",breakEnd:"Koniec przerwy",slotInterval:"Odstęp (min)",cancelHours:"Anulowanie (godz. przed)",chairCount:"Fotele",staffCount:"Pracownicy",newPass:"Nowe hasło",changePass:"Zmień hasło",phoneMissing:"Brakuje telefonu! Jest wymagany dla klientów.",totalRevenue:"Łączne zarobki",last7:"Ostatnie 7 dni",todayBookings:"Dzisiejsze rezerwacje",noBookings:"Brak rezerwacji",walkin:"Dodaj klienta bez rezerwacji",guestName:"Imię klienta",service:"Usługa",shop:"Zakład",register:"Rejestracja barbera",registerSub:"Utwórz zakład, loguj się swoim hasłem",barberName:"Nazwa barbera / zakładu",createShop:"Utwórz zakład",haveShop:"Mam już zakład",passReq:"Hasło (min. 4 znaki)",server:"Adres serwera",serverNote:"Zostaw puste dla serwera EasyBarber. Własny serwer? Wpisz adres.",serverSaved:"Adres zapisany",serverErr:"Serwer niedostępny",chairs:"foteli",staff:"pracowników",todayEarn:"Zarobki dziś",weekEarn:"Zarobki 7 dni",doneCount:"Zakończone",pendingCount:"Oczekujące prośby",newRequest:"Nowa prośba o rezerwację",map:"Lokalizacja (mapa)",mapNote:"Wpisz współrzędne lub dotknij «Moja lokalizacja», potem Zapisz.",useLocation:"📍 Moja lokalizacja",directions:"Trasa",lat:"Szerokość (lat)",lng:"Długość (lng)",quick:"Szybkie akcje",hello:"Witaj",mapFeat:"Mapa",calFeat:"Kalendarz",msgFeat:"Wiadomości",welcomeBack:"Witaj ponownie",loginSub:"Wybierz zakład, wpisz hasło",stepLoc:"Lokalizacja",locSet:"Lokalizacja zapisana ✓",locErr:"Nie znaleziono lokalizacji",skip:"Pomiń",next:"Dalej",start:"Zacznij",ob1t:"Zarządzaj fotelami i rezerwacjami",ob1d:"Dzisiejsze rezerwacje, tablica foteli i prośby na jednym ekranie. Zakład zawsze w kieszeni.",ob2t:"Zatwierdzaj wiadomością",ob2d:"Nowa prośba? Zatwierdź lub odrzuć jednym dotknięciem i napisz do klienta w aplikacji.",ob3t:"Śledź zarobki",ob3d:"Zarobki dziś i z 7 dni, zakończone rezerwacje i usługi.",createShopTitle:"Utwórz nowy zakład",remember:"Zapamiętaj mnie",forgot:"Zapomniałem hasła",forgotTitle:"Zapomniałeś hasła?",forgotNote:"Administrator może zresetować hasło. Skontaktuj się z nim i zaloguj nowym.",ownerName:"Imię właściciela",confirmPass:"Powtórz hasło",passMatch:"Hasła się różnią",stepOf:"Krok",chooseServices:"Wybierz usługi",shopInfo:"Dane zakładu",contactLoc:"Kontakt i lokalizacja",hoursCounts:"Godziny i zespół",servicesPass:"Usługi i hasło",notifications:"Powiadomienia",noNotif:"Brak powiadomień",openNow:"Otwarte teraz",closedNow:"Zamknięte teraz",cityReq:"Wybierz miasto",hoursErr:"Zamknięcie musi być po otwarciu",svcReq:"Wybierz co najmniej jedną usługę",close:"Zamknij",orWord:"lub",summary:"Podsumowanie",owner:"Właściciel",loginTitle:"Zaloguj się",newHere:"Jesteś tu nowy?",langLabel:"Język",waking:"Serwer się budzi, poczekaj…",connecting:"Łączenie…",sessionExpired:"Sesja wygasła, zaloguj się ponownie",confirmed:"Zatwierdzona",slotFull:"Ta godzina jest pełna"};
+L.hi={tagline:"बुकिंग और अपनी दुकान संभालें",barber:"नाई ऐप",barberSub:"बुकिंग और अपनी दुकान संभालें",today:"आज",calendar:"कैलेंडर",messages:"संदेश",services:"सेवाएँ",earnings:"कमाई",profile:"प्रोफ़ाइल",pending:"लंबित",approved:"मंज़ूर",rejected:"अस्वीकृत",cancelled:"रद्द",completed:"पूर्ण",noshow:"नहीं आया",cancel:"रद्द करें",approve:"मंज़ूर करें",reject:"अस्वीकार करें",complete:"पूर्ण करें",markNoshow:"अनुपस्थित चिह्नित करें",login:"लॉग इन",password:"पासवर्ड",wrongPass:"गलत पासवर्ड",chooseShop:"अपनी दुकान चुनें",logout:"लॉग आउट",back:"पीछे",writeMsg:"संदेश लिखें…",send:"भेजें",noMsg:"अभी कोई संदेश नहीं",phone:"फ़ोन (ज़रूरी)",phoneReq:"फ़ोन ज़रूरी है — सही नंबर लिखें",nameReq:"अपना नाम लिखें",country:"देश",city:"शहर",district:"इलाका",manual:"अन्य (खुद लिखें)",save:"सहेजें",saved:"सहेजा गया",chairBoard:"कुर्सी बोर्ड",free:"खाली",blocked:"बंद समय",addBlock:"समय बंद / खोलने के लिए छुएँ",date:"तारीख़",time:"समय",add:"जोड़ें",del:"हटाएँ",price:"कीमत (₺)",duration:"समय (मिनट)",addService:"सेवा जोड़ें",address:"पता",openTime:"खुलने का समय",closeTime:"बंद होने का समय",breakStart:"विराम शुरू",breakEnd:"विराम ख़त्म",slotInterval:"अंतराल (मिनट)",cancelHours:"रद्दीकरण (घंटे पहले)",chairCount:"कुर्सियाँ",staffCount:"कर्मचारी",newPass:"नया पासवर्ड",changePass:"पासवर्ड बदलें",phoneMissing:"आपका फ़ोन नंबर नहीं है! ग्राहकों के लिए ज़रूरी है।",totalRevenue:"कुल कमाई",last7:"पिछले 7 दिन",todayBookings:"आज की बुकिंग",noBookings:"कोई बुकिंग नहीं",walkin:"बिना बुकिंग ग्राहक जोड़ें",guestName:"ग्राहक का नाम",service:"सेवा",shop:"दुकान",register:"नया नाई पंजीकरण",registerSub:"दुकान बनाएँ, अपने पासवर्ड से आएँ",barberName:"नाई / दुकान का नाम",createShop:"दुकान बनाएँ",haveShop:"मेरी दुकान पहले से है",passReq:"पासवर्ड लिखें (कम से कम 4 अक्षर)",server:"सर्वर पता",serverNote:"खाली छोड़ें तो EasyBarber सर्वर जुड़ेगा। अपना सर्वर है तो पता लिखें।",serverSaved:"सर्वर पता सहेजा गया",serverErr:"सर्वर से संपर्क नहीं हुआ",chairs:"कुर्सियाँ",staff:"कर्मचारी",todayEarn:"आज की कमाई",weekEarn:"7 दिन की कमाई",doneCount:"पूर्ण",pendingCount:"लंबित अनुरोध",newRequest:"नया बुकिंग अनुरोध",map:"दुकान का स्थान (नक्शा)",mapNote:"स्थान बदलने के लिए निर्देशांक लिखें या «मेरा स्थान» दबाकर सहेजें।",useLocation:"📍 मेरा स्थान",directions:"रास्ता",lat:"अक्षांश (lat)",lng:"देशांतर (lng)",quick:"तेज़ कार्य",hello:"स्वागत है",mapFeat:"नक्शा",calFeat:"कैलेंडर",msgFeat:"संदेश",welcomeBack:"फिर स्वागत है",loginSub:"दुकान चुनें, पासवर्ड लिखें",stepLoc:"स्थान",locSet:"स्थान सहेजा गया ✓",locErr:"स्थान नहीं मिला",skip:"छोड़ें",next:"आगे",start:"शुरू करें",ob1t:"कुर्सियाँ और बुकिंग संभालें",ob1d:"आज की बुकिंग, कुर्सी बोर्ड और लंबित अनुरोध एक स्क्रीन पर। दुकान हमेशा जेब में।",ob2t:"संदेश से मंज़ूरी दें",ob2d:"नया अनुरोध आए तो एक छूने से मंज़ूर या अस्वीकार करें और ग्राहक को ऐप में लिखें।",ob3t:"कमाई देखें",ob3d:"आज और पिछले 7 दिन की कमाई, पूर्ण बुकिंग और सेवाएँ आसानी से देखें।",createShopTitle:"नई नाई दुकान बनाएँ",remember:"मुझे याद रखें",forgot:"पासवर्ड भूल गया",forgotTitle:"पासवर्ड भूल गए?",forgotNote:"प्रबंधक पासवर्ड बदल सकता है। उससे संपर्क करें, फिर नए पासवर्ड से आएँ।",ownerName:"दुकान मालिक का नाम",confirmPass:"पासवर्ड फिर लिखें",passMatch:"पासवर्ड एक जैसे नहीं हैं",stepOf:"चरण",chooseServices:"अपनी सेवाएँ चुनें",shopInfo:"दुकान की जानकारी",contactLoc:"संपर्क और स्थान",hoursCounts:"काम का समय",servicesPass:"सेवाएँ और पासवर्ड",notifications:"सूचनाएँ",noNotif:"कोई नई सूचना नहीं",openNow:"अभी खुली है",closedNow:"अभी बंद है",cityReq:"शहर चुनें",hoursErr:"बंद समय खुलने के बाद हो",svcReq:"कम से कम एक सेवा चुनें",close:"बंद करें",orWord:"या",summary:"सारांश",owner:"मालिक",loginTitle:"लॉग इन",newHere:"यहाँ नए हैं?",langLabel:"भाषा",waking:"सर्वर जाग रहा है, रुकें…",connecting:"जुड़ रहा है…",sessionExpired:"सत्र ख़त्म, फिर लॉग इन करें",confirmed:"मंज़ूर",slotFull:"यह समय भर गया है"};
+L.ur={tagline:"بکنگ اور اپنی دکان سنبھالیں",barber:"حجام ایپ",barberSub:"بکنگ اور اپنی دکان سنبھالیں",today:"آج",calendar:"کیلنڈر",messages:"پیغامات",services:"خدمات",earnings:"آمدنی",profile:"پروفائل",pending:"زیر التوا",approved:"منظور",rejected:"مسترد",cancelled:"منسوخ",completed:"مکمل",noshow:"نہیں آیا",cancel:"منسوخ کریں",approve:"منظور کریں",reject:"مسترد کریں",complete:"مکمل کریں",markNoshow:"غیر حاضر نشان لگائیں",login:"لاگ ان",password:"پاس ورڈ",wrongPass:"غلط پاس ورڈ",chooseShop:"اپنی دکان چنیں",logout:"لاگ آؤٹ",back:"واپس",writeMsg:"پیغام لکھیں…",send:"بھیجیں",noMsg:"ابھی کوئی پیغام نہیں",phone:"فون (لازمی)",phoneReq:"فون لازمی ہے — درست نمبر لکھیں",nameReq:"اپنا نام لکھیں",country:"ملک",city:"شہر",district:"علاقہ",manual:"دیگر (خود لکھیں)",save:"محفوظ کریں",saved:"محفوظ ہو گیا",chairBoard:"کرسی بورڈ",free:"خالی",blocked:"بند اوقات",addBlock:"وقت بند / کھولنے کے لیے چھوئیں",date:"تاریخ",time:"وقت",add:"شامل کریں",del:"حذف کریں",price:"قیمت (₺)",duration:"مدت (منٹ)",addService:"خدمت شامل کریں",address:"پتہ",openTime:"کھلنے کا وقت",closeTime:"بند ہونے کا وقت",breakStart:"وقفہ شروع",breakEnd:"وقفہ ختم",slotInterval:"وقفہ (منٹ)",cancelHours:"منسوخی (گھنٹے پہلے)",chairCount:"کرسیاں",staffCount:"عملہ",newPass:"نیا پاس ورڈ",changePass:"پاس ورڈ بدلیں",phoneMissing:"آپ کا فون نمبر نہیں ہے! گاہکوں کے لیے لازمی ہے۔",totalRevenue:"کل آمدنی",last7:"آخری 7 دن",todayBookings:"آج کی بکنگ",noBookings:"کوئی بکنگ نہیں",walkin:"بغیر بکنگ گاہک شامل کریں",guestName:"گاہک کا نام",service:"خدمت",shop:"دکان",register:"نیا حجام اندراج",registerSub:"دکان بنائیں، اپنے پاس ورڈ سے آئیں",barberName:"حجام / دکان کا نام",createShop:"دکان بنائیں",haveShop:"میری دکان پہلے سے ہے",passReq:"پاس ورڈ لکھیں (کم از کم 4 حرف)",server:"سرور پتہ",serverNote:"خالی چھوڑیں تو EasyBarber سرور جڑے گا۔ اپنا سرور ہے تو پتہ لکھیں۔",serverSaved:"سرور پتہ محفوظ ہو گیا",serverErr:"سرور سے رابطہ نہیں ہوا",chairs:"کرسیاں",staff:"عملہ",todayEarn:"آج کی آمدنی",weekEarn:"7 دن کی آمدنی",doneCount:"مکمل",pendingCount:"زیر التوا درخواستیں",newRequest:"نئی بکنگ درخواست",map:"دکان کا مقام (نقشہ)",mapNote:"مقام بدلنے کے لیے نقاط لکھیں یا «میرا مقام» دبا کر محفوظ کریں۔",useLocation:"📍 میرا مقام",directions:"راستہ",lat:"عرض بلد (lat)",lng:"طول بلد (lng)",quick:"فوری کام",hello:"خوش آمدید",mapFeat:"نقشہ",calFeat:"کیلنڈر",msgFeat:"پیغامات",welcomeBack:"دوبارہ خوش آمدید",loginSub:"دکان چنیں، پاس ورڈ لکھیں",stepLoc:"مقام",locSet:"مقام محفوظ ہو گیا ✓",locErr:"مقام نہیں ملا",skip:"چھوڑیں",next:"آگے",start:"شروع کریں",ob1t:"کرسیاں اور بکنگ سنبھالیں",ob1d:"آج کی بکنگ، کرسی بورڈ اور زیر التوا درخواستیں ایک اسکرین پر۔ دکان ہمیشہ جیب میں۔",ob2t:"پیغام سے منظوری دیں",ob2d:"نئی درخواست آئے تو ایک چھونے سے منظور یا مسترد کریں اور گاہک کو ایپ میں لکھیں۔",ob3t:"آمدنی دیکھیں",ob3d:"آج اور آخری 7 دن کی آمدنی، مکمل بکنگ اور خدمات آسانی سے دیکھیں۔",createShopTitle:"نئی حجام دکان بنائیں",remember:"مجھے یاد رکھیں",forgot:"پاس ورڈ بھول گیا",forgotTitle:"پاس ورڈ بھول گئے؟",forgotNote:"منتظم پاس ورڈ بدل سکتا ہے۔ اس سے رابطہ کریں، پھر نئے پاس ورڈ سے آئیں۔",ownerName:"دکان مالک کا نام",confirmPass:"پاس ورڈ دوبارہ لکھیں",passMatch:"پاس ورڈ ایک جیسے نہیں ہیں",stepOf:"مرحلہ",chooseServices:"اپنی خدمات چنیں",shopInfo:"دکان کی معلومات",contactLoc:"رابطہ اور مقام",hoursCounts:"کام کا وقت",servicesPass:"خدمات اور پاس ورڈ",notifications:"اطلاعات",noNotif:"کوئی نئی اطلاع نہیں",openNow:"ابھی کھلی ہے",closedNow:"ابھی بند ہے",cityReq:"شہر چنیں",hoursErr:"بند وقت کھلنے کے بعد ہو",svcReq:"کم از کم ایک خدمت چنیں",close:"بند کریں",orWord:"یا",summary:"خلاصہ",owner:"مالک",loginTitle:"لاگ ان",newHere:"یہاں نئے ہیں؟",langLabel:"زبان",waking:"سرور جاگ رہا ہے، رکیں…",connecting:"جڑ رہا ہے…",sessionExpired:"نشست ختم، دوبارہ لاگ ان کریں",confirmed:"منظور",slotFull:"یہ وقت بھر گیا ہے"};
+function t(k){return (L[S.lang]&&L[S.lang][k])||L.en[k]||L.tr[k]||k}
+function nm(o){if(!o)return"";return o[S.lang]||o.en||o.tr||o.ar||""}
 function uid(){return "x"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function dstr(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function todayStr(){return dstr(new Date())}
 function offsetStr(n){var d=new Date();d.setDate(d.getDate()+n);return dstr(d)}
-function fmtDate(ds){try{return new Date(ds+"T12:00:00").toLocaleDateString(S.lang==="ar"?"ar":S.lang==="en"?"en-GB":"tr-TR",{weekday:"short",day:"numeric",month:"short"})}catch(e){return ds}}
+function fmtDate(ds){try{return new Date(ds+"T12:00:00").toLocaleDateString(locale(),{weekday:"short",day:"numeric",month:"short"})}catch(e){return ds}}
 function mins(hm){var p=String(hm||"0:0").split(":");return (+p[0])*60+(+p[1]||0)}
 function hm(m){return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")}
 function countryByCode(code){for(var i=0;i<COUNTRIES.length;i++)if(COUNTRIES[i][0]===code)return COUNTRIES[i];return COUNTRIES[0]}
@@ -525,6 +554,15 @@ function seed(){var s1=seedServices(),s2=seedServices();
 var KEY="easybarber_barber_html_v1",S;
 try{S=JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){S=seed()}
 if(!S.shops||!S.shops.length)S=seed();
+if(!Array.isArray(S.bookings))S.bookings=[];
+if(!Array.isArray(S.messages))S.messages=[];
+if(!Array.isArray(S.readIds))S.readIds=[];
+if(!S.templates)S.templates=seed().templates;
+if(!S.lang||!isLang(S.lang))S.lang="tr";
+S.shops.forEach(function(sh){if(!Array.isArray(sh.services))sh.services=[];if(!Array.isArray(sh.blocked))sh.blocked=[];
+ if(!sh.name||typeof sh.name!=="object")sh.name={tr:String(sh.name||"Berber")};
+ sh.services.forEach(function(sv){if(!sv.name||typeof sv.name!=="object")sv.name={tr:String(sv.name||"Hizmet")}})});
+S.bookings.forEach(function(b){if(b.status==="confirmed")b.status="approved";if(b.status==="no-show")b.status="noshow"});
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 save();
 var ui={screen:"splash",tab:"today",barberShop:null,thread:null,calDate:null,loc:{country:"TR",city:"",district:""},onboard:0,regStep:0,regDraft:null,regSvc:[0,1,2,3],sheet:null,loading:false,loginShop:null,_splashT:false};
@@ -543,35 +581,151 @@ function slotsFor(sh,ds){var out=[],step=+sh.slot||30;
   var count=S.bookings.filter(function(b){return b.shopId===sh.id&&b.date===ds&&b.time===time&&(b.status==="pending"||b.status==="approved")}).length;
   out.push({time:time,count:count,full:inBreak||blocked||count>=(+sh.chairs||1),blocked:blocked,inBreak:inBreak})}
  return out}
-/* ---------- API layer: server if address set, else localStorage demo ---------- */
-function apiBase(){try{var v=localStorage.getItem("easybarber_api_base_url");if(v)return v.replace(/\/+$/,"")}catch(e){}return (EASYBARBER_API_BASE_URL||"").replace(/\/+$/,"")}
+/* ---------- API layer: live server, wake-up tolerant ---------- */
+function apiBase(){try{var v=(localStorage.getItem("easybarber_api_base_url")||"").trim().replace(/\/+$/,"");
+  if(/^https?:\/\//i.test(v))return v}catch(e){}
+ return (EASYBARBER_API_BASE_URL||"").replace(/\/+$/,"")}
 function apiOn(){return !!apiBase()}
-function apiFetch(path,method,body){var opts={method:method||"GET",headers:{"Content-Type":"application/json"}};
- if(S.token)opts.headers["Authorization"]="Bearer "+S.token;
+/* "Sunucu uyanıyor" bar: only after 2.5s, so fast requests never flash it */
+var _wakeN=0,_wakeT=null;
+function wakeShow(){_wakeN++;if(_wakeT||_wakeN<1)return;
+ _wakeT=setTimeout(function(){var e=document.getElementById("wakeBar");
+  if(e&&_wakeN>0){e.innerHTML="<i></i>"+esc(t("waking"));e.classList.add("show")}},2500)}
+function wakeHide(){_wakeN=Math.max(0,_wakeN-1);if(_wakeN>0)return;
+ if(_wakeT){clearTimeout(_wakeT);_wakeT=null}
+ var e=document.getElementById("wakeBar");if(e)e.classList.remove("show")}
+function apiOnce(path,method,body,timeoutMs){
+ var opts={method:method||"GET",headers:{"Content-Type":"application/json"}};
+ var noAuth=(path==="/barber/login"||path==="/barber/register"||path==="/shops"||path==="/health");
+ if(S.token&&!noAuth)opts.headers["Authorization"]="Bearer "+S.token;
  if(body!==undefined)opts.body=JSON.stringify(body);
- return fetch(apiBase()+path,opts).then(function(r){if(!r.ok)throw new Error(r.status);return r.json().catch(function(){return{}})})}
+ var ctrl=null,timer=null;
+ if(typeof AbortController!=="undefined"){ctrl=new AbortController();opts.signal=ctrl.signal;
+  timer=setTimeout(function(){try{ctrl.abort()}catch(e){}},timeoutMs)}
+ return fetch(apiBase()+path,opts).then(function(r){
+  if(timer)clearTimeout(timer);
+  return r.json().catch(function(){return{}}).then(function(j){
+   if(!r.ok){var err=new Error((j&&j.error)||("http_"+r.status));err.status=r.status;throw err}
+   return j})},
+  function(e){if(timer)clearTimeout(timer);throw e})}
+/* Free server sleeps: first try may take ~50s. Long timeout + one retry for
+   safe requests (GET / login); writes get one long try so nothing duplicates. */
+function apiFetch(path,method,body,silent){
+ var retryable=(!method||method==="GET"||path==="/barber/login");
+ var tries=retryable?[30000,50000]:[70000];
+ if(!silent)wakeShow();
+ function attempt(i){
+  return apiOnce(path,method,body,tries[i]).catch(function(err){
+   var httpErr=err&&err.status; /* server answered: do not retry */
+   if(httpErr||i>=tries.length-1)throw err;
+   return new Promise(function(res){setTimeout(res,2000)}).then(function(){return attempt(i+1)})})}
+ return attempt(0).then(function(r){if(!silent)wakeHide();return r},
+  function(e){if(!silent)wakeHide();throw e})}
 var API={
+ shops:function(){return apiFetch("/shops")},
  login:function(shopId,password){return apiFetch("/barber/login","POST",{shopId:shopId,password:password})},
  register:function(sh){return apiFetch("/barber/register","POST",{shop:sh})},
- getShop:function(){return apiFetch("/barber/shop")},
- getBookings:function(){return apiFetch("/barber/bookings")},
+ getShop:function(silent){return apiFetch("/barber/shop",null,null,silent)},
+ putShop:function(sh){return apiFetch("/barber/shop","PUT",{shop:sh})},
+ getBookings:function(silent){return apiFetch("/barber/bookings",null,null,silent)},
  createBooking:function(b){return apiFetch("/barber/bookings","POST",{booking:b})},
  bookingAction:function(id,action){return apiFetch("/bookings/"+encodeURIComponent(id)+"/"+action,"POST",{})},
- getMessages:function(){return apiFetch("/messages")},
+ getMessages:function(silent){return apiFetch("/messages",null,null,silent)},
  postMessage:function(m){return apiFetch("/messages","POST",m)},
  putServices:function(services){return apiFetch("/barber/services","PUT",{services:services})},
- putHours:function(sh){return apiFetch("/barber/hours","PUT",{open:sh.open,close:sh.close,breakStart:sh.breakStart,breakEnd:sh.breakEnd,slot:sh.slot,blocked:sh.blocked})}
+ putHours:function(sh){return apiFetch("/barber/hours","PUT",{open:sh.open,close:sh.close,breakStart:sh.breakStart,breakEnd:sh.breakEnd,slot:sh.slot,cancelH:sh.cancelH,blocked:sh.blocked})}
 };
-function apiGuard(promise){return promise.then(function(r){return r}).catch(function(){toast(t("serverErr"));throw new Error("api")})}
-function refreshFromServer(){if(!apiOn())return Promise.resolve();
- return Promise.all([API.getShop(),API.getBookings(),API.getMessages()]).then(function(r){
-  if(r[0]&&r[0].shop){var i=S.shops.findIndex(function(x){return x.id===r[0].shop.id});if(i>=0)S.shops[i]=r[0].shop;else S.shops.push(r[0].shop);ui.barberShop=r[0].shop.id}
-  if(r[1]&&Array.isArray(r[1].bookings))S.bookings=r[1].bookings;
-  if(r[2]&&Array.isArray(r[2].messages))S.messages=r[2].messages;
-  save()}).catch(function(){toast(t("serverErr"))})}
+/* server <-> UI shape fixes: confirmed->approved, no-show->noshow,
+   customer bookings may arrive without service name / price */
+function mergeShop(srv){if(!srv||!srv.id)return null;
+ var i=S.shops.findIndex(function(x){return x.id===srv.id});
+ var old=i>=0?S.shops[i]:null;
+ var sh=Object.assign({},old||{},srv);
+ if(old&&old.password&&!sh.password)sh.password=old.password;
+ if(!Array.isArray(sh.services))sh.services=[];
+ if(!Array.isArray(sh.blocked))sh.blocked=[];
+ if(i>=0)S.shops[i]=sh;else S.shops.push(sh);
+ return sh}
+function normBooking(b){if(!b)return b;
+ if(b.status==="confirmed")b.status="approved";
+ if(b.status==="no-show")b.status="noshow";
+ var sh=shop(b.shopId)||myShop();
+ var svc=sh?(sh.services||[]).filter(function(x){return x.id===b.serviceId})[0]:null;
+ if(!b.serviceName||typeof b.serviceName!=="object")
+  b.serviceName=svc?svc.name:{tr:"Hizmet",en:"Service",ar:"خدمة"};
+ if(b.price===undefined||b.price===null||isNaN(+b.price))b.price=svc?svc.price:0;
+ if(!b.name)b.name="—";if(!b.phone)b.phone="";
+ return b}
+function normMessage(m){if(m&&S.readIds.indexOf(m.id)>=0)m.readByBarber=true;return m}
+function sessionExpired(){S.token="";ui.barberShop=null;ui.thread=null;save();
+ toast(t("sessionExpired"));go("login")}
+function apiGuard(promise){return promise.catch(function(err){
+ if(err&&err.status===401&&ui.screen==="barber"){sessionExpired()}
+ else if(err&&err.status===409){toast(t("slotFull"))}
+ else{toast(t("serverErr"))}
+ throw err})}
+var _refreshP=null,_refreshQueued=false;
+function refreshFromServer(silent,light){if(!apiOn()||!S.token)return Promise.resolve(false);
+ if(_refreshP){_refreshQueued=true;return _refreshP.then(function(){return refreshFromServer(silent,light)})}
+ var before=JSON.stringify([S.bookings,S.messages,myShop()]);
+ var jobs=light?[Promise.resolve(null),API.getBookings(silent),API.getMessages(silent)]
+               :[API.getShop(silent),API.getBookings(silent),API.getMessages(silent)];
+ _refreshP=Promise.all(jobs).then(function(r){
+  if(r[0]&&r[0].shop){mergeShop(r[0].shop);ui.barberShop=r[0].shop.id}
+  if(r[1]&&Array.isArray(r[1].bookings))S.bookings=r[1].bookings.map(normBooking);
+  if(r[2]&&Array.isArray(r[2].messages)){var temps=S.messages.filter(function(m){return m._tmp});
+   S.messages=r[2].messages.map(normMessage);
+   temps.forEach(function(tm){var dup=S.messages.some(function(m){return m.bookingId===tm.bookingId&&m.from===tm.from&&m.text===tm.text&&Math.abs(m.date-tm.date)<120000});
+    if(!dup)S.messages.push(tm)})}
+  save();
+  return JSON.stringify([S.bookings,S.messages,myShop()])!==before})
+ .catch(function(err){
+  if(err&&err.status===401){if(ui.screen==="barber")sessionExpired();else{S.token="";save()}}
+  else if(!silent)toast(t("serverErr"));
+  return false})
+ .then(function(changed){_refreshP=null;
+  if(_refreshQueued){_refreshQueued=false;return refreshFromServer(silent,light).then(function(c2){return changed||c2})}
+  return changed});
+ return _refreshP}
+/* shop list comes from the server, so newly registered shops can log in
+   on any device; also wakes the sleeping server while the user reads */
+function fetchShops(){if(!apiOn())return Promise.resolve(false);
+ return API.shops().then(function(r){
+  if(!r||!Array.isArray(r.shops)||!r.shops.length)return false;
+  var local={};S.shops.forEach(function(sh){local[sh.id]=sh});
+  S.shops=r.shops.map(function(srv){var old=local[srv.id];
+   var sh=Object.assign({},old||{},srv);
+   if(old&&old.password&&!sh.password)sh.password=old.password;
+   if(!Array.isArray(sh.services))sh.services=[];
+   if(!Array.isArray(sh.blocked))sh.blocked=[];
+   return sh});
+  save();
+  var pass=document.getElementById("blPass");
+  if(ui.screen==="login"&&!(pass&&pass.value))render();
+  return true}).catch(function(){return false})}
+function warmUp(){fetchShops()}
+function typingNow(){var a=document.activeElement;
+ return a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName||"")}
+function renderKeepChat(){var inp=document.getElementById("chatInp");
+ var val=inp?inp.value:null,focused=inp&&document.activeElement===inp;
+ var nearBottom=(window.innerHeight+window.scrollY)>=(document.body.scrollHeight-220);
+ render();
+ if(val!==null){var n=document.getElementById("chatInp");
+  if(n){n.value=val;if(focused)n.focus()}}
+ if(ui.thread&&nearBottom)window.scrollTo(0,document.body.scrollHeight)}
+function autoRefresh(light){if(!apiOn()||!S.token||ui.screen!=="barber"||document.hidden)return;
+ refreshFromServer(true,light).then(function(changed){
+  if(!changed||ui.screen!=="barber")return;
+  if(ui.tab==="messages"||ui.thread)renderKeepChat();
+  else if(!typingNow())render()})}
+function startAutoRefresh(){setInterval(function(){autoRefresh(true)},4000);
+ document.addEventListener("visibilitychange",function(){if(!document.hidden)autoRefresh(false)});
+ window.addEventListener("focus",function(){autoRefresh(false)});
+ window.addEventListener("online",function(){autoRefresh(false)})}
 function saveServer(id){var v=document.getElementById(id).value.trim().replace(/\/+$/,"");
- try{if(v)localStorage.setItem("easybarber_api_base_url",v);else localStorage.removeItem("easybarber_api_base_url")}catch(e){}
- toast(t("serverSaved"));render()}
+ try{if(v)localStorage.setItem("easybarber_api_base_url",v);
+     else localStorage.removeItem("easybarber_api_base_url")}catch(e){}
+ S.token="";save();toast(t("serverSaved"));fetchShops();render()}
 function serverField(id,dark){return '<label class="fl" '+(dark?'style="color:#dbe6f2"':'')+'>'+t("server")+'</label>'
  +'<input class="inp" id="'+id+'" dir="ltr" placeholder="'+t("serverPh")+'" value="'+esc(apiBase())+'">'
  +'<p class="mut" '+(dark?'style="color:#aebdd0"':'')+'>'+t("serverNote")+'</p>'
@@ -579,19 +733,19 @@ function serverField(id,dark){return '<label class="fl" '+(dark?'style="color:#d
 /* ---------- shared UI ---------- */
 function langBtns(){return '<div class="langs">'+[["tr","TR"],["en","EN"],["ar","عربي"]].map(function(x){
  return '<button class="'+(S.lang===x[0]?"on":"")+'" onclick="setLang(\''+x[0]+'\')">'+x[1]+'</button>'}).join("")+'</div>'}
-function setLang(l){S.lang=l;save();render()}
+function setLang(l){if(!isLang(l))return;S.lang=l;save();render()}
 function topbar(title,sub){return '<div class="topbar"><div class="grow"><div class="ttl">'+esc(title)+'</div>'+(sub?'<div class="sub">'+esc(sub)+'</div>':"")+'</div>'+langBtns()+'</div>'}
 function tabbar(){var un=unreadCount();
  var tabs=[["today","today","home"],["calendar","calendar","cal"],["messages","messages","chat",un],["services","services","scissors"],["more","profile","gear"]];
  return '<nav class="tabbar">'+tabs.map(function(x){
   return '<button class="tab '+(ui.tab===x[0]?"on":"")+'" onclick="barberTab(\''+x[0]+'\')">'+IC[x[2]]+'<span>'+t(x[1])+'</span>'+(x[3]?'<span class="badge">'+x[3]+'</span>':"")+'</button>'}).join("")+'</nav>'}
-function barberTab(tab){ui.tab=tab;ui.thread=null;render();window.scrollTo(0,0)}
+function barberTab(tab){ui.tab=tab;ui.thread=null;render();window.scrollTo(0,0);autoRefresh(true)}
 function go(screen){ui.screen=screen;ui.thread=null;ui.sheet=null;render();window.scrollTo(0,0)}
 function locFields(prefix,loc){var cities=citiesOf(loc.country),dists=districtsOf(loc.country,loc.city);
  var cityOpts='<option value="">—</option>'+cities.map(function(x){return '<option '+(loc.city===x?"selected":"")+' value="'+esc(x)+'">'+esc(x)+'</option>'}).join("")+'<option value="__manual">'+esc(t("manual"))+'</option>';
  var distOpts='<option value="">—</option>'+dists.map(function(x){return '<option '+(loc.district===x?"selected":"")+' value="'+esc(x)+'">'+esc(x)+'</option>'}).join("")+'<option value="__manual">'+esc(t("manual"))+'</option>';
  return '<div class="fgrid">'
- +'<div><label class="fl">'+t("country")+'</label><select class="inp" id="'+prefix+'Country" onchange="locChange(\''+prefix+'\',\'country\')">'+COUNTRIES.map(function(x){return '<option value="'+x[0]+'" '+(loc.country===x[0]?"selected":"")+'>'+esc(S.lang==="ar"?x[4]:S.lang==="en"?x[3]:x[2])+' ('+x[1]+')</option>'}).join("")+'</select></div>'
+ +'<div><label class="fl">'+t("country")+'</label><select class="inp" id="'+prefix+'Country" onchange="locChange(\''+prefix+'\',\'country\')">'+COUNTRIES.map(function(x){return '<option value="'+x[0]+'" '+(loc.country===x[0]?"selected":"")+'>'+esc(S.lang==="ar"?x[4]:S.lang==="tr"?x[2]:x[3])+' ('+x[1]+')</option>'}).join("")+'</select></div>'
  +'<div><label class="fl">'+t("city")+'</label><select class="inp" id="'+prefix+'CitySel" onchange="locChange(\''+prefix+'\',\'city\')">'+cityOpts+'</select><input class="inp" id="'+prefix+'CityMan" style="display:'+(loc.city&&cities.indexOf(loc.city)<0?"block":"none")+';margin-top:8px" placeholder="'+t("city")+'" value="'+esc(cities.indexOf(loc.city)<0?loc.city:"")+'"></div>'
  +'<div class="full"><label class="fl">'+t("district")+'</label><select class="inp" id="'+prefix+'DistSel" onchange="locChange(\''+prefix+'\',\'district\')">'+distOpts+'</select><input class="inp" id="'+prefix+'DistMan" style="display:'+(loc.district&&dists.indexOf(loc.district)<0?"block":"none")+';margin-top:8px" placeholder="'+t("district")+'" value="'+esc(dists.indexOf(loc.district)<0?loc.district:"")+'"></div>'
  +'</div>'}
@@ -630,8 +784,8 @@ function heroArt(){return '<div class="heroArt"><svg width="210" height="86" vie
  +'<g stroke="#f2cd7e" stroke-width="3" stroke-linecap="round"><circle cx="38" cy="30" r="9"/><circle cx="38" cy="58" r="9"/><path d="M45 36 74 56M45 52 74 32"/></g>'
  +'<g stroke="#7fd8cf" stroke-width="3" stroke-linecap="round"><path d="M150 70V34M150 34l22-10v36"/></g><circle cx="150" cy="72" r="5" fill="#7fd8cf"/>'
  +'</svg></div>'}
-function shopLat(sh){return (sh&&typeof sh.lat==="number")?sh.lat:41.0082}
-function shopLng(sh){return (sh&&typeof sh.lng==="number")?sh.lng:28.9784}
+function shopLat(sh){var v=sh?parseFloat(sh.lat):NaN;return isNaN(v)?41.0082:Math.max(-85,Math.min(85,v))}
+function shopLng(sh){var v=sh?parseFloat(sh.lng):NaN;return isNaN(v)?28.9784:Math.max(-180,Math.min(180,v))}
 function streetMapSvg(){return '<svg class="mapSvg" viewBox="0 0 600 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'
  +'<rect width="600" height="340" fill="#e9f0dc"/>'
  /* city blocks */
@@ -655,12 +809,28 @@ function streetMapSvg(){return '<svg class="mapSvg" viewBox="0 0 600 340" preser
  +'<path d="M64 300 C150 262 196 268 238 232 C268 206 282 196 300 180" fill="none" stroke="#0e7c7b" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 13"/>'
  +'<circle cx="64" cy="300" r="10" fill="#0e7c7b" stroke="#fff" stroke-width="4"/>'
  +'</svg>'}
+function tileHtml(lat,lng){if(!apiBase())return "";
+ var z=15,n=Math.pow(2,z);
+ var xf=(lng+180)/360*n;
+ var latR=lat*Math.PI/180;
+ var yf=(1-Math.log(Math.tan(latR)+1/Math.cos(latR))/Math.PI)/2*n;
+ var cx=Math.floor(xf),cy=Math.floor(yf);
+ var dx=(xf-cx)*256,dy=(yf-cy)*256,out="";
+ for(var j=-1;j<=1;j++)for(var i=-2;i<=2;i++){
+  var tx=((cx+i)%n+n)%n,ty=cy+j;
+  if(ty<0||ty>=n)continue;
+  out+='<img alt="" draggable="false" src="'+apiBase()+'/tiles/'+z+'/'+tx+'/'+ty+'.png"'
+   +' style="left:calc(50% + '+(i*256-dx).toFixed(1)+'px);top:calc(52% + '+(j*256-dy).toFixed(1)+'px)"'
+   +' onerror="this.remove()">'}
+ return out}
 function mapHtml(prefix,sh,editable){var lat=shopLat(sh),lng=shopLng(sh);
  var label=sh?esc(nm(sh.name))+" · "+esc([sh.district,sh.city].filter(Boolean).join(", ")):t("map");
  var dirUrl="https://www.google.com/maps/dir/?api=1&destination="+lat+","+lng;
  return '<div class="card" style="margin-top:14px"><h3>'+IC.pin.replace("<svg",'<svg width="19" height="19" style="vertical-align:-3px;color:var(--teal)"')+' '+t("map")+'</h3>'
  +'<div class="mapBox" id="'+prefix+'Map" role="img" aria-label="'+esc(label)+'">'
  +streetMapSvg()
+ +'<div class="mapTiles" id="'+prefix+'Tiles">'+tileHtml(lat,lng)+'</div>'
+ +'<span class="mapAttr">© OpenStreetMap</span>'
  +'<span class="mapPinBadge">'+IC.pin+' '+label+'</span>'
  +'<span class="mapPinWrap"><span class="mapPulse"></span><span class="mapPulse p2"></span><span class="mapPin">'+IC.scissors+'</span><span class="mapPinDot"></span></span>'
  +'<span class="mapCoord" id="'+prefix+'Coords">'+(+lat).toFixed(4)+', '+(+lng).toFixed(4)+'</span>'
@@ -676,7 +846,8 @@ function initMaps(){}
 function mapCoordChange(prefix){var la=parseFloat(document.getElementById(prefix+"Lat").value),ln=parseFloat(document.getElementById(prefix+"Lng").value);
  if(isNaN(la)||isNaN(ln))return;
  var d=document.getElementById(prefix+"Dir");if(d)d.href="https://www.google.com/maps/dir/?api=1&destination="+la+","+ln;
- var c=document.getElementById(prefix+"Coords");if(c)c.textContent=la.toFixed(4)+", "+ln.toFixed(4)}
+ var c=document.getElementById(prefix+"Coords");if(c)c.textContent=la.toFixed(4)+", "+ln.toFixed(4);
+ var tl=document.getElementById(prefix+"Tiles");if(tl)tl.innerHTML=tileHtml(la,ln)}
 function useMyLocation(prefix){if(!navigator.geolocation){toast(t("locErr"));return}
  navigator.geolocation.getCurrentPosition(function(pos){
   document.getElementById(prefix+"Lat").value=pos.coords.latitude.toFixed(6);
@@ -728,7 +899,7 @@ function viewLogin(){if(!ui.loginShop||!shop(ui.loginShop))ui.loginShop=remember
  +'<div class="field" style="margin-top:14px"><label class="fl">🔑 '+t("password")+'</label><div class="passWrap"><input class="inp" id="blPass" type="password" placeholder="••••••••" style="font-size:18px;letter-spacing:3px" onkeydown="if(event.key===\'Enter\')barberLogin()"><button type="button" class="eyeBtn" id="eyeBtn" onclick="togglePass()" aria-label="'+t("password")+'">'+IC.eye+'</button></div><div class="err" id="blErr">'+t("wrongPass")+'</div></div>'
  +'<div class="authRow"><label class="remember"><input type="checkbox" id="rememberMe" '+(rememberedShop()?"checked":"checked")+'> <span class="switch"></span>'+t("remember")+'</label>'
  +'<button type="button" class="forgotBtn" onclick="openSheet(\'forgot\')">'+t("forgot")+'</button></div>'
- +'<button class="btn gold block" style="font-size:17px;padding:15px" onclick="barberLogin()">'+t("login")+' ›</button>'
+ +'<button class="btn gold block" id="loginBtn" style="font-size:17px;padding:15px" onclick="barberLogin()">'+t("login")+' ›</button>'
  +'<div class="divider">'+t("orWord")+'</div>'
  +'<button class="btn ghost block" style="padding:15px" onclick="startRegister()">✂️ '+t("createShopTitle")+'</button>'
  +'<p class="mut" style="text-align:center;margin-top:14px">'+t("demoNote")+'</p>'
@@ -740,15 +911,32 @@ function pickShop(id,el){ui.loginShop=id;var sel=document.getElementById("blShop
  document.querySelectorAll("#shopPick .shopRow").forEach(function(b){b.classList.toggle("on",b===el)});
  var p=document.getElementById("blPass");if(p)p.focus()}
 function enterShop(id){ui.barberShop=id;ui.screen="barber";ui.tab="today";ui.thread=null;ui.sheet=null;ui.calDate=todayStr();ui.loading=true;render();window.scrollTo(0,0);
- setTimeout(function(){ui.loading=false;if(ui.screen==="barber")render()},520)}
-function barberLogin(){var id=document.getElementById("blShop").value,pass=document.getElementById("blPass").value;
+ setTimeout(function(){ui.loading=false;if(ui.screen==="barber")render()},520);
+ if(apiOn()&&S.token)refreshFromServer(true).then(function(changed){
+  if(changed&&ui.screen==="barber"&&!typingNow())render()})}
+function barberLogin(){var idEl=document.getElementById("blShop"),passEl=document.getElementById("blPass");
+ if(!idEl||!passEl)return;
+ var id=idEl.value,pass=passEl.value;
  var rem=document.getElementById("rememberMe");var remember=rem?rem.checked:false;
- if(apiOn()){apiGuard(API.login(id,pass)).then(function(r){S.token=(r&&r.token)||"";
-   if(r&&r.shop){var i=S.shops.findIndex(function(x){return x.id===r.shop.id});if(i>=0)S.shops[i]=r.shop;else S.shops.push(r.shop);id=r.shop.id}
-   save();setRemember(id,remember);return refreshFromServer()}).then(function(){enterShop(id)}).catch(function(){});
+ var errEl=document.getElementById("blErr");if(errEl)errEl.classList.remove("show");
+ if(!pass){if(errEl)errEl.classList.add("show");passEl.focus();return}
+ if(apiOn()){
+  var btn=document.getElementById("loginBtn");
+  if(btn){if(btn.disabled)return;btn.disabled=true;btn.textContent=t("connecting")}
+  S.token=""; /* never send a stale token with a fresh login */
+  API.login(id,pass).then(function(r){
+   S.token=(r&&r.token)||"";
+   if(r&&r.shop){mergeShop(r.shop);id=r.shop.id}
+   save();setRemember(id,remember);
+   return refreshFromServer(true)})
+  .then(function(){enterShop(id)})
+  .catch(function(err){
+   if(btn){btn.disabled=false;btn.textContent=t("login")+" ›"}
+   if(err&&err.status===401){if(errEl)errEl.classList.add("show");passEl.select()}
+   else toast(t("serverErr"))});
   return}
  var sh=shop(id);
- if(!sh||pass!==sh.password){document.getElementById("blErr").classList.add("show");return}
+ if(!sh||pass!==sh.password){if(errEl)errEl.classList.add("show");return}
  setRemember(id,remember);enterShop(id)}
 /* ----- multi-step register ----- */
 function defaultDraft(){return{owner:"",nameTr:"",nameEn:"",nameAr:"",phoneLocal:"",country:"TR",city:"İstanbul",district:"",address:"",lat:41.0082,lng:28.9784,chairs:1,staff:1,open:"09:00",close:"20:00",breakStart:"",breakEnd:"",slot:30,pass:"",pass2:""}}
@@ -830,7 +1018,7 @@ function viewRegister(){if(!ui.regDraft){ui.regDraft=defaultDraft();ui.regSvc=[0
  +'<div class="stepLabels">'+labels.map(function(l,j){return '<span class="'+(j===step?"on":"")+'">'+l+'</span>'}).join("")+'</div></div>'
  +'<div class="regBody">'+body+'</div>'
  +'<div class="regNav"><button class="btn ghost" onclick="regBack()">‹ '+t("back")+'</button>'
- +'<button class="btn gold" onclick="regNext()">'+(step===3?t("createShop"):t("next")+" ›")+'</button></div>'
+ +'<button class="btn gold" id="regNextBtn" onclick="regNext()">'+(step===3?t("createShop"):t("next")+" ›")+'</button></div>'
  +(step===0?'<p style="text-align:center"><button class="forgotBtn" onclick="go(\'login\')">'+t("haveShop")+'</button></p>':"")
  +'</div>'}
 function registerShop(){var d=collectReg();
@@ -845,8 +1033,18 @@ function registerShop(){var d=collectReg();
   phone:phone,country:d.country,city:d.city,district:d.district,address:d.address,
   open:d.open,close:d.close,breakStart:d.breakStart,breakEnd:d.breakEnd,slot:d.slot,cancelH:2,
   chairs:d.chairs,staff:d.staff,password:d.pass,blocked:[],services:services,lat:d.lat,lng:d.lng};
- function done(finalShop){S.shops.push(finalShop);save();ui.regDraft=null;ui.regStep=0;setRemember(finalShop.id,true);toast(t("saved"));enterShop(finalShop.id)}
- if(apiOn()){apiGuard(API.register(sh)).then(function(r){S.token=(r&&r.token)||"";done((r&&r.shop)||sh)}).catch(function(){});return}
+ function done(finalShop){mergeShop(finalShop);save();ui.regDraft=null;ui.regStep=0;setRemember(finalShop.id,true);toast(t("saved"));enterShop(finalShop.id)}
+ if(apiOn()){
+  var btn=document.getElementById("regNextBtn");
+  if(btn){if(btn.disabled)return;btn.disabled=true;btn.textContent=t("connecting")}
+  S.token="";
+  API.register(sh).then(function(r){S.token=(r&&r.token)||"";
+    var fs=(r&&r.shop)||sh;mergeShop(fs);save();
+    return refreshFromServer(true).then(function(){done(fs)})})
+   .catch(function(err){
+    if(btn){btn.disabled=false;btn.textContent=t("createShop")}
+    toast(err&&err.status===400?t("phoneReq"):t("serverErr"))});
+  return}
  done(sh)}
 /* ----- app shell: header, sheets, skeleton ----- */
 function isOpenNow(sh){var n=new Date(),m=n.getHours()*60+n.getMinutes();return m>=mins(sh.open)&&m<mins(sh.close)}
@@ -881,18 +1079,27 @@ function bookingCard(b){var actions="";
  if(b.status==="pending")actions='<button class="btn ok sm" onclick="barberAct(\''+b.id+'\',\'approved\')">'+t("approve")+'</button><button class="btn bad sm" onclick="barberAct(\''+b.id+'\',\'rejected\')">'+t("reject")+'</button>';
  if(b.status==="approved")actions='<button class="btn ok sm" onclick="barberAct(\''+b.id+'\',\'completed\')">'+t("complete")+'</button><button class="btn ghost sm" onclick="barberAct(\''+b.id+'\',\'noshow\')">'+t("markNoshow")+'</button><button class="btn bad sm" onclick="barberAct(\''+b.id+'\',\'cancelled\')">'+t("cancel")+'</button>';
  return '<div class="card"><div class="row"><h3 class="grow">'+esc(b.name)+'</h3>'+statusTag(b.status)+'</div>'
- +'<div class="kv"><span>'+t("service")+'</span><b>'+esc(nm(b.serviceName))+' · '+b.price+'₺</b></div>'
+ +'<div class="kv"><span>'+t("service")+'</span><b>'+esc(nm(b.serviceName)||t("service"))+' · '+(+b.price||0)+'₺</b></div>'
  +'<div class="kv"><span>'+t("date")+'</span><b>'+fmtDate(b.date)+' · '+b.time+'</b></div>'
  +'<div class="kv"><span>'+t("phone")+'</span><b dir="ltr">+'+esc(b.phone)+'</b></div>'
  +'<div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="btn ghost sm" onclick="openThread(\''+b.id+'\')">💬 '+t("messages")+'</button>'+actions+'</div></div>'}
 function barberAct(id,st){var b=booking(id);if(!b)return;
  var action={approved:"approve",rejected:"reject",cancelled:"cancel",completed:"complete",noshow:"no-show"}[st];
- function apply(){b.status=st;
+ function applyLocal(){b.status=st;
   var tpl=st==="approved"?S.templates.approve:st==="rejected"?S.templates.reject:st==="cancelled"?S.templates.cancel:"";
   pushMsg(id,"barber",(tpl||t(st))+" ("+fmtDate(b.date)+" "+b.time+")");
   save();toast(t(st));render()}
- if(apiOn()&&action){apiGuard(API.bookingAction(id,action)).then(apply).catch(function(){});return}
- apply()}
+ if(apiOn()&&action){
+  var prev=b.status;b.status=st;save();toast(t(st));
+  if(ui.thread)renderKeepChat();else render();
+  apiGuard(API.bookingAction(id,action)).then(function(r){
+   if(r&&r.booking){var nb=normBooking(r.booking);
+    var i=S.bookings.findIndex(function(x){return x.id===nb.id});
+    if(i>=0)S.bookings[i]=nb}
+   save();autoRefresh(true)})
+  .catch(function(){b.status=prev;save();render();autoRefresh(true)});
+  return}
+ applyLocal()}
 function viewToday(){var sh=myShop();
  var list=shopBookings(sh.id,todayStr()).filter(function(b){return b.status!=="cancelled"&&b.status!=="rejected"});
  var pending=shopBookings(sh.id).filter(function(b){return b.status==="pending"});
@@ -927,16 +1134,18 @@ function addWalkin(){var sh=myShop(),name=document.getElementById("wiName").valu
  var b={id:uid(),shopId:sh.id,serviceId:svc.id,serviceName:svc.name,price:svc.price,dur:svc.dur,
   date:document.getElementById("wiDate").value||todayStr(),time:document.getElementById("wiTime").value||sh.open,
   name:name,phone:phone,status:"approved",created:Date.now()};
- function apply(){S.bookings.push(b);pushMsg(b.id,"barber",S.templates.approve+" ("+fmtDate(b.date)+" "+b.time+")");save();toast(t("saved"));render()}
- if(apiOn()){apiGuard(API.createBooking(b)).then(function(r){if(r&&r.booking)b=r.booking;apply()}).catch(function(){});return}
- apply()}
+ function apply(withMsg){S.bookings.push(normBooking(b));
+  if(withMsg)pushMsg(b.id,"barber",S.templates.approve+" ("+fmtDate(b.date)+" "+b.time+")");
+  save();toast(t("saved"));render()}
+ if(apiOn()){apiGuard(API.createBooking(b)).then(function(r){if(r&&r.booking)b=r.booking;apply(false);autoRefresh(true)}).catch(function(){});return}
+ apply(true)}
 /* ---------- calendar ---------- */
 function viewCalendar(){var sh=myShop();if(!ui.calDate)ui.calDate=todayStr();
  var days=[];for(var i=0;i<14;i++){var d=new Date();d.setDate(d.getDate()+i);days.push(d)}
  var list=shopBookings(sh.id,ui.calDate),slots=slotsFor(sh,ui.calDate);
  var blocked=(sh.blocked||[]).filter(function(b){return b.date===ui.calDate});
  return '<h2 class="sec">'+t("calendar")+'</h2><div class="days">'+days.map(function(d){var ds=dstr(d);
-   return '<button class="day '+(ui.calDate===ds?"on":"")+'" onclick="ui.calDate=\''+ds+'\';render()"><small>'+d.toLocaleDateString(S.lang==="ar"?"ar":S.lang==="en"?"en-GB":"tr-TR",{weekday:"short"})+'</small>'+d.getDate()+'</button>'}).join("")+'</div>'
+   return '<button class="day '+(ui.calDate===ds?"on":"")+'" onclick="ui.calDate=\''+ds+'\';render()"><small>'+d.toLocaleDateString(locale(),{weekday:"short"})+'</small>'+d.getDate()+'</button>'}).join("")+'</div>'
  +'<div class="card"><h3>'+fmtDate(ui.calDate)+' · '+sh.open+'–'+sh.close+(sh.breakStart&&sh.breakEnd?' · '+t("breakStart")+': '+sh.breakStart+'–'+sh.breakEnd:"")+'</h3>'
  +'<div class="slots">'+slots.map(function(s){return '<button class="slot '+(s.full?"full":"")+'" onclick="toggleBlock(\''+s.time+'\')">'+s.time+(s.count?' · '+s.count:"")+(s.blocked?' ⛔':"")+'</button>'}).join("")+'</div>'
  +'<p class="mut">'+t("blocked")+': '+t("addBlock")+'</p>'
@@ -947,9 +1156,9 @@ function toggleBlock(time){var sh=myShop();sh.blocked=sh.blocked||[];
  var i=sh.blocked.findIndex(function(b){return b.date===ui.calDate&&b.time===time});
  if(i>=0)sh.blocked.splice(i,1);else sh.blocked.push({date:ui.calDate,time:time});
  save();render();
- if(apiOn())apiGuard(API.putHours(sh)).catch(function(){})}
+ if(apiOn())apiGuard(API.putHours(sh)).catch(function(){refreshFromServer(true).then(function(){render()})})}
 /* ---------- messages ---------- */
-function openThread(id){ui.thread=id;ui.tab="messages";render();window.scrollTo(0,0)}
+function openThread(id){ui.thread=id;ui.tab="messages";ui.sheet=null;render();window.scrollTo(0,document.body.scrollHeight);autoRefresh(true)}
 function viewMessages(){if(ui.thread)return viewThread();
  var mine=shopBookings(ui.barberShop);
  var threads=mine.map(function(b){var ms=S.messages.filter(function(m){return m.bookingId===b.id});
@@ -960,21 +1169,34 @@ function viewMessages(){if(ui.thread)return viewThread();
   :'<div class="empty"><div class="emptyIcon">'+IC.chatEmpty+'</div>'+t("noMsg")+'</div>')}
 function viewThread(){var b=booking(ui.thread);
  if(!b||b.shopId!==ui.barberShop){ui.thread=null;return viewMessages()}
- S.messages.forEach(function(m){if(m.bookingId===b.id&&m.from==="customer")m.readByBarber=true});save();
+ S.messages.forEach(function(m){if(m.bookingId===b.id&&m.from==="customer"){
+   m.readByBarber=true;if(S.readIds.indexOf(m.id)<0)S.readIds.push(m.id)}});save();
  var msgs=S.messages.filter(function(m){return m.bookingId===b.id});
  var actions="";
  if(b.status==="pending")actions='<div class="row" style="margin-bottom:12px"><button class="btn ok grow" onclick="barberAct(\''+b.id+'\',\'approved\')">'+t("approve")+'</button><button class="btn bad grow" onclick="barberAct(\''+b.id+'\',\'rejected\')">'+t("reject")+'</button></div>';
  if(b.status==="approved")actions='<div class="row" style="margin-bottom:12px;flex-wrap:wrap"><button class="btn ok grow" onclick="barberAct(\''+b.id+'\',\'completed\')">'+t("complete")+'</button><button class="btn ghost grow" onclick="barberAct(\''+b.id+'\',\'noshow\')">'+t("markNoshow")+'</button><button class="btn bad grow" onclick="barberAct(\''+b.id+'\',\'cancelled\')">'+t("cancel")+'</button></div>';
  return '<div class="row" style="margin-bottom:10px"><button class="btn ghost sm" onclick="ui.thread=null;render()">‹ '+t("back")+'</button><h3 class="grow" style="margin:0">'+esc(b.name)+'</h3>'+statusTag(b.status)+'</div>'
- +'<div class="card" style="padding:12px 16px"><div class="kv"><span>'+t("service")+'</span><b>'+esc(nm(b.serviceName))+' · '+b.price+'₺</b></div><div class="kv"><span>'+t("date")+'</span><b>'+fmtDate(b.date)+' · '+b.time+'</b></div><div class="kv"><span>'+t("phone")+'</span><b dir="ltr">+'+esc(b.phone)+'</b></div></div>'
+ +'<div class="card" style="padding:12px 16px"><div class="kv"><span>'+t("service")+'</span><b>'+esc(nm(b.serviceName)||t("service"))+' · '+(+b.price||0)+'₺</b></div><div class="kv"><span>'+t("date")+'</span><b>'+fmtDate(b.date)+' · '+b.time+'</b></div><div class="kv"><span>'+t("phone")+'</span><b dir="ltr">+'+esc(b.phone)+'</b></div></div>'
  +actions
  +'<div class="thread">'+msgs.map(function(m){var mine=m.from==="barber";
-   return '<div class="bub '+(mine?"me":"them")+'">'+esc(m.text)+'<small>'+new Date(m.date).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+'</small></div>'}).join("")+'</div>'
+   return '<div class="bub '+(mine?"me":"them")+(m._tmp?" sending":"")+'">'+esc(m.text)+'<small>'+new Date(m.date).toLocaleTimeString(locale(),{hour:"2-digit",minute:"2-digit"})+'</small></div>'}).join("")+'</div>'
  +'<div class="searchrow"><input class="inp" id="chatInp" placeholder="'+t("writeMsg")+'" onkeydown="if(event.key===\'Enter\')sendChat()"><button class="btn gold" onclick="sendChat()">'+t("send")+'</button></div>'}
-function sendChat(){var v=document.getElementById("chatInp").value.trim();if(!v)return;
- function apply(){pushMsg(ui.thread,"barber",v);save();render()}
- if(apiOn()){apiGuard(API.postMessage({bookingId:ui.thread,text:v})).then(apply).catch(function(){});return}
- apply()}
+function sendChat(){var el=document.getElementById("chatInp"),v=el.value.trim();if(!v)return;
+ var threadId=ui.thread;
+ if(apiOn()){
+  var tmp={id:"tmp-"+uid(),bookingId:threadId,shopId:ui.barberShop,from:"barber",text:v,date:Date.now(),readByBarber:true,_tmp:true};
+  S.messages.push(tmp);save();renderKeepChat();window.scrollTo(0,document.body.scrollHeight);
+  var n=document.getElementById("chatInp");if(n)n.focus();
+  apiGuard(API.postMessage({bookingId:threadId,text:v})).then(function(r){
+   S.messages=S.messages.filter(function(m){return m.id!==tmp.id});
+   if(r&&r.message&&!S.messages.some(function(m){return m.id===r.message.id}))
+    S.messages.push(normMessage(r.message));
+   save();if(ui.thread===threadId)renderKeepChat();autoRefresh(true)})
+  .catch(function(){S.messages=S.messages.filter(function(m){return m.id!==tmp.id});
+   save();if(ui.thread===threadId){renderKeepChat();
+    var i2=document.getElementById("chatInp");if(i2)i2.value=v}});
+  return}
+ pushMsg(threadId,"barber",v);save();renderKeepChat();window.scrollTo(0,document.body.scrollHeight)}
 /* ---------- services + earnings ---------- */
 function viewServices(){var sh=myShop();
  return '<h2 class="sec">'+t("services")+'</h2>'+sh.services.map(function(s,i){
@@ -987,7 +1209,7 @@ function viewServices(){var sh=myShop();
   +'<div class="row" style="margin-top:12px"><button class="btn sm grow" onclick="saveService('+i+')">'+t("save")+'</button><button class="btn bad sm" onclick="delService('+i+')">'+t("del")+'</button></div></div>'}).join("")
  +'<button class="btn gold block" onclick="addService()">+ '+t("addService")+'</button>'
  +'<h2 class="sec">'+t("earnings")+' · '+t("last7")+'</h2>'+earningsHtml()}
-function syncServices(){save();if(apiOn())apiGuard(API.putServices(myShop().services)).catch(function(){})}
+function syncServices(){save();if(apiOn())apiGuard(API.putServices(myShop().services)).catch(function(){refreshFromServer(true).then(function(){render()})})}
 function saveService(i){var s=myShop().services[i];
  s.name={tr:document.getElementById("sv"+i+"tr").value,en:document.getElementById("sv"+i+"en").value,ar:document.getElementById("sv"+i+"ar").value};
  s.price=+document.getElementById("sv"+i+"p").value||0;s.dur=+document.getElementById("sv"+i+"d").value||30;
@@ -997,7 +1219,7 @@ function addService(){myShop().services.push({id:uid(),name:{tr:"Yeni hizmet",en
 function earnSum(from,to){return S.bookings.filter(function(b){return b.shopId===ui.barberShop&&b.date>=from&&b.date<=to&&(b.status==="completed"||b.status==="approved")}).reduce(function(a,b){return a+(+b.price||0)},0)}
 function earningsHtml(){var days=[],max=1,total=0;
  for(var i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);var ds=dstr(d);
-  var sum=earnSum(ds,ds);days.push({sum:sum,label:d.toLocaleDateString(S.lang==="ar"?"ar":S.lang==="en"?"en-GB":"tr-TR",{weekday:"short"})});
+  var sum=earnSum(ds,ds);days.push({sum:sum,label:d.toLocaleDateString(locale(),{weekday:"short"})});
   max=Math.max(max,sum);total+=sum}
  return '<div class="card"><div class="kv"><span>'+t("totalRevenue")+' ('+t("last7")+')</span><b>'+total+'₺</b></div><div class="bars">'
  +days.map(function(x){return '<div class="barcol"><div>'+x.sum+'₺</div><div class="bar" style="height:'+Math.max(4,Math.round(x.sum/max*82))+'px"></div>'+x.label+'</div>'}).join("")+'</div></div>'}
@@ -1011,7 +1233,7 @@ function viewProfile(){var sh=myShop();ui.loc={country:sh.country,city:sh.city,d
  +'<div class="stat"><b>'+done+'</b><span>'+t("doneCount")+'</span></div>'
  +'<div class="stat"><b>'+pend+'</b><span>'+t("pendingCount")+'</span></div></div>'
  +earningsHtml()
- +'<h2 class="sec">'+t("profile")+'</h2><div class="card"><div class="row"><b class="grow" style="color:var(--navy)">'+t("langLabel")+'</b><span class="langs dark">'+[["tr","TR"],["en","EN"],["ar","عربي"]].map(function(x){return '<button class="'+(S.lang===x[0]?"on":"")+'" onclick="setLang(\''+x[0]+'\')">'+x[1]+'</button>'}).join("")+'</span></div></div>'+(!sh.phone?'<div class="notice">⚠️ '+t("phoneMissing")+'</div>':"")
+ +'<h2 class="sec">'+t("profile")+'</h2><div class="card"><b style="color:var(--navy)">🌐 '+t("langLabel")+'</b><div class="langGrid">'+LANGS.map(function(x){return '<button class="langOpt '+(S.lang===x[0]?"on":"")+'" lang="'+x[0]+'" onclick="setLang(\''+x[0]+'\')">'+x[1]+'</button>'}).join("")+'</div></div>'+(!sh.phone?'<div class="notice">⚠️ '+t("phoneMissing")+'</div>':"")
  +'<div class="card"><div class="fgrid">'
  +'<div><label class="fl">'+t("shopNameTr")+'</label><input class="inp" id="bpTr" value="'+esc(sh.name.tr)+'"></div>'
  +'<div><label class="fl">'+t("shopNameEn")+'</label><input class="inp" id="bpEn" value="'+esc(sh.name.en)+'"></div>'
@@ -1039,15 +1261,23 @@ function saveProfile(){var sh=myShop();var phone=checkPhone("bp");if(!phone)retu
  sh.breakStart=document.getElementById("bpBs").value;sh.breakEnd=document.getElementById("bpBe").value;
  sh.slot=+document.getElementById("bpSlot").value||30;sh.cancelH=+document.getElementById("bpCancel").value||0;
  sh.chairs=Math.max(1,+document.getElementById("bpChairs").value||1);sh.staff=Math.max(1,+document.getElementById("bpStaff").value||1);var _c=readCoords("bp",sh);sh.lat=_c.lat;sh.lng=_c.lng;
- save();toast(t("saved"));render();
- if(apiOn())apiGuard(API.putHours(sh)).catch(function(){})}
+ save();
+ if(apiOn()){var payload=Object.assign({},sh);delete payload.password;
+  apiGuard(API.putShop(payload)).then(function(r){
+   if(r&&r.shop)mergeShop(r.shop);save();toast(t("saved"));render()})
+  .catch(function(){refreshFromServer(true).then(function(){render()})});
+  return}
+ toast(t("saved"));render()}
 function changePass(){var v=document.getElementById("bpNewPass").value;
  if(v.length<4){toast(t("passReq"));return}
+ if(apiOn()){apiGuard(API.putShop({password:v})).then(function(){
+   myShop().password=v;save();toast(t("saved"));render()}).catch(function(){});
+  return}
  myShop().password=v;save();toast(t("saved"));render()}
 function logout(){ui.barberShop=null;S.token="";save();setRemember(null,false);go("login")}
 /* ---------- render ---------- */
 function render(){document.documentElement.lang=S.lang;
- document.documentElement.dir=S.lang==="ar"?"rtl":"ltr";
+ document.documentElement.dir=RTL_LANGS[S.lang]?"rtl":"ltr";
  var app=document.getElementById("app"),html="";
  if(ui.screen==="splash")html=viewSplash();
  else if(ui.screen==="onboard")html=viewOnboard();
@@ -1057,7 +1287,7 @@ function render(){document.documentElement.lang=S.lang;
   else{var body=ui.loading?skeletonHtml():(ui.tab==="today"?viewToday():ui.tab==="calendar"?viewCalendar():ui.tab==="messages"?viewMessages():ui.tab==="services"?viewServices():viewProfile());
    html=appHeader(sh)+'<main class="screenIn">'+body+"</main>"+tabbar()}}
  app.innerHTML=html+sheetHtml();initMaps()}
-render();
+render();warmUp();startAutoRefresh();
 </script>
 </body>
 </html>
