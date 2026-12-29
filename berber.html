@@ -574,8 +574,8 @@ function seed(){var s1=seedServices(),s2=seedServices();
  shops:[
   {id:"shop1",name:{tr:"Berber 1",en:"Barber 1",ar:"حلاق 1"},phone:"905512349965",country:"TR",city:"İstanbul",district:"Kadıköy",address:"",lat:40.9903,lng:29.027,open:"09:00",close:"22:00",breakStart:"",breakEnd:"",slot:30,cancelH:2,chairs:2,staff:2,password:"",blocked:[],services:s1},
   {id:"shop2",name:{tr:"Berber 2",en:"Barber 2",ar:"حلاق 2"},phone:"",country:"TR",city:"İstanbul",district:"Üsküdar",address:"",lat:41.0257,lng:29.0153,open:"09:00",close:"20:00",breakStart:"",breakEnd:"",slot:30,cancelH:2,chairs:1,staff:1,password:"",blocked:[],services:s2}],
- bookings:[b1,b2,b3],
- messages:[
+ bookings:(typeof apiOn==="function"&&apiOn())?[]:[b1,b2,b3],
+ messages:(typeof apiOn==="function"&&apiOn())?[]:[
   {id:uid(),bookingId:"demo-b1",shopId:"shop1",from:"customer",text:"Merhaba, bugün 14:00 için randevu istiyorum.",date:Date.now()-3600000,readByBarber:false},
   {id:uid(),bookingId:"demo-b2",shopId:"shop2",from:"customer",text:"Merhaba, bugün 15:00 için randevu istiyorum.",date:Date.now()-1800000,readByBarber:false}],
  templates:{approve:"Randevunuz onaylandı. Sizi bekliyoruz!",reject:"Üzgünüz, bu saat dolu. Başka bir saat seçebilir misiniz?",cancel:"Randevunuz iptal edildi."}}}
@@ -592,16 +592,25 @@ S.shops.forEach(function(sh){if(!Array.isArray(sh.services))sh.services=[];if(!A
  sh.services.forEach(function(sv){if(!sv.name||typeof sv.name!=="object")sv.name={tr:String(sv.name||"Hizmet")}})});
 S.bookings.forEach(function(b){if(b.status==="confirmed")b.status="approved";if(b.status==="no-show")b.status="noshow"});
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+/* Server connected => demo seed data must never show or shadow real
+   customer requests. Strip it from stale localStorage on every load. */
+function isDemoBooking(b){return !!b&&(/^demo-/.test(String(b.id||""))||/^Demo Müşteri/.test(String(b.name||"")))}
+function isDemoMessage(m){return !!m&&/^demo-/.test(String(m.bookingId||""))}
+function stripDemoData(){if(!apiOn())return false;var n=S.bookings.length+S.messages.length;
+ S.bookings=S.bookings.filter(function(b){return !isDemoBooking(b)});
+ S.messages=S.messages.filter(function(m){return !isDemoMessage(m)});
+ return S.bookings.length+S.messages.length!==n}
+stripDemoData();
 save();
 var ui={screen:"splash",tab:"today",barberShop:null,thread:null,calDate:null,loc:{country:"TR",city:"",district:""},onboard:0,regStep:0,regDraft:null,regSvc:[0,1,2,3],sheet:null,loading:false,loginShop:null,_splashT:false};
 function shop(id){for(var i=0;i<S.shops.length;i++)if(S.shops[i].id===id)return S.shops[i];return null}
 function booking(id){for(var i=0;i<S.bookings.length;i++)if(S.bookings[i].id===id)return S.bookings[i];return null}
 function myShop(){return shop(ui.barberShop)}
-function shopBookings(id,ds){return S.bookings.filter(function(b){return b.shopId===id&&(!ds||b.date===ds)}).sort(function(a,b){return (a.date+a.time).localeCompare(b.date+b.time)})}
+function shopBookings(id,ds){return S.bookings.filter(function(b){return String(b.shopId)===String(id)&&(!ds||b.date===ds)}).sort(function(a,b){return (a.date+a.time).localeCompare(b.date+b.time)})}
 function toast(m){var e=document.getElementById("toast");e.textContent=m;e.classList.add("show");clearTimeout(e._h);e._h=setTimeout(function(){e.classList.remove("show")},2800)}
 function statusTag(st){var cls=st==="approved"||st==="completed"?"ok":st==="pending"?"warn":st==="rejected"||st==="cancelled"?"bad":"grey";return '<span class="tag '+cls+'">'+esc(t(st))+'</span>'}
 function pushMsg(bookingId,from,text){var b=booking(bookingId);S.messages.push({id:uid(),bookingId:bookingId,shopId:b?b.shopId:ui.barberShop,from:from,text:text,date:Date.now(),readByBarber:from==="barber"})}
-function unreadCount(){return S.messages.filter(function(m){return m.shopId===ui.barberShop&&m.from==="customer"&&!m.readByBarber}).length}
+function unreadCount(){return S.messages.filter(function(m){return String(m.shopId)===String(ui.barberShop)&&m.from==="customer"&&!m.readByBarber}).length}
 /* Pending requests for the logged-in shop: NEVER filtered by date/tab/time,
    always newest first, so a fresh customer request can never hide. */
 function bookingCreatedMs(b){var v=b.created!=null?b.created:(b.createdAt!=null?b.createdAt:b.created_at);
@@ -611,7 +620,7 @@ function bookingCreatedMs(b){var v=b.created!=null?b.created:(b.createdAt!=null?
  return isNaN(d)?0:d}
 function pendingBookings(){return S.bookings
  .map(function(b,i){return{b:b,i:i}})
- .filter(function(x){return x.b.shopId===ui.barberShop&&x.b.status==="pending"})
+ .filter(function(x){return String(x.b.shopId)===String(ui.barberShop)&&x.b.status==="pending"&&!(apiOn()&&isDemoBooking(x.b))})
  .sort(function(x,y){return bookingCreatedMs(y.b)-bookingCreatedMs(x.b)||y.i-x.i})
  .map(function(x){return x.b})}
 function pendingCount(){return pendingBookings().length}
@@ -628,7 +637,7 @@ function slotsFor(sh,ds){var out=[],step=+sh.slot||30;
  for(var m=mins(sh.open);m+step<=mins(sh.close);m+=step){var time=hm(m);
   var inBreak=sh.breakStart&&sh.breakEnd&&m>=mins(sh.breakStart)&&m<mins(sh.breakEnd);
   var blocked=(sh.blocked||[]).some(function(b){return b.date===ds&&b.time===time});
-  var count=S.bookings.filter(function(b){return b.shopId===sh.id&&b.date===ds&&b.time===time&&(b.status==="pending"||b.status==="approved")}).length;
+  var count=S.bookings.filter(function(b){return String(b.shopId)===String(sh.id)&&b.date===ds&&b.time===time&&(b.status==="pending"||b.status==="approved")}).length;
   out.push({time:time,count:count,full:inBreak||blocked||count>=(+sh.chairs||1),blocked:blocked,inBreak:inBreak})}
  return out}
 /* ---------- API layer: live server, wake-up tolerant ---------- */
@@ -648,7 +657,12 @@ function apiOnce(path,method,body,timeoutMs){
  var opts={method:method||"GET",headers:{"Content-Type":"application/json"}};
  var noAuth=(path==="/barber/login"||path==="/barber/register"||path==="/shops"||path==="/health");
  if(S.token&&!noAuth)opts.headers["Authorization"]="Bearer "+S.token;
- if(body!==undefined)opts.body=JSON.stringify(body);
+ /* NEVER send a body on GET/HEAD: browsers throw "Request with GET/HEAD
+    method cannot have body", which silently killed every refresh
+    (/barber/bookings, /messages, /shops) while POST login worked —
+    real customer requests reached the server but never appeared here. */
+ if(body!==undefined&&body!==null&&opts.method!=="GET"&&opts.method!=="HEAD")
+  opts.body=JSON.stringify(body);
  var ctrl=null,timer=null;
  if(typeof AbortController!=="undefined"){ctrl=new AbortController();opts.signal=ctrl.signal;
   timer=setTimeout(function(){try{ctrl.abort()}catch(e){}},timeoutMs)}
@@ -688,7 +702,7 @@ var API={
 };
 /* server <-> UI shape fixes: confirmed->approved, no-show->noshow,
    customer bookings may arrive without service name / price */
-function mergeShop(srv){if(!srv||!srv.id)return null;
+function mergeShop(srv){if(!srv||!srv.id)return null;srv=Object.assign({},srv,{id:String(srv.id)});
  var i=S.shops.findIndex(function(x){return x.id===srv.id});
  var old=i>=0?S.shops[i]:null;
  var sh=Object.assign({},old||{},srv);
@@ -698,6 +712,9 @@ function mergeShop(srv){if(!srv||!srv.id)return null;
  if(i>=0)S.shops[i]=sh;else S.shops.push(sh);
  return sh}
 function normBooking(b){if(!b)return b;
+ if(b.id!=null)b.id=String(b.id);
+ b.shopId=b.shopId!=null&&b.shopId!==""?String(b.shopId):(ui.barberShop||"");
+ b.status=String(b.status||"pending").trim().toLowerCase();
  if(b.status==="confirmed")b.status="approved";
  if(b.status==="no-show")b.status="noshow";
  if(b.status==="waiting"||b.status==="requested"||b.status==="new")b.status="pending";
@@ -710,7 +727,7 @@ function normBooking(b){if(!b)return b;
  if(b.price===undefined||b.price===null||isNaN(+b.price))b.price=svc?svc.price:0;
  if(!b.name)b.name="—";if(!b.phone)b.phone="";
  return b}
-function normMessage(m){if(m&&S.readIds.indexOf(m.id)>=0)m.readByBarber=true;return m}
+function normMessage(m){if(m){if(m.id!=null)m.id=String(m.id);if(m.bookingId!=null)m.bookingId=String(m.bookingId);m.shopId=m.shopId!=null?String(m.shopId):(ui.barberShop||"");if(S.readIds.indexOf(m.id)>=0)m.readByBarber=true}return m}
 function sessionExpired(){if(ui.barberShop)ui.loginShop=ui.barberShop;
  S.token="";ui.barberShop=null;ui.thread=null;ui._actBusy={};save();
  go("login");toast(t("sessionExpired"))}
@@ -726,23 +743,43 @@ var _refreshP=null,_refreshQueued=false,_lastRefreshAt=0,_recentActs={};
    refresh after refresh and starve a button press forever. */
 function refreshFromServer(silent,light,queue){if(!apiOn()||!S.token)return Promise.resolve(false);
  if(_refreshP){if(queue)_refreshQueued=true;return _refreshP}
+ stripDemoData();
  var before=JSON.stringify([S.bookings,S.messages,myShop()]);
  var jobs=light?[Promise.resolve(null),API.getBookings(silent),API.getMessages(silent)]
                :[API.getShop(silent),API.getBookings(silent),API.getMessages(silent)];
- _refreshP=Promise.all(jobs).then(function(r){
-  if(r[0]&&r[0].shop){mergeShop(r[0].shop);ui.barberShop=r[0].shop.id}
-  if(r[1]&&Array.isArray(r[1].bookings)){var nowMs=Date.now();
-   S.bookings=r[1].bookings.map(normBooking).map(function(b){
+ /* Settle each request on its own: the server booking list is authoritative
+    and must replace the local list even if shop/messages fail. Previously
+    one failing request discarded the whole refresh, leaving stale demo
+    bookings on screen while real customer requests never appeared. */
+ function settle(p){return p.then(function(v){return{ok:true,value:v}},
+  function(e){return{ok:false,error:e}})}
+ _refreshP=Promise.all(jobs.map(settle)).then(function(r){
+  var authErr=null,anyErr=null;
+  r.forEach(function(x){if(!x.ok){anyErr=x.error;
+   if(x.error&&x.error.status===401)authErr=x.error}});
+  var shopRes=r[0].ok?r[0].value:null;
+  if(shopRes&&shopRes.shop){mergeShop(shopRes.shop);ui.barberShop=String(shopRes.shop.id)}
+  var bkRes=r[1].ok?r[1].value:null;
+  var bkList=bkRes?(Array.isArray(bkRes)?bkRes:(Array.isArray(bkRes.bookings)?bkRes.bookings:(Array.isArray(bkRes.data)?bkRes.data:null))):null;
+  if(bkList){var nowMs=Date.now();
+   /* REPLACE, never merge with local/demo data: server list wins whole. */
+   S.bookings=bkList.filter(function(b){return b&&!isDemoBooking(b)})
+    .map(normBooking).map(function(b){
     /* a refresh that started before approve/reject/cancel landed must not
        resurrect the old status on the card */
     var ra=_recentActs[b.id];
     if(ra){if(ra.until<nowMs||b.status===ra.status)delete _recentActs[b.id];else b.status=ra.status}
-    return b})}
-  if(r[2]&&Array.isArray(r[2].messages)){var temps=S.messages.filter(function(m){return m._tmp});
-   S.messages=r[2].messages.map(normMessage);
+    return b});
+   _lastRefreshAt=Date.now()}
+  var msRes=r[2].ok?r[2].value:null;
+  var msList=msRes?(Array.isArray(msRes)?msRes:(Array.isArray(msRes.messages)?msRes.messages:(Array.isArray(msRes.data)?msRes.data:null))):null;
+  if(msList){var temps=S.messages.filter(function(m){return m._tmp&&!isDemoMessage(m)});
+   S.messages=msList.filter(function(m){return m&&!isDemoMessage(m)}).map(normMessage);
    temps.forEach(function(tm){var dup=S.messages.some(function(m){return m.bookingId===tm.bookingId&&m.from===tm.from&&m.text===tm.text&&Math.abs(m.date-tm.date)<120000});
     if(!dup)S.messages.push(tm)})}
-  save();_lastRefreshAt=Date.now();
+  stripDemoData();save();
+  if(authErr&&!bkList){if(ui.screen==="barber")sessionExpired();else{S.token="";save()}}
+  else if(anyErr&&!bkList&&!silent)toast(t("serverErr"));
   return JSON.stringify([S.bookings,S.messages,myShop()])!==before})
  .catch(function(err){
   if(err&&err.status===401){if(ui.screen==="barber")sessionExpired();else{S.token="";save()}}
@@ -779,7 +816,8 @@ function renderKeepChat(){var inp=document.getElementById("chatInp");
   if(n){n.value=val;if(focused)n.focus()}}
  if(ui.thread&&nearBottom)window.scrollTo(0,document.body.scrollHeight)}
 var _seenPending=0;
-function autoRefresh(light){if(!apiOn()||!S.token||ui.screen!=="barber"||document.hidden)return;
+function autoRefresh(light){if(!apiOn()||!S.token||ui.screen!=="barber")return;
+ if(light&&document.hidden)return;
  refreshFromServer(true,light).then(function(changed){
   if(ui.screen!=="barber")return;
   var pend=pendingCount(),isNew=pend>_seenPending;
@@ -796,7 +834,7 @@ function startAutoRefresh(){setInterval(function(){autoRefresh(true)},4000);
 function saveServer(id){var v=document.getElementById(id).value.trim().replace(/\/+$/,"");
  try{if(v)localStorage.setItem("easybarber_api_base_url",v);
      else localStorage.removeItem("easybarber_api_base_url")}catch(e){}
- S.token="";save();toast(t("serverSaved"));fetchShops();render()}
+ S.token="";stripDemoData();save();toast(t("serverSaved"));fetchShops();render()}
 function serverField(id,dark){return '<label class="fl" '+(dark?'style="color:#dbe6f2"':'')+'>'+t("server")+'</label>'
  +'<input class="inp" id="'+id+'" dir="ltr" placeholder="'+t("serverPh")+'" value="'+esc(apiBase())+'">'
  +'<p class="mut" '+(dark?'style="color:#aebdd0"':'')+'>'+t("serverNote")+'</p>'
@@ -981,9 +1019,9 @@ function togglePass(){var i=document.getElementById("blPass"),b=document.getElem
 function pickShop(id,el){ui.loginShop=id;var sel=document.getElementById("blShop");if(sel)sel.value=id;
  document.querySelectorAll("#shopPick .shopRow").forEach(function(b){b.classList.toggle("on",b===el)});
  var p=document.getElementById("blPass");if(p)p.focus()}
-function enterShop(id){ui.barberShop=id;ui.screen="barber";ui.tab="today";ui.thread=null;ui.sheet=null;ui.calDate=todayStr();ui.loading=true;_seenPending=pendingCount();render();window.scrollTo(0,0);
+function enterShop(id){ui.barberShop=String(id);stripDemoData();ui.screen="barber";ui.tab="today";ui.thread=null;ui.sheet=null;ui.calDate=todayStr();ui.loading=true;_seenPending=pendingCount();render();window.scrollTo(0,0);
  setTimeout(function(){ui.loading=false;if(ui.screen==="barber")render()},520);
- if(apiOn()&&S.token)refreshFromServer(true).then(function(){
+ if(apiOn()&&S.token)refreshFromServer(true,false,true).then(function(){
   _seenPending=pendingCount();
   if(ui.screen==="barber"&&!typingNow()){ui.loading=false;render()}})}
 function barberLogin(){var idEl=document.getElementById("blShop"),passEl=document.getElementById("blPass");
@@ -998,7 +1036,8 @@ function barberLogin(){var idEl=document.getElementById("blShop"),passEl=documen
   S.token=""; /* never send a stale token with a fresh login */
   API.login(id,pass).then(function(r){
    S.token=(r&&r.token)||"";
-   if(r&&r.shop){mergeShop(r.shop);id=r.shop.id}
+   if(r&&r.shop){mergeShop(r.shop);id=String(r.shop.id)}
+   ui.barberShop=String(id);stripDemoData();
    save();setRemember(id,remember);
    return refreshFromServer(true)})
   .then(function(){
@@ -1125,7 +1164,7 @@ function registerShop(){var d=collectReg();
 /* ----- app shell: header, sheets, skeleton ----- */
 function isOpenNow(sh){var n=new Date(),m=n.getHours()*60+n.getMinutes();return m>=mins(sh.open)&&m<mins(sh.close)}
 function notifCount(){if(!ui.barberShop)return 0;
- var pend=S.bookings.filter(function(b){return b.shopId===ui.barberShop&&b.status==="pending"}).length;
+ var pend=S.bookings.filter(function(b){return String(b.shopId)===String(ui.barberShop)&&b.status==="pending"}).length;
  return pend+unreadCount()}
 function appHeader(sh){var open=isOpenNow(sh),nc=notifCount();
  return '<div class="appHead"><div class="ava">'+esc(initials(nm(sh.name)))+'</div>'
@@ -1140,8 +1179,8 @@ function sheetHtml(){if(!ui.sheet)return"";
   inner='<h3>🔑 '+t("forgotTitle")+'</h3><p class="mut" style="font-size:15px;line-height:1.6">'+t("forgotNote")+'</p>'
   +'<button class="btn gold block" style="margin-top:14px" onclick="closeSheet()">'+t("close")+'</button>'}
  else if(ui.sheet==="notif"){
-  var pend=S.bookings.filter(function(b){return b.shopId===ui.barberShop&&b.status==="pending"});
-  var un=S.messages.filter(function(m){return m.shopId===ui.barberShop&&m.from==="customer"&&!m.readByBarber});
+  var pend=S.bookings.filter(function(b){return String(b.shopId)===String(ui.barberShop)&&b.status==="pending"});
+  var un=S.messages.filter(function(m){return String(m.shopId)===String(ui.barberShop)&&m.from==="customer"&&!m.readByBarber});
   inner='<h3>🔔 '+t("notifications")+'</h3>';
   if(!pend.length&&!un.length)inner+='<div class="empty"><div class="emptyIcon">'+IC.bell+'</div>'+t("noNotif")+'</div>';
   inner+=pend.map(function(b){return '<button class="notifRow" onclick="closeSheet();barberTab(\'today\')"><span class="nIco">'+IC.cal+'</span><span class="grow"><b style="color:var(--navy)">'+t("newRequest")+'</b><br><span class="mut">'+esc(b.name)+' · '+fmtDate(b.date)+' '+b.time+' · '+esc(nm(b.serviceName))+'</span></span>'+statusTag(b.status)+'</button>'}).join("");
@@ -1289,7 +1328,7 @@ function viewMessages(){if(ui.thread)return viewThread();
   return '<button class="msg '+(x.un?"unread":"")+'" style="width:100%;text-align:start" onclick="openThread(\''+x.b.id+'\')"><div class="row"><b class="grow">'+esc(x.b.name)+'</b>'+statusTag(x.b.status)+(x.un?'<span class="badge" style="position:static">'+x.un+'</span>':"")+'</div><div class="mut" style="margin-top:4px">'+esc(x.last.text)+'</div><div class="mut">'+fmtDate(x.b.date)+' '+x.b.time+' · '+esc(nm(x.b.serviceName))+'</div></button>'}).join("")
   :'<div class="empty"><div class="emptyIcon">'+IC.chatEmpty+'</div>'+t("noMsg")+'</div>')}
 function viewThread(){var b=booking(ui.thread);
- if(!b||b.shopId!==ui.barberShop){ui.thread=null;return viewMessages()}
+ if(!b||String(b.shopId)!==String(ui.barberShop)){ui.thread=null;return viewMessages()}
  S.messages.forEach(function(m){if(m.bookingId===b.id&&m.from==="customer"){
    m.readByBarber=true;if(S.readIds.indexOf(m.id)<0)S.readIds.push(m.id)}});save();
  var msgs=S.messages.filter(function(m){return m.bookingId===b.id});
@@ -1337,7 +1376,7 @@ function saveService(i){var s=myShop().services[i];
  syncServices();toast(t("saved"));render()}
 function delService(i){myShop().services.splice(i,1);syncServices();render()}
 function addService(){myShop().services.push({id:uid(),name:{tr:"Yeni hizmet",en:"New service",ar:"خدمة جديدة"},price:100,dur:30});syncServices();render()}
-function earnSum(from,to){return S.bookings.filter(function(b){return b.shopId===ui.barberShop&&b.date>=from&&b.date<=to&&(b.status==="completed"||b.status==="approved")}).reduce(function(a,b){return a+(+b.price||0)},0)}
+function earnSum(from,to){return S.bookings.filter(function(b){return String(b.shopId)===String(ui.barberShop)&&b.date>=from&&b.date<=to&&(b.status==="completed"||b.status==="approved")}).reduce(function(a,b){return a+(+b.price||0)},0)}
 function earningsHtml(){var days=[],max=1,total=0;
  for(var i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);var ds=dstr(d);
   var sum=earnSum(ds,ds);days.push({sum:sum,label:d.toLocaleDateString(locale(),{weekday:"short"})});
@@ -1346,8 +1385,8 @@ function earningsHtml(){var days=[],max=1,total=0;
  +days.map(function(x){return '<div class="barcol"><div>'+x.sum+'₺</div><div class="bar" style="height:'+Math.max(4,Math.round(x.sum/max*82))+'px"></div>'+x.label+'</div>'}).join("")+'</div></div>'}
 /* ---------- profile / earnings / settings ---------- */
 function viewProfile(){var sh=myShop();ui.loc={country:sh.country,city:sh.city,district:sh.district};
- var done=S.bookings.filter(function(b){return b.shopId===sh.id&&b.status==="completed"}).length;
- var pend=S.bookings.filter(function(b){return b.shopId===sh.id&&b.status==="pending"}).length;
+ var done=S.bookings.filter(function(b){return String(b.shopId)===String(sh.id)&&b.status==="completed"}).length;
+ var pend=S.bookings.filter(function(b){return String(b.shopId)===String(sh.id)&&b.status==="pending"}).length;
  return '<h2 class="sec">'+t("earnings")+'</h2><div class="statgrid">'
  +'<div class="stat"><b>'+earnSum(todayStr(),todayStr())+'₺</b><span>'+t("todayEarn")+'</span></div>'
  +'<div class="stat"><b>'+earnSum(offsetStr(-6),todayStr())+'₺</b><span>'+t("weekEarn")+'</span></div>'
