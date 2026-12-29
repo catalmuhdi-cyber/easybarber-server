@@ -191,7 +191,7 @@ input.inp:focus,select.inp:focus,textarea.inp:focus{outline:2px solid rgba(21,16
 .iconlink{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:13px;border:1.5px solid var(--line);background:#fff;color:var(--teal);flex:none}
 .iconlink svg{width:20px;height:20px}
 button.iconlink{cursor:pointer}
-/* map: custom stylized illustration, no external tiles/controls */
+/* map card */
 .mapcard{padding:0 0 12px;overflow:hidden}
 .maphead{display:flex;align-items:center;gap:10px;padding:14px 16px 12px}
 .maphead h3{margin:0;flex:1;font-size:17px}
@@ -202,19 +202,40 @@ button.iconlink{cursor:pointer}
 .ebmap svg.art{position:absolute;inset:0;width:100%;height:100%}
 .compass{position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.92);border:1px solid rgba(217,164,65,.55);color:#0b3a5c;display:grid;place-items:center;font-size:11px;font-weight:800;box-shadow:0 4px 12px rgba(11,42,68,.18);z-index:5}
 .compass svg{width:15px;height:15px;display:block;margin:0 auto -2px}
-.mappin{position:absolute;transform:translate(-50%,-100%);background:none;border:0;padding:0;width:46px;height:54px;display:grid;justify-items:center;align-content:start;z-index:3;cursor:pointer}
+.mappin{position:absolute;transform:translate(-50%,-100%);background:none;border:0;padding:0;width:46px;height:46px;display:grid;justify-items:center;align-content:start;z-index:3;cursor:pointer}
 .mappin .pinnum{width:36px;height:36px;font-size:16px;border:2.5px solid #fff;box-shadow:0 8px 18px rgba(11,42,68,.35);transition:transform .15s}
-.mappin::after{content:"";position:absolute;left:50%;bottom:8px;width:16px;height:16px;margin-left:-8px;border-radius:50%;border:2px solid rgba(217,164,65,.85);animation:pinpulse 1.9s ease-out infinite;pointer-events:none}
+.mappin::after{content:"";position:absolute;left:50%;bottom:1px;width:16px;height:16px;margin-left:-8px;border-radius:50%;border:2px solid rgba(217,164,65,.85);animation:pinpulse 1.9s ease-out infinite;pointer-events:none}
 @keyframes pinpulse{0%{transform:scale(.45);opacity:.95}70%{transform:scale(1.9);opacity:0}100%{transform:scale(1.9);opacity:0}}
 .mappin.sel{z-index:6}
 .mappin.sel .pinnum{transform:rotate(-45deg) scale(1.22);background:linear-gradient(135deg,#123a5e,var(--teal));color:#fff}
 .pinlab{position:absolute;bottom:calc(100% - 6px);left:50%;transform:translateX(-50%);background:rgba(11,31,58,.92);color:#fff;font-size:11px;font-weight:750;padding:3px 9px;border-radius:999px;white-space:nowrap;box-shadow:0 4px 10px rgba(11,42,68,.3)}
-.mappin.me{cursor:default;z-index:4}
-.userdot{width:20px;height:20px;margin-top:12px;border-radius:50%;background:linear-gradient(135deg,#2dd4bf,#0e7c86);border:3.5px solid #fff;box-shadow:0 6px 16px rgba(14,124,134,.5);position:relative}
+.mappin.me{cursor:default;z-index:4;height:20px;transform:translate(-50%,-50%)}
+.mappin.me::after{display:none}
+.userdot{width:20px;height:20px;margin-top:0;border-radius:50%;background:linear-gradient(135deg,#2dd4bf,#0e7c86);border:3.5px solid #fff;box-shadow:0 6px 16px rgba(14,124,134,.5);position:relative}
 .userdot::after{content:"";position:absolute;inset:-13px;border-radius:50%;border:2px solid rgba(21,163,168,.7);animation:pinpulse 1.9s ease-out infinite}
 .mapempty{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(255,255,255,.94);color:var(--navy);font-weight:750;padding:10px 18px;border-radius:999px;box-shadow:0 8px 20px rgba(11,42,68,.18);z-index:4}
 .mapnote{padding:11px 16px 2px;color:var(--mut);font-size:12.5px}
-.pinrows{padding:12px 12px 0;display:grid;gap:9px}
+/* self-built tile map (plain <img> tiles, drag to pan) */
+.ebmap{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+.ebmap.dragging{cursor:grabbing}
+.mapworld{position:absolute;inset:0;will-change:transform}
+.mapworld img.tile{position:absolute;width:256px;height:256px;max-width:none;pointer-events:none;-webkit-user-drag:none}
+.ebmap .compass{left:10px;right:auto;pointer-events:none}
+.ebmap .mapempty{z-index:4;pointer-events:none}
+.zoomctl{position:absolute;top:10px;right:10px;z-index:7;display:grid;border-radius:14px;overflow:hidden;border:1px solid rgba(11,42,68,.14);box-shadow:0 6px 16px rgba(11,42,68,.2)}
+.zoomctl button{width:42px;height:42px;border:0;background:rgba(255,255,255,.96);color:var(--navy);font-size:22px;font-weight:800;line-height:1;cursor:pointer;padding:0}
+.zoomctl button+button{border-top:1px solid var(--line)}
+.zoomctl button:active{background:#fdf6e3}
+.mapattr{position:absolute;left:8px;bottom:6px;z-index:7;font-size:10px;font-weight:650;background:rgba(255,255,255,.85);padding:2px 8px;border-radius:999px;color:#44586a}
+.mapattr a{color:inherit;text-decoration:none}
+.mapload{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:8;background:rgba(255,255,255,.95);color:var(--navy);font-weight:750;font-size:13px;padding:8px 16px;border-radius:999px;box-shadow:0 8px 20px rgba(11,42,68,.18);display:flex;gap:9px;align-items:center;white-space:nowrap;pointer-events:none}
+.mapspin{width:15px;height:15px;border-radius:50%;border:3px solid #cfe3e6;border-top-color:#0e7c86;animation:mapspin .8s linear infinite;flex:none}
+@keyframes mapspin{to{transform:rotate(360deg)}}
+.mapfallback{position:absolute;left:10px;right:10px;bottom:30px;z-index:9;background:rgba(255,255,255,.96);border:1px solid rgba(217,164,65,.55);border-radius:16px;box-shadow:0 10px 24px rgba(11,42,68,.22);display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px}
+.mapfallback span{flex:1 1 150px;font-size:12.5px;font-weight:700;color:var(--navy)}
+.mapfallback .btn{text-decoration:none;display:inline-flex;align-items:center}
+@media(prefers-reduced-motion:reduce){.mapspin{animation:none}}
+.pinrows{padding:0 12px 12px;display:grid;gap:9px}
 .pinbtn{display:flex;width:100%;gap:11px;align-items:center;text-align:start;background:#f2f8f8;border:1.5px solid var(--line);border-radius:15px;padding:11px 13px;color:var(--ink);font-weight:700;cursor:pointer;transition:border-color .15s,background .15s}
 .pinbtn.sel{border-color:var(--gold);background:#fdf6e3;box-shadow:0 0 0 2px rgba(240,198,109,.5)}
 .pinnum{width:30px;height:30px;flex:none;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:linear-gradient(135deg,var(--gold2),var(--gold));color:#3a2a05;display:grid;place-items:center;font-weight:800}
@@ -322,42 +343,199 @@ button.iconlink{cursor:pointer}
 @keyframes sp{to{transform:rotate(360deg)}}
 @media(min-width:900px){#app{max-width:1020px}main{padding:22px 24px 130px}#shopList{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}.tabbar{max-width:700px}.authwrap{background:radial-gradient(700px 420px at 90% -6%,rgba(21,163,168,.4),transparent),linear-gradient(170deg,#0a2242,#0c3355 52%,#e8f1f4 52.2%)}}
 @media(prefers-reduced-motion:reduce){.splash2 .logo,.slideart,.sheet,.skel i,.loadbar i{animation:none!important}}
+/* server wake-up indicator + overflow guards */
+#serverInd{position:fixed;top:calc(64px + env(safe-area-inset-top,0px));left:50%;transform:translate(-50%,-16px);opacity:0;pointer-events:none;z-index:130;background:rgba(9,28,48,.95);color:#fff;font-weight:750;font-size:13.5px;padding:11px 18px;border-radius:999px;box-shadow:0 10px 26px rgba(0,0,0,.35);transition:transform .3s,opacity .3s;display:flex;gap:9px;align-items:center;max-width:92vw;text-align:center}
+#serverInd.show{transform:translate(-50%,0);opacity:1}
+html,body{overflow-x:clip}
+#app{overflow-x:clip}
+.maphead h3{min-width:0}.maphead .btn{flex:none;white-space:nowrap}
+.pinbtn .grow{min-width:0;overflow-wrap:anywhere}
+.kv b{overflow-wrap:anywhere}.bub,.msg{overflow-wrap:anywhere}
+.topbar .langs{flex:none}.searchrow select.inp{min-width:0}
+.days{display:grid;grid-template-columns:repeat(7,1fr)}.day{width:auto;min-width:0}
+:focus-visible{outline:3px solid rgba(21,163,168,.65);outline-offset:2px}
 
 </style>
 </head>
 <body>
 <div id="app"></div>
-<div class="toast" id="toast"></div><div id="pullInd"><span class="spin"></span><span id="pullTxt"></span></div><div id="sheetOverlay" onclick="if(event.target===this)closeSheet()"><div class="sheet" id="sheetBox"></div></div>
+<div class="toast" id="toast"></div><div id="serverInd" role="status" aria-live="polite"></div><div id="pullInd"><span class="spin"></span><span id="pullTxt"></span></div><div id="sheetOverlay" onclick="if(event.target===this)closeSheet()"><div class="sheet" id="sheetBox"></div></div>
 <div id="successOverlay" onclick="this.classList.remove('show')"><div class="successbox"><svg class="checksvg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/><path d="M32 51l13 13 24-27"/></svg><p id="successText"></p></div></div>
 <script>
 "use strict";
 /* ============================================================
    EasyBarber MÜŞTERİ — SUNUCU BAĞLANTI YERİ / SERVER CONNECTION
    ------------------------------------------------------------
-   İleride kendi sunucunu bağlamak için adresi buraya yaz:
-   const EASYBARBER_API_BASE_URL = "https://senin-sunucun.com";
-   Boş ("") bırakılırsa uygulama bu cihazda (localStorage) çalışır.
-   Profil ekranından da sunucu adresi yapıştırılabilir.
+   Uygulama ilk açılışta aşağıdaki sunucuya otomatik bağlanır.
+   Profil ekranından sunucu adresi değiştirilebilir veya silinebilir;
+   adres silinirse uygulama bu cihazda (localStorage) çalışır.
    Beklenen uçlar: GET /shops · POST /bookings
    GET /customers/me/bookings · POST /bookings/:id/cancel
    GET /messages · POST /messages
    ============================================================ */
-const EASYBARBER_API_BASE_URL = "";
-function apiBase(){try{var v=localStorage.getItem("easybarber_api_base_url");if(v)return v.replace(/\/+$/,"")}catch(e){}return (EASYBARBER_API_BASE_URL||"").replace(/\/+$/,"")}
+const EASYBARBER_API_BASE_URL = "https://easybarber-server.onrender.com";
+function apiBase(){try{var v=localStorage.getItem("easybarber_api_base_url");if(v!==null)return v.replace(/\/+$/,"")}catch(e){}return (EASYBARBER_API_BASE_URL||"").replace(/\/+$/,"")}
 function apiOn(){return !!apiBase()}
-function apiFetch(path,opts){opts=opts||{};opts.headers=Object.assign({"Content-Type":"application/json"},opts.headers||{});return fetch(apiBase()+path,opts).then(function(r){if(!r.ok)throw new Error(r.status);return r.json().catch(function(){return{}})})}
+/* Free Render servers sleep when idle and take ~50s to wake. A slow request is
+   NOT an error: show "server waking" after 2.5s, wait up to 60s, retry once,
+   and only report an error after that. */
+var serverState={status:apiOn()?"unknown":"off",pending:0,lastErrToast:0};
+function updateServerInd(){var el=document.getElementById("serverInd");if(!el)return;
+ var show=serverState.status==="waking";
+ el.classList.toggle("show",show);
+ el.innerHTML=show?'<span class="spin"></span><span>'+esc(t("serverWaking"))+'</span>':""}
+function setServerStatus(st){var changed=serverState.status!==st;serverState.status=st;updateServerInd();
+ if(changed&&typeof ui!=="undefined"&&ui.screen==="customer"&&ui.tab==="profile"&&!ui.shopId)render()}
+function serverErrorToast(){if(serverState.pending>0||serverState.status==="waking")return;if(Date.now()-serverState.lastErrToast>60000){serverState.lastErrToast=Date.now();toast(t("serverError"))}}
+function apiFetch(path,opts){return apiFetchTry(path,opts||{},0)}
+function apiFetchTry(path,opts,attempt){
+ serverState.pending++;
+ var wake=setTimeout(function(){if(serverState.pending>0)setServerStatus("waking")},2500);
+ var o={},k;for(k in opts)if(k!=="_retry")o[k]=opts[k];
+ o.headers=Object.assign({"Content-Type":"application/json"},opts.headers||{});
+ try{o.cache="no-store"}catch(e){}
+ var ctrl=null,timer=null;
+ if(window.AbortController){ctrl=new AbortController();o.signal=ctrl.signal;
+  timer=setTimeout(function(){try{ctrl.abort()}catch(e){}},60000)}
+ function done(){serverState.pending=Math.max(0,serverState.pending-1);clearTimeout(wake);if(timer)clearTimeout(timer)}
+ return fetch(apiBase()+path,o).then(function(r){
+  return r.text().then(function(txt){var d={};try{d=txt?JSON.parse(txt):{}}catch(e){}
+   done();
+   if(!r.ok){var err=new Error((d&&d.error)||("HTTP "+r.status));err.status=r.status;err.body=d;throw err}
+   setServerStatus("online");return d});
+ }).catch(function(err){
+  done();
+  var retryable=!err.status||err.status===429||err.status===502||err.status===503||err.status===504;
+  if(retryable&&opts._retry!==false&&attempt<1){setServerStatus("waking");
+   return new Promise(function(res){setTimeout(res,err.status===429?3000:1500)}).then(function(){return apiFetchTry(path,opts,attempt+1)})}
+  /* a 4xx answer still proves the server is awake */
+  setServerStatus(retryable?"offline":"online");
+  throw err})}
+/* ---- shape normalization: server says confirmed/no-show, app says approved/noshow ---- */
+function normStatus(st){return st==="confirmed"?"approved":st==="no-show"?"noshow":(st||"pending")}
+function normName(n){if(!n)return{tr:"",en:"",ar:""};if(typeof n==="string")return{tr:n,en:n,ar:n};
+ return{tr:n.tr||n.en||n.ar||"",en:n.en||n.tr||n.ar||"",ar:n.ar||n.tr||n.en||""}}
+/* IDs end up in inline handlers: only allow a strict character set */
+function safeId(id){var v=String(id==null?"":id).replace(/[^A-Za-z0-9_-]/g,"_").slice(0,64);return v||uid()}
+function normShop(sh){sh=Object.assign({},sh);sh.id=safeId(sh.id);sh.name=normName(sh.name);
+ sh.services=Array.isArray(sh.services)?sh.services.map(function(sv){sv=Object.assign({},sv);sv.id=safeId(sv.id);sv.name=normName(sv.name);sv.price=+sv.price||0;sv.dur=+sv.dur||30;return sv}):[];
+ sh.blocked=Array.isArray(sh.blocked)?sh.blocked:[];
+ sh.open=/^\d{2}:\d{2}$/.test(sh.open||"")?sh.open:"09:00";
+ sh.close=/^\d{2}:\d{2}$/.test(sh.close||"")?sh.close:"21:00";sh.slot=+sh.slot||30;
+ sh.chairs=Math.max(1,+sh.chairs||1);sh.staff=Math.max(1,+sh.staff||sh.chairs);
+ sh.status=sh.status||"active";sh.city=sh.city||"";sh.district=sh.district||"";sh.phone=sh.phone||"";
+ if(sh.lat!=null&&sh.lat!=="")sh.lat=+sh.lat;else sh.lat=null;
+ if(sh.lng!=null&&sh.lng!=="")sh.lng=+sh.lng;else sh.lng=null;
+ return sh}
+function normBooking(b){b=Object.assign({},b);b.id=safeId(b.id);b.shopId=safeId(b.shopId);if(b.serviceId)b.serviceId=safeId(b.serviceId);
+ b.status=normStatus(b.status);b.serviceName=normName(b.serviceName);b.price=+b.price||0;
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(b.date||""))b.date=dstr(new Date());
+ if(!/^\d{2}:\d{2}$/.test(b.time||""))b.time="09:00";
+ return b}
+function normReview(r){r=Object.assign({},r);r.id=safeId(r.id);r.shopId=safeId(r.shopId);
+ r.stars=Math.max(1,Math.min(5,Math.round(+r.stars)||5));r.name=String(r.name||"");r.text=String(r.text||"");return r}
+function normMessage(m){m=Object.assign({},m);m.id=safeId(m.id);m.bookingId=safeId(m.bookingId);if(m.shopId)m.shopId=safeId(m.shopId);if(m.from==="customer")m.readByCustomer=true;return m}
 var API={
  getShops:function(){return apiFetch("/shops")},
- createBooking:function(b){return apiFetch("/bookings",{method:"POST",body:JSON.stringify(b)})},
- myBookings:function(){return apiFetch("/customers/me/bookings?phone="+encodeURIComponent(S.customer?S.customer.phone:""))},
- cancelBooking:function(id){return apiFetch("/bookings/"+encodeURIComponent(id)+"/cancel",{method:"POST",body:"{}"})},
+ health:function(){return apiFetch("/health")},
+ myBookingsFor:function(phone){return apiFetch("/customers/me/bookings?phone="+encodeURIComponent(phone||""))},
+ myBookings:function(){return API.myBookingsFor(S.customer?S.customer.phone:"")},
  getMessages:function(){return apiFetch("/messages?phone="+encodeURIComponent(S.customer?S.customer.phone:""))},
- sendMessage:function(m){return apiFetch("/messages",{method:"POST",body:JSON.stringify(m)})}
+ /* POSTs are retried safely: if the answer was lost, first check whether the
+    server already stored it (same client id) instead of creating a duplicate. */
+ createBooking:function(b){var payload=Object.assign({},b);delete payload.syncPending;delete payload.cancelPending;
+  var send=function(){return apiFetch("/bookings",{method:"POST",body:JSON.stringify(payload),_retry:false})};
+  return send().catch(function(err){if(err.status)throw err;
+   return API.myBookingsFor(b.phone).then(function(d){var list=Array.isArray(d)?d:(d.bookings||[]);
+    var found=list.filter(function(x){return x.id===b.id})[0];
+    return found?{booking:found}:send()})})},
+ cancelBooking:function(id,phone){var send=function(){return apiFetch("/bookings/"+encodeURIComponent(id)+"/cancel",{method:"POST",body:"{}",_retry:false})};
+  return send().catch(function(err){if(err.status)throw err;
+   return API.myBookingsFor(phone).then(function(d){var list=Array.isArray(d)?d:(d.bookings||[]);
+    var found=list.filter(function(x){return x.id===id})[0];
+    return found&&normStatus(found.status)==="cancelled"?{booking:found}:send()})})},
+ sendMessage:function(m){var payload={id:m.id,bookingId:m.bookingId,shopId:m.shopId||"",from:m.from,text:m.text,phone:m.phone||(S.customer?S.customer.phone:"")};
+  var send=function(){return apiFetch("/messages",{method:"POST",body:JSON.stringify(payload),_retry:false})};
+  return send().catch(function(err){if(err.status)throw err;
+   return API.getMessages().then(function(d){var list=Array.isArray(d)?d:(d.messages||[]);
+    var found=list.filter(function(x){return x.id===m.id})[0];
+    return found?{message:found}:send()})})}
 };
-function apiSync(){if(!apiOn())return;
- API.getShops().then(function(d){var list=Array.isArray(d)?d:d.shops;if(list&&list.length){S.shops=list;save();render()}}).catch(function(){});
- if(S.customer){API.myBookings().then(function(d){var list=Array.isArray(d)?d:d.bookings;if(list){S.bookings=list;save();render()}}).catch(function(){});
- API.getMessages().then(function(d){var list=Array.isArray(d)?d:d.messages;if(list){S.messages=list;save();render()}}).catch(function(){});}}
+/* Merge server data with local-only data instead of wiping it:
+   locally added shops, not-yet-sent bookings/messages and read flags survive. */
+var _syncPromise=null;
+function apiSync(opts){opts=opts||{};
+ if(!apiOn()){setServerStatus("off");return Promise.resolve(false)}
+ if(_syncPromise)return _syncPromise;
+ var before=JSON.stringify([S.shops,S.bookings,S.messages,S.reviews]);
+ var jobs=[API.getShops().then(function(d){
+   var list=Array.isArray(d)?d:d.shops;
+   if(list&&list.length){var serverShops=list.map(normShop),ids={};
+    serverShops.forEach(function(sh){ids[sh.id]=1});
+    S.shops=serverShops.concat(S.shops.filter(function(sh){return sh.localOnly&&!ids[sh.id]}))}
+   var revs=d&&d.reviews;
+   if(Array.isArray(revs)&&revs.length){var rids={};
+    revs=revs.map(normReview);
+    revs.forEach(function(r){rids[r.id]=1});
+    S.reviews=revs.concat(S.reviews.filter(function(r){return !rids[r.id]}))}
+ })];
+ if(S.customer&&S.customer.phone){
+  jobs.push(API.myBookings().then(function(d){
+   var list=Array.isArray(d)?d:d.bookings;if(!list)return;
+   var server=list.map(normBooking),ids={};
+   server.forEach(function(sb){ids[sb.id]=1;var lb=booking(sb.id);
+    if(lb&&lb.cancelPending){sb.status="cancelled";sb.cancelPending=true}});
+   S.bookings=server.concat(S.bookings.filter(function(b){return !ids[b.id]&&b.syncPending}))}));
+  jobs.push(API.getMessages().then(function(d){
+   var list=Array.isArray(d)?d:d.messages;if(!list)return;
+   var seen={},server=[];
+   list.map(normMessage).forEach(function(m){if(seen[m.id])return;seen[m.id]=1;
+    var lm=null;for(var i=0;i<S.messages.length;i++)if(S.messages[i].id===m.id)lm=S.messages[i];
+    if(lm&&lm.readByCustomer)m.readByCustomer=true;
+    server.push(m)});
+   var keep=S.messages.filter(function(m){if(seen[m.id])return false;
+    if(m.syncPending)return true;
+    var b=booking(m.bookingId);return !!(b&&b.syncPending)});
+   S.messages=server.concat(keep).sort(function(a,b){return (a.date||0)-(b.date||0)})}));
+ }
+ function finish(ok){_syncPromise=null;save();
+  if(JSON.stringify([S.shops,S.bookings,S.messages,S.reviews])!==before)render();
+  if(ok)flushPending();
+  return ok}
+ /* wait for every job (and its retry) before deciding success/error */
+ _syncPromise=Promise.all(jobs.map(function(j){return j.then(function(){return true},function(){return false})}))
+  .then(function(results){var ok=results.every(function(r){return r});
+   var done=finish(ok);if(!ok&&!opts.silent)serverErrorToast();return done});
+ return _syncPromise}
+/* ---- pending queue: bookings / cancels / messages that could not reach the server yet ---- */
+function syncBooking(b){if(!apiOn()){b.syncPending=false;return Promise.resolve(true)}
+ return API.createBooking(b).then(function(d){b.syncPending=false;
+   if(d&&d.booking&&b.status!=="cancelled")b.status=normStatus(d.booking.status);
+   save();render();
+   if(b.status==="cancelled"&&!b._cancelSent){b.cancelPending=true;syncCancel(b)}
+   return true}).catch(function(err){
+   if(err.status===409){b.syncPending=false;b.status="rejected";save();render();toast(t("slotFull"))}
+   else if(err.status){b.syncPending=false;save();render();serverErrorToast()}
+   else{save();render();serverErrorToast()}
+   return false})}
+function syncCancel(b){if(!apiOn()){b.cancelPending=false;b._cancelSent=true;return Promise.resolve(true)}
+ return API.cancelBooking(b.id,b.phone).then(function(){b.cancelPending=false;b._cancelSent=true;save();render();return true})
+  .catch(function(err){
+   if(err.status===404&&b.syncPending){save();return false} /* booking not on server yet; retried after create */
+   if(err.status){b.cancelPending=false;save();render()}
+   else{save();render();serverErrorToast()}
+   return false})}
+function syncMessage(m){if(!apiOn()){m.syncPending=false;return Promise.resolve(true)}
+ return API.sendMessage(m).then(function(){m.syncPending=false;save();return true})
+  .catch(function(err){if(err.status)m.syncPending=false;save();if(!err.status)serverErrorToast();return false})}
+var _flushing=false;
+function flushPending(){if(!apiOn()||_flushing)return;
+ var jobs=[];
+ S.bookings.forEach(function(b){if(b.syncPending&&b.status!=="cancelled")jobs.push(syncBooking(b));
+  else if(b.cancelPending)jobs.push(syncCancel(b))});
+ S.messages.forEach(function(m){if(m.syncPending)jobs.push(syncMessage(m))});
+ if(!jobs.length)return;_flushing=true;
+ Promise.all(jobs).then(function(){_flushing=false})}
 
 /* ============ Icons (inline SVG) ============ */
 var IC={
@@ -475,13 +653,19 @@ tr:{tagline:"Berber randevunu kolayca al",customer:"Müşteri Uygulaması",custo
 en:{tagline:"Book your barber easily",customer:"Customer App",customerSub:"Find a barber, book, message",barber:"Barber App",barberSub:"Manage bookings and your shop",admin:"Admin login",home:"Home",favs:"Favorites",requests:"My Requests",messages:"Messages",profile:"Profile",today:"Today",calendar:"Calendar",services:"Services",earnings:"Earnings",shops:"Shops",stats:"Statistics",users:"Users",templates:"Message Templates",searchPh:"Search barber, city or district…",nearby:"Nearby barbers",all:"All",openNow:"Open now",topRated:"Top rated",noShop:"No barbers found",reviews:"reviews",chairs:"chairs",staff:"staff",book:"Book",chooseService:"Choose a service",chooseDay:"Choose a day",chooseTime:"Choose a time",full:"Full",yourName:"Your name",phone:"Phone (required)",phonePh:"5xx xxx xx xx",confirm:"Send Booking Request",sent:"Your request was sent to the barber as a message",pending:"Pending",approved:"Approved",rejected:"Rejected",cancelled:"Cancelled",completed:"Completed",noshow:"No-show",cancel:"Cancel",approve:"Approve",reject:"Reject",complete:"Complete",markNoshow:"Mark no-show",welcome:"Welcome",onboardSub:"Fill in your details to book. Phone is required.",name:"Full name",country:"Country",city:"City",district:"District",manual:"Other (type manually)",save:"Save",saved:"Saved",start:"Start",phoneReq:"Phone is required — enter a valid number",nameReq:"Enter your name",login:"Log In",password:"Password",wrongPass:"Wrong password",chooseShop:"Choose your shop",logout:"Log Out",back:"Back",writeMsg:"Write a message…",send:"Send",noMsg:"No messages yet",noReq:"No booking requests yet",noFav:"No favorites yet. Tap the heart on a barber card.",rate:"Rate",commentPh:"Your comment (optional)",submitReview:"Send Review",thanks:"Thank you!",chairBoard:"Chair Board",free:"Free",blocked:"Blocked times",addBlock:"Block a time",date:"Date",time:"Time",add:"Add",del:"Delete",edit:"Edit",price:"Price (₺)",duration:"Duration (min)",svcNameTr:"Service name (TR)",svcNameEn:"Service name (EN)",svcNameAr:"Service name (AR)",addService:"Add Service",shopNameTr:"Shop name (TR)",shopNameEn:"Shop name (EN)",shopNameAr:"Shop name (AR)",address:"Address",openTime:"Opening",closeTime:"Closing",breakStart:"Break start",breakEnd:"Break end",slotInterval:"Slot interval (min)",cancelHours:"Cancellation window (hours before)",chairCount:"Chairs",staffCount:"Staff",newPass:"New password",changePass:"Change Password",phoneMissing:"Your phone number is missing! Phone is required so customers can reach you.",totalBookings:"Total bookings",totalShops:"Shops",totalUsers:"Users",totalRevenue:"Total revenue",suspend:"Suspend",activate:"Activate",suspended:"Suspended",active:"Active",resetPass:"Reset password",addShop:"Add Shop",complaints:"Complaints",complaint:"Send a complaint",complaintPh:"Write your complaint…",help:"Help",privacy:"Privacy",terms:"Terms of Use",deleteData:"Delete My Data",deleteConfirm:"Delete all data from this device?",reminder:"Reminder",tplApprove:"Approval message",tplReject:"Rejection message",tplCancel:"Cancellation message",tplReminder:"Reminder message",last7:"Last 7 days",todayBookings:"Today's bookings",noBookings:"No bookings",walkin:"Add walk-in customer",guestName:"Customer name",filterCity:"City",allCities:"All cities",sortNear:"Nearest",sortRate:"Rating",sortPrice:"Price",fromPrice:"from",min:"min",at:"at",newRequest:"New booking request",yourBooking:"Your booking",status:"Status",service:"Service",shop:"Shop",customerLbl:"Customer",adminPass:"Admin password",offlineNote:"This HTML is a single file; data stays on this device, no cross-device sync.",reviewsTitle:"Reviews",noReview:"No reviews yet",directions:"Directions",call:"Call",server:"Server address (connection)",serverPh:"https://… (empty = works on this device)",serverSave:"Save Server",serverOn:"Connected to server",serverOff:"Works on this device (no server)"},
 ar:{tagline:"احجز حلاقك بسهولة",customer:"تطبيق العميل",customerSub:"ابحث عن حلاق واحجز وراسل",barber:"تطبيق الحلاق",barberSub:"أدر الحجوزات ومحلك",admin:"دخول المدير",home:"الرئيسية",favs:"المفضلة",requests:"طلباتي",messages:"الرسائل",profile:"الملف الشخصي",today:"اليوم",calendar:"التقويم",services:"الخدمات",earnings:"الأرباح",shops:"المحلات",stats:"الإحصائيات",users:"المستخدمون",templates:"قوالب الرسائل",searchPh:"ابحث عن حلاق أو مدينة أو حي…",nearby:"حلاقون قريبون",all:"الكل",openNow:"مفتوح الآن",topRated:"الأعلى تقييمًا",noShop:"لا يوجد حلاقون",reviews:"تقييم",chairs:"كرسي",staff:"موظف",book:"احجز",chooseService:"اختر الخدمة",chooseDay:"اختر اليوم",chooseTime:"اختر الوقت",full:"ممتلئ",yourName:"اسمك",phone:"الهاتف (إلزامي)",phonePh:"5xx xxx xx xx",confirm:"إرسال طلب الحجز",sent:"أُرسل طلبك إلى الحلاق كرسالة",pending:"بانتظار الموافقة",approved:"تمت الموافقة",rejected:"مرفوض",cancelled:"ملغي",completed:"مكتمل",noshow:"لم يحضر",cancel:"إلغاء",approve:"موافقة",reject:"رفض",complete:"إكمال",markNoshow:"تسجيل عدم حضور",welcome:"أهلًا بك",onboardSub:"املأ بياناتك للحجز. الهاتف إلزامي.",name:"الاسم الكامل",country:"الدولة",city:"المدينة",district:"الحي / المنطقة",manual:"أخرى (اكتب يدويًا)",save:"حفظ",saved:"تم الحفظ",start:"ابدأ",phoneReq:"الهاتف إلزامي — أدخل رقمًا صحيحًا",nameReq:"أدخل اسمك",login:"تسجيل الدخول",password:"كلمة المرور",wrongPass:"كلمة المرور خاطئة",chooseShop:"اختر محلك",logout:"تسجيل الخروج",back:"رجوع",writeMsg:"اكتب رسالة…",send:"إرسال",noMsg:"لا رسائل بعد",noReq:"لا طلبات حجز بعد",noFav:"لا مفضلة بعد. اضغط القلب على بطاقة الحلاق.",rate:"قيّم",commentPh:"تعليقك (اختياري)",submitReview:"إرسال التقييم",thanks:"شكرًا لك!",chairBoard:"لوحة الكراسي",free:"فارغ",blocked:"الأوقات المغلقة",addBlock:"إغلاق وقت",date:"التاريخ",time:"الوقت",add:"إضافة",del:"حذف",edit:"تعديل",price:"السعر (₺)",duration:"المدة (دقيقة)",svcNameTr:"اسم الخدمة (TR)",svcNameEn:"اسم الخدمة (EN)",svcNameAr:"اسم الخدمة (AR)",addService:"إضافة خدمة",shopNameTr:"اسم المحل (TR)",shopNameEn:"اسم المحل (EN)",shopNameAr:"اسم المحل (AR)",address:"العنوان",openTime:"الافتتاح",closeTime:"الإغلاق",breakStart:"بداية الاستراحة",breakEnd:"نهاية الاستراحة",slotInterval:"الفاصل الزمني (دقيقة)",cancelHours:"مهلة الإلغاء (ساعات قبل)",chairCount:"عدد الكراسي",staffCount:"عدد الموظفين",newPass:"كلمة مرور جديدة",changePass:"تغيير كلمة المرور",phoneMissing:"رقم هاتفك مفقود! الهاتف إلزامي ليصل إليك العملاء.",totalBookings:"إجمالي الحجوزات",totalShops:"المحلات",totalUsers:"المستخدمون",totalRevenue:"إجمالي الدخل",suspend:"إيقاف",activate:"تفعيل",suspended:"موقوف",active:"نشط",resetPass:"إعادة تعيين كلمة المرور",addShop:"إضافة محل",complaints:"الشكاوى",complaint:"إرسال شكوى",complaintPh:"اكتب شكواك…",help:"مساعدة",privacy:"الخصوصية",terms:"شروط الاستخدام",deleteData:"حذف بياناتي",deleteConfirm:"حذف كل البيانات من هذا الجهاز؟",reminder:"تذكير",tplApprove:"رسالة الموافقة",tplReject:"رسالة الرفض",tplCancel:"رسالة الإلغاء",tplReminder:"رسالة التذكير",last7:"آخر 7 أيام",todayBookings:"حجوزات اليوم",noBookings:"لا حجوزات",walkin:"إضافة عميل مباشر",guestName:"اسم العميل",filterCity:"المدينة",allCities:"كل المدن",sortNear:"الأقرب",sortRate:"التقييم",sortPrice:"السعر",fromPrice:"يبدأ من",min:"دقيقة",at:"الساعة",newRequest:"طلب حجز جديد",yourBooking:"حجزك",status:"الحالة",service:"الخدمة",shop:"المحل",customerLbl:"العميل",adminPass:"كلمة مرور المدير",offlineNote:"هذا الملف HTML واحد؛ البيانات تبقى على هذا الجهاز دون مزامنة.",reviewsTitle:"التقييمات",noReview:"لا تقييمات بعد",directions:"الاتجاهات",call:"اتصال",server:"عنوان الخادم (الاتصال)",serverPh:"https://… (فارغ = يعمل على هذا الجهاز)",serverSave:"حفظ الخادم",serverOn:"متصل بالخادم",serverOff:"يعمل على هذا الجهاز (بدون خادم)"}
 };
-Object.assign(L.tr,{mapTitle:"Harita",mapNote:"Bir pine bas: berber kartı vurgulanır. Yol tarifi düğmesi harita uygulamasında açılır.",locateMe:"Konumumu bul",locating:"Konum bulunuyor…",locError:"Konum alınamadı. Şehir ve ilçe seçerek devam edebilirsin.",youHere:"Sen buradasın",away:"uzakta",showOnMap:"Haritada göster",stepInfo:"Bilgilerin",stepLoc:"Konumun",stepPhone:"Telefonun",feat1:"Yakındaki berberleri haritada gör",feat2:"Dolu saatleri gör, hemen randevu al",feat3:"Berberle uygulama içinde mesajlaş",hello:"Merhaba",openCount:"şu an açık",shopCount:"berber",north:"K"});
-Object.assign(L.en,{mapTitle:"Map",mapNote:"Tap a pin to highlight the barber card. The directions button opens your maps app.",locateMe:"Find my location",locating:"Locating…",locError:"Location unavailable. You can continue by choosing city and district.",youHere:"You are here",away:"away",showOnMap:"Show on map",stepInfo:"Your details",stepLoc:"Your location",stepPhone:"Your phone",feat1:"See nearby barbers on the map",feat2:"See busy times, book instantly",feat3:"Message your barber in the app",hello:"Hello",openCount:"open now",shopCount:"barbers",north:"N"});
-Object.assign(L.ar,{mapTitle:"الخريطة",mapNote:"اضغط على دبوس لتسليط الضوء على بطاقة الحلاق. زر الاتجاهات يفتح تطبيق الخرائط.",locateMe:"تحديد موقعي",locating:"جارٍ تحديد الموقع…",locError:"تعذر تحديد الموقع. يمكنك المتابعة باختيار المدينة والحي.",youHere:"أنت هنا",away:"بعيد",showOnMap:"عرض على الخريطة",stepInfo:"بياناتك",stepLoc:"موقعك",stepPhone:"هاتفك",feat1:"شاهد الحلاقين القريبين على الخريطة",feat2:"شاهد الأوقات الممتلئة واحجز فورًا",feat3:"راسل حلاقك داخل التطبيق",hello:"مرحبًا",openCount:"مفتوح الآن",shopCount:"حلاق",north:"ش"});
+Object.assign(L.tr,{mapTitle:"Harita",mapNote:"Haritayı sürükleyebilir, + / − ile yakınlaşabilirsin. Bir berbere bas: harita o dükkâna gider.",locateMe:"Konumumu bul",locating:"Konum bulunuyor…",locError:"Konum alınamadı; berberler haritada gösteriliyor.",youHere:"Sen buradasın",away:"uzakta",showOnMap:"Haritada göster",stepInfo:"Bilgilerin",stepLoc:"Konumun",stepPhone:"Telefonun",feat1:"Yakındaki berberleri haritada gör",feat2:"Dolu saatleri gör, hemen randevu al",feat3:"Berberle uygulama içinde mesajlaş",hello:"Merhaba",openCount:"şu an açık",shopCount:"berber",north:"K"});
+Object.assign(L.en,{mapTitle:"Map",mapNote:"Drag the map, use + / − to zoom. Tap a barber and the map moves to that shop.",locateMe:"Find my location",locating:"Locating…",locError:"Location unavailable; showing the barbers on the map.",youHere:"You are here",away:"away",showOnMap:"Show on map",stepInfo:"Your details",stepLoc:"Your location",stepPhone:"Your phone",feat1:"See nearby barbers on the map",feat2:"See busy times, book instantly",feat3:"Message your barber in the app",hello:"Hello",openCount:"open now",shopCount:"barbers",north:"N"});
+Object.assign(L.ar,{mapTitle:"الخريطة",mapNote:"اسحب الخريطة واستخدم + / − للتكبير. اضغط على حلاق لتنتقل الخريطة إلى محله.",locateMe:"تحديد موقعي",locating:"جارٍ تحديد الموقع…",locError:"تعذر تحديد الموقع؛ يظهر الحلاقون على الخريطة.",youHere:"أنت هنا",away:"بعيد",showOnMap:"عرض على الخريطة",stepInfo:"بياناتك",stepLoc:"موقعك",stepPhone:"هاتفك",feat1:"شاهد الحلاقين القريبين على الخريطة",feat2:"شاهد الأوقات الممتلئة واحجز فورًا",feat3:"راسل حلاقك داخل التطبيق",hello:"مرحبًا",openCount:"مفتوح الآن",shopCount:"حلاق",north:"ش"});
 
 Object.assign(L.tr,{skip:"Atla",next:"İleri",getStarted:"Başla",register:"Kayıt Ol",guest:"Misafir olarak devam et",forgot:"Şifremi unuttum",or:"veya",slide1t:"Yakındaki berberleri bul",slide1d:"Haritada berberleri, mesafeyi ve yol tarifini gör. Sana en yakın dükkânı saniyeler içinde seç.",slide2t:"Koltuğun boş saatine randevu al",slide2d:"Dolu saatler kapalı görünür; hizmeti, günü ve saati seç, talebin berbere anında gitsin.",slide3t:"Berberle uygulama içinde mesajlaş",slide3d:"Onay, iptal ve hatırlatmalar mesaj olarak gelir. Telefon numaran berberin sana ulaşması için zorunludur.",createAccount:"Hesabını oluştur",welcomeBack:"Tekrar hoş geldin",loginSub:"Telefonun ve şifrenle giriş yap",registerSub:"Bir dakika sürmez; telefon zorunludur",passShort:"Şifre en az 4 karakter olmalı",userNotFound:"Bu telefonla hesap bulunamadı. Kayıt ol veya misafir devam et.",resetNote:"Şifren bu cihazda saklanır; SMS gönderilmez. Telefonunu ve yeni şifreni yazarak sıfırlayabilirsin.",resetDone:"Şifren yenilendi, giriş yapabilirsin",notifications:"Bildirimler",noNotif:"Yeni bildirimin yok",settings:"Ayarlar",language:"Dil",notifPref:"Bildirimler",newShop:"Yeni berber dükkânı ekle",shopAdded:"Dükkânın listeye eklendi",barberQ:"Berber misin?",close:"Kapat",catHair:"Saç",catBeard:"Sakal",catKids:"Çocuk",bookNow:"Randevu",refreshing:"Yenileniyor…",guestLbl:"Misafir",account:"Hesabım",helpText:"1) Berberi seç. 2) Hizmet, gün ve boş bir saat seç. 3) Talebi gönder; berber onaylayınca mesaj gelir. Taleplerim ve Mesajlar bölümlerinden takip edebilirsin.",privacyText:"Bilgilerin bu cihazda saklanır. Profil bölümünden sunucu adresi bağlarsan randevuların o sunucuya gönderilir. Verilerini Profil bölümünden silebilirsin.",showPass:"Şifreyi göster",chairsLbl:"Koltuk sayısı"});
 Object.assign(L.en,{skip:"Skip",next:"Next",getStarted:"Get Started",register:"Sign Up",guest:"Continue as guest",forgot:"Forgot password",or:"or",slide1t:"Find barbers near you",slide1d:"See barbers, distance and directions on the map. Pick the shop closest to you in seconds.",slide2t:"Book a free chair time",slide2d:"Busy times are shown as full; choose service, day and time and your request reaches the barber instantly.",slide3t:"Message your barber in the app",slide3d:"Approvals, cancellations and reminders arrive as messages. Your phone number is required so the barber can reach you.",createAccount:"Create your account",welcomeBack:"Welcome back",loginSub:"Log in with your phone and password",registerSub:"Takes a minute; phone is required",passShort:"Password must be at least 4 characters",userNotFound:"No account found with this phone. Sign up or continue as guest.",resetNote:"Your password is stored on this device; no SMS is sent. Enter your phone and a new password to reset it.",resetDone:"Password updated, you can log in",notifications:"Notifications",noNotif:"No new notifications",settings:"Settings",language:"Language",notifPref:"Notifications",newShop:"Add a new barber shop",shopAdded:"Your shop was added to the list",barberQ:"Are you a barber?",close:"Close",catHair:"Hair",catBeard:"Beard",catKids:"Kids",bookNow:"Book",refreshing:"Refreshing…",guestLbl:"Guest",account:"My Account",helpText:"1) Pick a barber. 2) Choose a service, day and a free time. 3) Send the request; you get a message when the barber approves. Track it in My Requests and Messages.",privacyText:"Your details are stored on this device. If you connect a server address in Profile, your bookings are sent to that server. You can delete your data in Profile.",showPass:"Show password",chairsLbl:"Chairs"});
 Object.assign(L.ar,{skip:"تخطي",next:"التالي",getStarted:"ابدأ",register:"إنشاء حساب",guest:"المتابعة كضيف",forgot:"نسيت كلمة المرور",or:"أو",slide1t:"ابحث عن حلاقين قريبين",slide1d:"شاهد الحلاقين والمسافة والاتجاهات على الخريطة. اختر أقرب محل إليك في ثوانٍ.",slide2t:"احجز وقت كرسي فارغ",slide2d:"تظهر الأوقات الممتلئة مغلقة؛ اختر الخدمة واليوم والوقت ويصل طلبك إلى الحلاق فورًا.",slide3t:"راسل حلاقك داخل التطبيق",slide3d:"تصل الموافقات والإلغاءات والتذكيرات كرسائل. رقم هاتفك إلزامي ليتمكن الحلاق من الوصول إليك.",createAccount:"أنشئ حسابك",welcomeBack:"أهلًا بعودتك",loginSub:"سجل الدخول برقم هاتفك وكلمة المرور",registerSub:"يستغرق دقيقة؛ الهاتف إلزامي",passShort:"كلمة المرور 4 أحرف على الأقل",userNotFound:"لا يوجد حساب بهذا الرقم. أنشئ حسابًا أو تابع كضيف.",resetNote:"كلمة المرور محفوظة على هذا الجهاز؛ لا تُرسل رسالة SMS. أدخل هاتفك وكلمة مرور جديدة لإعادة التعيين.",resetDone:"تم تحديث كلمة المرور، يمكنك تسجيل الدخول",notifications:"الإشعارات",noNotif:"لا إشعارات جديدة",settings:"الإعدادات",language:"اللغة",notifPref:"الإشعارات",newShop:"إضافة محل حلاقة جديد",shopAdded:"أُضيف محلك إلى القائمة",barberQ:"هل أنت حلاق؟",close:"إغلاق",catHair:"شعر",catBeard:"لحية",catKids:"أطفال",bookNow:"احجز",refreshing:"جارٍ التحديث…",guestLbl:"ضيف",account:"حسابي",helpText:"1) اختر حلاقًا. 2) اختر الخدمة واليوم ووقتًا فارغًا. 3) أرسل الطلب؛ تصلك رسالة عند موافقة الحلاق. تابع في طلباتي والرسائل.",privacyText:"بياناتك محفوظة على هذا الجهاز. إذا ربطت عنوان خادم في الملف الشخصي تُرسل حجوزاتك إلى ذلك الخادم. يمكنك حذف بياناتك من الملف الشخصي.",showPass:"إظهار كلمة المرور",chairsLbl:"عدد الكراسي"});
+Object.assign(L.tr,{zoomIn:"Yakınlaştır",zoomOut:"Uzaklaştır",mapLoading:"Harita yükleniyor…",mapFail:"Harita görseli yüklenemedi; berberler çizim üzerinde gösteriliyor.",mapRetry:"Tekrar dene",mapOpen:"Google Haritalar'da aç"});
+Object.assign(L.en,{zoomIn:"Zoom in",zoomOut:"Zoom out",mapLoading:"Loading map…",mapFail:"Map image could not load; barbers are shown on the sketch.",mapRetry:"Try again",mapOpen:"Open in Google Maps"});
+Object.assign(L.ar,{zoomIn:"تكبير",zoomOut:"تصغير",mapLoading:"جارٍ تحميل الخريطة…",mapFail:"تعذر تحميل صورة الخريطة؛ يظهر الحلاقون على الرسم.",mapRetry:"حاول مرة أخرى",mapOpen:"افتح في خرائط Google"});
+Object.assign(L.tr,{serverWaking:"Sunucu uyanıyor, bekle…",serverChecking:"Sunucu kontrol ediliyor…",serverDown:"Sunucuya ulaşılamıyor",serverError:"Sunucuya bağlanılamadı. İnterneti kontrol edip tekrar dene.",serverBadUrl:"Geçerli bir sunucu adresi yaz (https://…)",accountExists:"Bu telefonla zaten hesap var. Giriş yap.",syncPending:"Sunucuya gönderiliyor…",slotFull:"Bu saat doldu, başka bir saat seç."});
+Object.assign(L.en,{serverWaking:"Waking the server, please wait…",serverChecking:"Checking the server…",serverDown:"Server unreachable",serverError:"Could not connect to the server. Check your internet and try again.",serverBadUrl:"Enter a valid server address (https://…)",accountExists:"An account with this phone already exists. Log in.",syncPending:"Sending to server…",slotFull:"That time just filled up, pick another."});
+Object.assign(L.ar,{serverWaking:"جارٍ إيقاظ الخادم، انتظر…",serverChecking:"جارٍ فحص الخادم…",serverDown:"تعذر الوصول إلى الخادم",serverError:"تعذر الاتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى.",serverBadUrl:"أدخل عنوان خادم صحيحًا (https://…)",accountExists:"يوجد حساب بهذا الرقم. سجل الدخول.",syncPending:"جارٍ الإرسال إلى الخادم…",slotFull:"امتلأ هذا الوقت، اختر وقتًا آخر."});
 function t(k){return (L[S.lang]&&L[S.lang][k])||L.tr[k]||k}
 function nm(o){return o? (o[S.lang]||o.tr||o.en||""):""}
 /* ============ State (localStorage, same device) ============ */
@@ -507,13 +691,24 @@ function seed(){return{
 var S;
 try{S=JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){S=seed()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+(function(){var d=seed();
+ if(!S||typeof S!=="object")S=d;
+ if(["tr","en","ar"].indexOf(S.lang)<0)S.lang="tr";
+ S.shops=Array.isArray(S.shops)&&S.shops.length?S.shops.map(normShop):d.shops.map(normShop);
+ S.bookings=Array.isArray(S.bookings)?S.bookings.map(normBooking):[];
+ S.messages=Array.isArray(S.messages)?S.messages.map(normMessage):[];
+ S.reviews=Array.isArray(S.reviews)?S.reviews.map(normReview):d.reviews.map(normReview);
+ S.favorites=Array.isArray(S.favorites)?S.favorites.map(safeId):[];
+ S.accounts=Array.isArray(S.accounts)?S.accounts:[];
+ S.complaints=Array.isArray(S.complaints)?S.complaints:[];
+ if(S.customer&&typeof S.customer!=="object")S.customer=null})();
 (function(){var def={"shop1":[40.9903,29.0270],"shop2":[41.0257,29.0153]};S.shops.forEach(function(sh){if((sh.lat==null||sh.lng==null)&&def[sh.id]){sh.lat=def[sh.id][0];sh.lng=def[sh.id][1]}});save()})();
 S.accounts=S.accounts||[];if(S.session===undefined)S.session=S.customer?"legacy":null;S.seenWelcome=!!S.seenWelcome;if(S.notifPref===undefined)S.notifPref=true;save();
 var ui={screen:"splash",slide:0,authTab:"login",cat:"all",loading:false,sheet:null,tab:"home",shopId:null,svcId:null,date:null,time:null,search:"",cityFilter:"",sort:"near",openOnly:false,thread:null,barberShop:null,calDate:null,rate:0,rateFor:null,userLoc:null,locMsg:"",mapFocus:null,loc:{country:"TR",city:"İstanbul",district:"Kadıköy"}};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function shop(id){for(var i=0;i<S.shops.length;i++)if(S.shops[i].id===id)return S.shops[i];return null}
 function booking(id){for(var i=0;i<S.bookings.length;i++)if(S.bookings[i].id===id)return S.bookings[i];return null}
-function toast(m){var e=document.getElementById("toast");e.textContent=m;e.classList.add("show");clearTimeout(e._h);e._h=setTimeout(function(){e.classList.remove("show")},2800)}
+function toast(m){var e=document.getElementById("toast");e.textContent=m;e.classList.add("show");clearTimeout(e._h);e._h=setTimeout(function(){e.classList.remove("show");e.textContent=""},2800)}
 function dstr(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function todayStr(){return dstr(new Date())}
 function fmtDate(ds){try{return new Date(ds+"T12:00:00").toLocaleDateString(S.lang==="ar"?"ar":S.lang==="en"?"en-GB":"tr-TR",{weekday:"short",day:"numeric",month:"short"})}catch(e){return ds}}
@@ -523,103 +718,294 @@ function shopRating(id){var r=S.reviews.filter(function(x){return x.shopId===id}
 function isOpenNow(sh){var n=new Date(),m=n.getHours()*60+n.getMinutes();return m>=mins(sh.open)&&m<mins(sh.close)}
 function slotsFor(sh,ds){var out=[],step=+sh.slot||30;for(var m=mins(sh.open);m+step<=mins(sh.close);m+=step){var time=hm(m);
  var inBreak=sh.breakStart&&sh.breakEnd&&m>=mins(sh.breakStart)&&m<mins(sh.breakEnd);
- var blocked=sh.blocked.some(function(b){return b.date===ds&&b.time===time});
+ var blocked=(sh.blocked||[]).some(function(b){return b.date===ds&&b.time===time});
  var count=S.bookings.filter(function(b){return b.shopId===sh.id&&b.date===ds&&b.time===time&&(b.status==="pending"||b.status==="approved")}).length;
  var past=ds===todayStr()&&m<=(new Date().getHours()*60+new Date().getMinutes());
- out.push({time:time,full:inBreak||blocked||past||count>=(+sh.chairs||1),count:count});}
+ var cap=Math.max(1,Math.min(+sh.chairs||1,+sh.staff||+sh.chairs||1));
+ out.push({time:time,full:inBreak||blocked||past||count>=cap,count:count});}
  return out}
 function statusTag(st){var cls=st==="approved"||st==="completed"?"ok":st==="pending"?"warn":st==="rejected"||st==="cancelled"||st==="noshow"?"bad":"grey";return '<span class="tag '+cls+'">'+esc(t(st))+'</span>'}
-function pushMsg(bookingId,from,text,kind){S.messages.push({id:uid(),bookingId:bookingId,from:from,text:text,kind:kind||"chat",date:Date.now(),readByCustomer:from==="customer",readByBarber:from==="barber"})}
+function pushMsg(bookingId,from,text,kind){var b=booking(bookingId);
+ var m={id:uid(),bookingId:bookingId,shopId:b?b.shopId:"",from:from,text:text,kind:kind||"chat",date:Date.now(),readByCustomer:from==="customer",readByBarber:from==="barber"};
+ S.messages.push(m);return m}
 function unreadFor(role,shopId){return S.messages.filter(function(m){var b=booking(m.bookingId);if(!b)return false;if(role==="customer")return b.phone===(S.customer&&S.customer.phone)&&!m.readByCustomer;return false}).length}
 function validPhone(p){return String(p||"").replace(/\D/g,"").length>=10}
-/* ============ Map (custom illustrated card, no external tiles) ============ */
+/* ============ Map (self-built tile map — plain <img> tiles via own server proxy, no iframe, no CDN; direct tile.openstreetmap.org rejects no-referrer requests from file:// / preview) ============ */
 function distKm(lat1,lng1,lat2,lng2){var R=6371,dLa=(lat2-lat1)*Math.PI/180,dLo=(lng2-lng1)*Math.PI/180;var a=Math.sin(dLa/2)*Math.sin(dLa/2)+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLo/2)*Math.sin(dLo/2);return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a))}
 function shopDist(sh){if(!ui.userLoc||sh.lat==null||sh.lng==null)return null;return distKm(ui.userLoc.lat,ui.userLoc.lng,sh.lat,sh.lng)}
 function fmtDist(sh){var d=shopDist(sh);if(d==null)return "";return (d<1?Math.round(d*1000)+" m":d.toFixed(1)+" km")+" "+t("away")}
 function fmtDistShort(sh){var d=shopDist(sh);if(d==null)return "";return d<1?Math.round(d*1000)+" m":d.toFixed(1)+" km"}
 function dirUrl(sh){var dest=(sh.lat!=null&&sh.lng!=null)?(sh.lat+","+sh.lng):encodeURIComponent([nm(sh.name),sh.district,sh.city].filter(Boolean).join(" "));return "https://www.google.com/maps/dir/?api=1&destination="+dest}
-function mapArt(){
- return '<svg class="art" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'
- +'<rect width="400" height="300" fill="#e9f0e6"/>'
- /* parks */
- +'<path d="M-10 196 Q60 168 118 196 Q168 220 150 268 Q136 306 70 308 L-10 308 Z" fill="#c4dfc6"/>'
- +'<path d="M238 -14 Q306 -8 330 34 Q350 70 316 92 Q278 116 246 84 Q216 52 238 -14 Z" fill="#cfe5cd"/>'
- +'<ellipse cx="66" cy="58" rx="72" ry="46" fill="#d8ead2"/>'
- /* river */
- +'<path d="M330 -20 C300 60 356 110 326 176 C300 232 336 272 318 322" fill="none" stroke="#6fb9c4" stroke-width="40" stroke-linecap="round"/>'
- +'<path d="M330 -20 C300 60 356 110 326 176 C300 232 336 272 318 322" fill="none" stroke="#9fd3da" stroke-width="24" stroke-linecap="round"/>'
- +'<path d="M330 -20 C300 60 356 110 326 176 C300 232 336 272 318 322" fill="none" stroke="#c4e6ea" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 16"/>'
- /* city blocks */
- +'<g fill="#f7efdb"><rect x="128" y="26" width="62" height="40" rx="7"/><rect x="206" y="30" width="44" height="34" rx="7"/><rect x="132" y="84" width="46" height="44" rx="7"/><rect x="196" y="84" width="58" height="38" rx="7"/><rect x="36" y="122" width="58" height="40" rx="7"/><rect x="206" y="142" width="48" height="46" rx="7"/><rect x="150" y="150" width="40" height="34" rx="7"/><rect x="168" y="206" width="64" height="42" rx="7"/><rect x="252" y="216" width="42" height="36" rx="7"/><rect x="44" y="240" width="52" height="34" rx="7" fill="#efe3c6"/></g>'
- +'<g fill="#efe6cf"><rect x="146" y="36" width="26" height="20" rx="4"/><rect x="206" y="94" width="24" height="18" rx="4"/><rect x="50" y="132" width="26" height="20" rx="4"/><rect x="184" y="216" width="28" height="20" rx="4"/></g>'
- /* minor streets */
- +'<g fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" opacity=".95"><path d="M-6 108 H300"/><path d="M112 -6 V210"/><path d="M-6 176 H262"/><path d="M262 60 V300"/><path d="M96 300 L196 120"/><path d="M-6 262 H310"/></g>'
- /* main roads with casing + gold dashes */
- +'<g fill="none" stroke-linecap="round"><path d="M-10 76 C90 60 190 92 300 66 L410 44" stroke="#d9cba6" stroke-width="17"/><path d="M-10 76 C90 60 190 92 300 66 L410 44" stroke="#ffffff" stroke-width="13"/><path d="M-10 76 C90 60 190 92 300 66 L410 44" stroke="#d9a441" stroke-width="2.4" stroke-dasharray="10 9"/>'
- +'<path d="M186 -10 C176 80 210 170 196 310" stroke="#d9cba6" stroke-width="17"/><path d="M186 -10 C176 80 210 170 196 310" stroke="#ffffff" stroke-width="13"/><path d="M186 -10 C176 80 210 170 196 310" stroke="#d9a441" stroke-width="2.4" stroke-dasharray="10 9"/></g>'
- /* bridges over the river */
- +'<g stroke="#ffffff" stroke-width="11" stroke-linecap="round"><path d="M282 58 L372 46"/><path d="M272 196 L362 206"/></g>'
- +'<g stroke="#d9a441" stroke-width="2" stroke-dasharray="7 7" stroke-linecap="round"><path d="M282 58 L372 46"/><path d="M272 196 L362 206"/></g>'
- /* roundabout */
- +'<circle cx="192" cy="128" r="17" fill="#ffffff"/><circle cx="192" cy="128" r="8.5" fill="#bcdcc0"/><circle cx="192" cy="128" r="3" fill="#8fbc9a"/>'
- /* trees */
- +'<g fill="#8fbc9a"><circle cx="42" cy="46" r="7"/><circle cx="66" cy="66" r="6"/><circle cx="94" cy="42" r="5.5"/><circle cx="58" cy="232" r="7"/><circle cx="92" cy="252" r="6"/><circle cx="122" cy="226" r="5.5"/><circle cx="282" cy="38" r="6.5"/><circle cx="300" cy="66" r="5.5"/><circle cx="262" cy="64" r="5"/><circle cx="352" cy="128" r="6"/><circle cx="366" cy="252" r="7"/><circle cx="344" cy="276" r="5.5"/></g>'
- +'<g fill="#a8cdb0"><circle cx="54" cy="56" r="4.5"/><circle cx="76" cy="246" r="4.5"/><circle cx="290" cy="52" r="4.5"/></g>'
- +'</svg>'}
-function mapPoints(list){
- var slots=[[30,40],[66,30],[50,64],[24,70],[78,68],[40,27],[84,44],[18,28]];
- var coord=list.filter(function(sh){return sh.lat!=null&&sh.lng!=null});
- var userNear=ui.userLoc&&(!coord.length||distKm(ui.userLoc.lat,ui.userLoc.lng,coord[0].lat,coord[0].lng)<40);
- var lats=coord.map(function(sh){return sh.lat}),lngs=coord.map(function(sh){return sh.lng});
- if(userNear){lats.push(ui.userLoc.lat);lngs.push(ui.userLoc.lng)}
- var minLa=Math.min.apply(null,lats),maxLa=Math.max.apply(null,lats),minLn=Math.min.apply(null,lngs),maxLn=Math.max.apply(null,lngs);
- function proj(lat,lng){
-  var x=maxLn>minLn?15+63*(lng-minLn)/(maxLn-minLn):48;
-  var y=maxLa>minLa?25+57*(1-(lat-minLa)/(maxLa-minLa)):48;
-  return{x:Math.max(11,Math.min(89,x)),y:Math.max(23,Math.min(88,y))}}
- var shops=list.map(function(sh,i){
-  if(sh.lat!=null&&sh.lng!=null&&(maxLa>minLa||maxLn>minLn))return proj(sh.lat,sh.lng);
-  var sl=slots[i%slots.length];return{x:sl[0],y:sl[1]}});
- var user=null;
- if(ui.userLoc)user=userNear?proj(ui.userLoc.lat,ui.userLoc.lng):{x:50,y:86};
- return{shops:shops,user:user}}
+function googleAreaUrl(list){
+ var sh=null;for(var i=0;i<list.length;i++){if(list[i].lat!=null&&list[i].lng!=null){sh=list[i];break}}
+ if(sh)return "https://www.google.com/maps/search/?api=1&query="+sh.lat+","+sh.lng;
+ var q=list.length?[nm(list[0].name),list[0].district,list[0].city].filter(Boolean).join(" "):"berber";
+ return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q)}
+/* Web-Mercator projection: lat/lng <-> world pixels at a zoom level (256px tiles) */
+var mapState={lat:41.0082,lng:28.9784,zoom:12,key:"",list:[],small:false,gen:0,loaded:0,errors:0,total:0,tilesBad:false,retryN:0,suppressUntil:0};
+function clampLat(lat){return Math.max(-85.0511,Math.min(85.0511,lat))}
+function normLng(lng){return ((lng+540)%360)-180}
+function projPx(lat,lng,z){var n=256*Math.pow(2,z),s=Math.sin(clampLat(lat)*Math.PI/180);return{x:(lng+180)/360*n,y:(0.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n}}
+function unprojPx(x,y,z){var n=256*Math.pow(2,z);return{lat:Math.atan(Math.sinh(Math.PI*(1-2*y/n)))*180/Math.PI,lng:normLng(x/n*360-180)}}
+function fitZoom(pts,w,h){
+ if(pts.length<2)return 15;
+ var xs=[],ys=[];pts.forEach(function(p){var q=projPx(p.lat,p.lng,0);xs.push(q.x);ys.push(q.y)});
+ var dx=Math.max.apply(null,xs)-Math.min.apply(null,xs),dy=Math.max.apply(null,ys)-Math.min.apply(null,ys);
+ var zx=dx>0?Math.log2((w*0.74)/dx):18,zy=dy>0?Math.log2((h*0.66)/dy):18;
+ return Math.max(3,Math.min(15,Math.floor(Math.min(zx,zy))))}
+function mapTarget(list,small){
+ var pts=list.filter(function(sh){return sh.lat!=null&&sh.lng!=null});
+ if(ui.centerUser&&ui.userLoc)return{lat:ui.userLoc.lat,lng:ui.userLoc.lng,zoom:14,key:"user:"+(ui.locNonce||0)+":"+ui.userLoc.lat.toFixed(5)+","+ui.userLoc.lng.toFixed(5)};
+ if(small&&pts[0])return{lat:pts[0].lat,lng:pts[0].lng,zoom:15,key:"small:"+pts[0].id};
+ var focus=ui.mapFocus?shop(ui.mapFocus):null;
+ if(focus&&focus.lat!=null&&focus.lng!=null&&list.some(function(x){return x.id===focus.id}))
+  return{lat:focus.lat,lng:focus.lng,zoom:15,key:"focus:"+focus.id};
+ if(pts.length){
+  var lats=pts.map(function(p){return p.lat}),lngs=pts.map(function(p){return p.lng});
+  var el=document.getElementById("ebMap"),w=(el&&el.clientWidth)||360,h=small?228:300;
+  return{lat:(Math.min.apply(null,lats)+Math.max.apply(null,lats))/2,
+         lng:(Math.min.apply(null,lngs)+Math.max.apply(null,lngs))/2,
+         zoom:pts.length>1?fitZoom(pts,w,h):14,
+         key:"list:"+pts.map(function(p){return p.id}).join(",")}}
+ if(ui.userLoc)return{lat:ui.userLoc.lat,lng:ui.userLoc.lng,zoom:14,key:"userloc"};
+ return{lat:41.0082,lng:28.9784,zoom:11,key:"default"}}
+/* Drawn street sketch shown under the tiles: if tile images fail, this + pins stay visible */
+function fallbackArt(w,h,tlx,tly,pts){
+ var ox=-(((tlx%96)+96)%96),oy=-(((tly%80)+80)%80),s="",x,y,i,j;
+ s+='<rect width="'+w+'" height="'+h+'" fill="#e7efdb"/>';
+ /* city blocks with buildings */
+ for(x=ox,i=0;x<w+96;x+=96,i++)for(y=oy,j=0;y<h+80;y+=80,j++){
+  var tone=(i+j)%3===0?"#f2e8cd":(i+j)%3===1?"#e2ecd2":"#efe6d4";
+  s+='<rect x="'+(x+7)+'" y="'+(y+7)+'" width="82" height="66" rx="7" fill="'+tone+'"/>';
+  s+='<rect x="'+(x+14)+'" y="'+(y+13)+'" width="30" height="22" rx="3" fill="#e8dcc0" stroke="#d9cba6"/>';
+  s+='<rect x="'+(x+50)+'" y="'+(y+16)+'" width="26" height="18" rx="3" fill="#f7f1de" stroke="#ddd0b2"/>';
+  s+='<rect x="'+(x+18)+'" y="'+(y+42)+'" width="24" height="20" rx="3" fill="#f7f1de" stroke="#ddd0b2"/>';
+  s+='<rect x="'+(x+52)+'" y="'+(y+44)+'" width="28" height="20" rx="3" fill="#e8dcc0" stroke="#d9cba6"/>'}
+ /* parks with trees */
+ [[0.82,0.2,74,42],[0.14,0.86,62,36],[0.62,0.78,48,30]].forEach(function(pk){
+  s+='<ellipse cx="'+(w*pk[0])+'" cy="'+(h*pk[1])+'" rx="'+pk[2]+'" ry="'+pk[3]+'" fill="#bfe0ae"/>';
+  for(var k=0;k<7;k++){var a=k*2.4;
+   s+='<circle cx="'+(w*pk[0]+Math.cos(a)*pk[2]*0.55)+'" cy="'+(h*pk[1]+Math.sin(a)*pk[3]*0.55)+'" r="'+(7+(k%3)*2.5)+'" fill="#8fca7d"/>'}});
+ /* water */
+ s+='<path d="M-30 '+(h*0.98)+' C '+(w*0.25)+' '+(h*0.72)+', '+(w*0.34)+' '+(h*0.4)+', '+(w*0.58)+' -30" fill="none" stroke="#9fd0ea" stroke-width="34" stroke-linecap="round"/>';
+ s+='<path d="M-30 '+(h*0.98)+' C '+(w*0.25)+' '+(h*0.72)+', '+(w*0.34)+' '+(h*0.4)+', '+(w*0.58)+' -30" fill="none" stroke="#c4e4f4" stroke-width="20" stroke-linecap="round"/>';
+ /* street grid */
+ var roads="";
+ for(x=ox;x<w+96;x+=96)roads+='M'+x+' -10 V'+(h+10)+' ';
+ for(y=oy;y<h+80;y+=80)roads+='M-10 '+y+' H'+(w+10)+' ';
+ s+='<path d="'+roads+'" fill="none" stroke="#cfc4a8" stroke-width="15"/>';
+ s+='<path d="'+roads+'" fill="none" stroke="#ffffff" stroke-width="10"/>';
+ s+='<path d="'+roads+'" fill="none" stroke="#e3dcc8" stroke-width="1.4" stroke-dasharray="9 8"/>';
+ /* main avenues */
+ var diag='M-30 '+(h*0.82)+' L'+(w+30)+' '+(h*0.16);
+ s+='<path d="'+diag+'" fill="none" stroke="#dfba6b" stroke-width="19"/>';
+ s+='<path d="'+diag+'" fill="none" stroke="#f7d774" stroke-width="13"/>';
+ s+='<path d="'+diag+'" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-dasharray="11 9"/>';
+ var diag2='M-30 '+(h*0.3)+' C '+(w*0.35)+' '+(h*0.42)+', '+(w*0.65)+' '+(h*0.6)+', '+(w+30)+' '+(h*0.72);
+ s+='<path d="'+diag2+'" fill="none" stroke="#d8cfb8" stroke-width="14"/>';
+ s+='<path d="'+diag2+'" fill="none" stroke="#fffdf4" stroke-width="9"/>';
+ /* route connecting the barber pins */
+ if(pts&&pts.length>1){
+  var d="M"+pts.map(function(q){return Math.round(q.x)+" "+Math.round(q.y)}).join(" L");
+  s+='<path d="'+d+'" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>';
+  s+='<path d="'+d+'" fill="none" stroke="#0e7c86" stroke-width="3.6" stroke-dasharray="2 9" stroke-linecap="round" stroke-linejoin="round"/>'}
+ return '<svg class="art" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" aria-hidden="true">'+s+'</svg>'}
 function mapSection(list,small){
- var pts=mapPoints(list);
- var pins=list.map(function(sh,i){var d=fmtDistShort(sh);
-  return '<button class="mappin'+(ui.mapFocus===sh.id?" sel":"")+'" data-pin="'+sh.id+'" style="left:'+pts.shops[i].x+'%;top:'+pts.shops[i].y+'%" onclick="selectPin(\''+sh.id+'\',true)" aria-label="'+esc(nm(sh.name))+'">'
-  +(d?'<span class="pinlab">'+d+'</span>':"")
-  +'<span class="pinnum"><span>'+(i+1)+'</span></span></button>'}).join("");
- var userPin=pts.user?'<div class="mappin me" style="left:'+pts.user.x+'%;top:'+pts.user.y+'%"><span class="pinlab">'+esc(t("youHere"))+'</span><span class="userdot"></span></div>':"";
+ var tg=mapTarget(list,small);
+ if(mapState.key!==tg.key){mapState.lat=tg.lat;mapState.lng=tg.lng;mapState.zoom=tg.zoom;mapState.key=tg.key}
+ mapState.list=list;mapState.small=!!small;
  var rows=list.map(function(sh,i){var d=fmtDist(sh);
-  return '<div class="pinbtn'+(ui.mapFocus===sh.id?" sel":"")+'" data-row="'+sh.id+'" onclick="selectPin(\''+sh.id+'\',true)"><span class="pinnum"><span>'+(i+1)+'</span></span>'
+  return '<div class="pinbtn'+(ui.mapFocus===sh.id?" sel":"")+'" data-row="'+sh.id+'" onclick="selectPin(\''+sh.id+'\',false,true)"><span class="pinnum"><span>'+(i+1)+'</span></span>'
   +'<span class="grow">'+esc(nm(sh.name))+'<br><span class="mut">'+esc([sh.district,sh.city].filter(Boolean).join(", "))+'</span></span>'
   +(d?'<span class="distchip">'+esc(d)+'</span>':"")
   +'<a class="iconlink" href="'+dirUrl(sh)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()" aria-label="'+t("directions")+'" title="'+t("directions")+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg></a></div>'}).join("");
  return '<div class="card mapcard"><div class="maphead"><span class="mapic">'+IC.pin+'</span><h3>'+t("mapTitle")+'</h3>'
  +'<button class="btn gold sm" onclick="locateMe()">◎ '+t("locateMe")+'</button></div>'
- +(ui.locMsg?'<div class="notice locmsg">'+esc(ui.locMsg)+'</div>':"")
- +'<div class="ebmap'+(small?" small":"")+'" id="ebMapArt" role="img" aria-label="'+t("mapTitle")+'">'+mapArt()
- +'<span class="compass"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V5M6 11l6-6 6 6"/></svg>'+esc(t("north"))+'</span></span>'
- +pins+userPin+(list.length?"":'<span class="mapempty">'+t("noShop")+'</span>')+'</div>'
  +(rows?'<div class="pinrows">'+rows+'</div>':"")
+ +'<div class="ebmap'+(small?" small":"")+'" id="ebMap" role="application" aria-label="'+t("mapTitle")+'">'
+ +'<div class="mapworld" id="mapWorld"></div>'
+ +'<div class="compass"><div><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l4.5 11L12 10.4 7.5 13z"/></svg>'+t("north")+'</div></div>'
+ +'<div class="zoomctl"><button type="button" onclick="zoomMap(1)" aria-label="'+t("zoomIn")+'">+</button><button type="button" onclick="zoomMap(-1)" aria-label="'+t("zoomOut")+'">−</button></div>'
+ +'<div class="mapload" id="mapLoad"><span class="mapspin"></span><span id="mapLoadTxt">'+t("mapLoading")+'</span></div>'
+ +(list.length?"":'<span class="mapempty">'+t("noShop")+'</span>')
+ +'<div class="mapfallback" id="mapFallback" style="display:none"><span>'+t("mapFail")+'</span>'
+ +'<button class="btn gold sm" onclick="retryMap()">'+t("mapRetry")+'</button>'
+ +'<a class="btn ghost sm" id="mapOpenLink" href="'+googleAreaUrl(list)+'" target="_blank" rel="noopener">'+t("mapOpen")+'</a></div>'
+ +'<div class="mapattr"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></div>'
+ +'</div>'
  +'<div class="mapnote">'+t("mapNote")+'</div></div>'}
+function tileDone(gen,ok,img){
+ if(gen!==mapState.gen)return;
+ if(ok){mapState.loaded++;mapState.everLoaded=true;mapState.tilesBad=false;
+  if(img)img.style.visibility="visible";
+  var l=document.getElementById("mapLoad");if(l)l.style.display="none";
+  var f=document.getElementById("mapFallback");if(f)f.style.display="none"}
+ else{mapState.errors++;if(img)img.style.visibility="hidden";
+  if(mapState.loaded===0&&mapState.errors>=mapState.total){
+   mapState.tilesBad=true;
+   var l2=document.getElementById("mapLoad");if(l2)l2.style.display="none";
+   var f2=document.getElementById("mapFallback");if(f2)f2.style.display="flex"}}}
+function tileError(img,gen){
+ if(gen!==mapState.gen)return;
+ var tries=(+img.dataset.tries||0)+1;img.dataset.tries=tries;
+ img.style.visibility="hidden";
+ if(tries<=3){ /* retry with backoff — server may still be waking up */
+  var base=img.dataset.src;
+  setTimeout(function(){if(gen!==mapState.gen||!img.isConnected)return;
+   img.src=base+(base.indexOf("?")>=0?"&":"?")+"r="+(mapState.retryN*10+tries)},700*Math.pow(2,tries-1));
+  return}
+ tileDone(gen,false,img)}
+function drawMap(){
+ var el=document.getElementById("ebMap"),world=document.getElementById("mapWorld");
+ if(!el||!world)return;
+ var w=el.clientWidth||360,h=el.clientHeight||(mapState.small?228:300),z=mapState.zoom;
+ var c=projPx(mapState.lat,mapState.lng,z),tlx=c.x-w/2,tly=c.y-h/2,max=Math.pow(2,z);
+ var tx0=Math.floor(tlx/256),tx1=Math.floor((tlx+w-1)/256),ty0=Math.floor(tly/256),ty1=Math.floor((tly+h-1)/256);
+ var gen=++mapState.gen,total=0,tx,ty;
+ var pinPts=[];
+ mapState.list.forEach(function(sh){
+  if(sh.lat==null||sh.lng==null)return;
+  var p=projPx(sh.lat,sh.lng,z);
+  pinPts.push({x:p.x-tlx,y:p.y-tly})});
+ /* drawn street map first: visible immediately, tiles paint over it when they arrive */
+ var html=fallbackArt(w,h,tlx,tly,pinPts);
+ for(ty=ty0;ty<=ty1;ty++)for(tx=tx0;tx<=tx1;tx++){if(ty<0||ty>=max)continue;total++}
+ mapState.loaded=0;mapState.errors=0;mapState.total=total;
+ var tileBase=apiBase()||EASYBARBER_API_BASE_URL;
+ for(ty=ty0;ty<=ty1;ty++)for(tx=tx0;tx<=tx1;tx++){
+  if(ty<0||ty>=max)continue;
+  var wx=((tx%max)+max)%max;
+  var src=tileBase+"/tiles/"+z+"/"+wx+"/"+ty+".png"+(mapState.retryN?"?r="+mapState.retryN:"");
+  html+='<img class="tile" alt="" draggable="false" decoding="async" data-tries="0" data-src="'+src+'" src="'+src+'" style="left:'+Math.round(tx*256-tlx)+'px;top:'+Math.round(ty*256-tly)+'px" onload="tileDone('+gen+',true,this)" onerror="tileError(this,'+gen+')">' }
+ mapState.list.forEach(function(sh,i){
+  if(sh.lat==null||sh.lng==null)return;
+  var p=projPx(sh.lat,sh.lng,z),x=p.x-tlx,y=p.y-tly;
+  if(x<-70||x>w+70||y<-90||y>h+50)return;
+  var sel=ui.mapFocus===sh.id;
+  html+='<button type="button" class="mappin'+(sel?" sel":"")+'" data-pin="'+sh.id+'" style="left:'+Math.round(x)+'px;top:'+Math.round(y)+'px" onclick="pinTap(event,\''+sh.id+'\')" aria-label="'+esc(nm(sh.name))+'"><span class="pinnum"><span>'+(i+1)+'</span></span>'
+   +(sel?'<span class="pinlab">'+esc(nm(sh.name))+'</span>':"")+'</button>'});
+ if(ui.userLoc){
+  var up=projPx(ui.userLoc.lat,ui.userLoc.lng,z),ux=up.x-tlx,uy=up.y-tly;
+  if(ux>=-70&&ux<=w+70&&uy>=-90&&uy<=h+50)
+   html+='<div class="mappin me" style="left:'+Math.round(ux)+'px;top:'+Math.round(uy)+'px" aria-label="'+esc(t("youHere"))+'"><span class="userdot"></span>'
+    +(ui.centerUser?'<span class="pinlab">'+esc(t("youHere"))+'</span>':"")+'</div>'}
+ world.style.transform="";world.innerHTML=html;
+ var load=document.getElementById("mapLoad"),fb=document.getElementById("mapFallback");
+ if(load)load.style.display=(mapState.tilesBad||mapState.everLoaded)?"none":"flex";
+ if(fb)fb.style.display=mapState.tilesBad?"flex":"none";
+ var link=document.getElementById("mapOpenLink");
+ if(link)link.href="https://www.google.com/maps/search/?api=1&query="+mapState.lat.toFixed(6)+","+mapState.lng.toFixed(6);
+ clearTimeout(mapState._wakeTimer);clearTimeout(mapState._loadTimer);
+ /* slow tiles usually mean the free server is waking: say so instead of failing */
+ mapState._wakeTimer=setTimeout(function(){
+  if(gen!==mapState.gen||mapState.loaded>0)return;
+  var l=document.getElementById("mapLoad"),tx2=document.getElementById("mapLoadTxt");
+  if(l)l.style.display="flex";if(tx2)tx2.textContent=t("serverWaking")},3500);
+ mapState._loadTimer=setTimeout(function(){
+  if(gen!==mapState.gen)return;
+  var l=document.getElementById("mapLoad");if(l)l.style.display="none";
+  if(mapState.loaded===0&&mapState.total>0){mapState.tilesBad=true;
+   var f=document.getElementById("mapFallback");if(f)f.style.display="flex"}},65000)}
+function centerMap(lat,lng,zoom,key){
+ mapState.lat=clampLat(lat);mapState.lng=normLng(lng);
+ if(zoom!=null)mapState.zoom=Math.max(3,Math.min(18,zoom));
+ if(key)mapState.key=key;
+ drawMap()}
+function zoomMap(d){
+ var z=Math.max(3,Math.min(18,mapState.zoom+d));
+ if(z===mapState.zoom)return;
+ mapState.zoom=z;drawMap()}
+function retryMap(){mapState.retryN++;mapState.tilesBad=false;mapState.everLoaded=false;drawMap()}
+function pinTap(e,id){
+ if(Date.now()<mapState.suppressUntil)return;
+ if(e)e.stopPropagation();
+ selectPin(id,false,true)}
+function bindMap(el){
+ if(el.dataset.bound)return;el.dataset.bound="1";
+ var pointers={},drag=null,pinch=null,wheelAt=0;
+ function world(){return document.getElementById("mapWorld")}
+ el.addEventListener("pointerdown",function(e){
+  if(e.target.closest&&e.target.closest(".zoomctl,.mapfallback,.mapattr"))return;
+  pointers[e.pointerId]={x:e.clientX,y:e.clientY};
+  var ids=Object.keys(pointers);
+  if(ids.length===1){
+   var pin=e.target.closest?e.target.closest("[data-pin]"):null;
+   drag={x:e.clientX,y:e.clientY,dx:0,dy:0,moved:false,pinId:pin?pin.getAttribute("data-pin"):null}}
+  else if(ids.length===2){
+   var a=pointers[ids[0]],b=pointers[ids[1]];
+   pinch={d:Math.max(10,Math.hypot(a.x-b.x,a.y-b.y)),z:mapState.zoom};drag=null;
+   var w=world();if(w)w.style.transform=""}});
+ el.addEventListener("pointermove",function(e){
+  if(!pointers[e.pointerId])return;
+  pointers[e.pointerId]={x:e.clientX,y:e.clientY};
+  var ids=Object.keys(pointers);
+  if(pinch&&ids.length>=2){
+   var a=pointers[ids[0]],b=pointers[ids[1]];
+   var z=Math.max(3,Math.min(18,Math.round(pinch.z+Math.log2(Math.hypot(a.x-b.x,a.y-b.y)/pinch.d))));
+   if(z!==mapState.zoom){mapState.zoom=z;drawMap()}
+   return}
+  if(!drag)return;
+  drag.dx=e.clientX-drag.x;drag.dy=e.clientY-drag.y;
+  if(Math.hypot(drag.dx,drag.dy)>5){
+   if(!drag.moved){drag.moved=true;el.classList.add("dragging");
+    try{el.setPointerCapture(e.pointerId)}catch(err){}}
+   var w=world();if(w)w.style.transform="translate("+drag.dx+"px,"+drag.dy+"px)"}});
+ function endPointer(e){
+  if(!pointers[e.pointerId])return;
+  delete pointers[e.pointerId];
+  var ids=Object.keys(pointers);
+  if(pinch){
+   if(ids.length<2){pinch=null;
+    if(ids.length===1){var p=pointers[ids[0]];drag={x:p.x,y:p.y,dx:0,dy:0,moved:true,pinId:null}}
+    mapState.suppressUntil=Date.now()+400}
+   return}
+  if(!drag)return;
+  var d=drag;drag=null;el.classList.remove("dragging");
+  if(d.moved){
+   var c=projPx(mapState.lat,mapState.lng,mapState.zoom);
+   var nc=unprojPx(c.x-d.dx,c.y-d.dy,mapState.zoom);
+   mapState.suppressUntil=Date.now()+400;
+   centerMap(nc.lat,nc.lng,mapState.zoom,mapState.key)}
+  else if(d.pinId){
+   mapState.suppressUntil=Date.now()+400;
+   selectPin(d.pinId,false,true)}}
+ el.addEventListener("pointerup",endPointer);
+ el.addEventListener("pointercancel",endPointer);
+ el.addEventListener("wheel",function(e){
+  e.preventDefault();
+  var now=Date.now();if(now-wheelAt<130)return;wheelAt=now;
+  zoomMap(e.deltaY<0?1:-1)},{passive:false});
+ el.addEventListener("dblclick",function(e){
+  if(e.target.closest&&e.target.closest(".zoomctl,.mapfallback,.mapattr"))return;
+  zoomMap(1)})}
+function initMap(){
+ var el=document.getElementById("ebMap");if(!el)return;
+ bindMap(el);drawMap();
+ if(!mapState._resizeBound){mapState._resizeBound=true;
+  var rt=null;window.addEventListener("resize",function(){
+   clearTimeout(rt);rt=setTimeout(function(){if(document.getElementById("ebMap"))drawMap()},180)})}}
 function highlightCard(id){document.querySelectorAll(".shopcard2").forEach(function(c){c.classList.toggle("hl",c.getAttribute("data-shop")===id)});var c=document.querySelector('.shopcard2[data-shop="'+id+'"]');if(c)c.scrollIntoView({behavior:"smooth",block:"center"});return !!c}
-function selectPin(id,scrollToCard){
- ui.mapFocus=id;
- document.querySelectorAll("[data-pin]").forEach(function(el){el.classList.toggle("sel",el.getAttribute("data-pin")===id)});
+function selectPin(id,scrollToCard,recenter){
+ ui.mapFocus=id;ui.centerUser=false;
  document.querySelectorAll("[data-row]").forEach(function(el){el.classList.toggle("sel",el.getAttribute("data-row")===id)});
+ document.querySelectorAll(".shopcard2").forEach(function(c){c.classList.toggle("hl",c.getAttribute("data-shop")===id)});
+ var sh=shop(id);
+ if(sh&&sh.lat!=null&&sh.lng!=null)
+  centerMap(sh.lat,sh.lng,Math.max(15,mapState.zoom),"focus:"+id);
  if(scrollToCard)highlightCard(id)}
 function focusShop(id){
- var sh=shop(id);if(!sh)return;
- var m=document.getElementById("ebMapArt");
- if(m){m.scrollIntoView({behavior:"smooth",block:"center"});selectPin(id,false)}
- else{ui.mapFocus=id;window.scrollTo({top:0,behavior:"smooth"})}}
+ ui.mapFocus=id;ui.centerUser=false;
+ if(!document.getElementById("ebMap")){ui.tab="home";ui.shopId=null;render();
+  setTimeout(function(){var m=document.getElementById("ebMap");if(m)m.scrollIntoView({behavior:"smooth",block:"center"})},60);return}
+ var m=document.getElementById("ebMap");m.scrollIntoView({behavior:"smooth",block:"center"});
+ selectPin(id,false,true)}
 function locateMe(){
- if(!navigator.geolocation){ui.locMsg=t("locError");render();return}
+ if(!navigator.geolocation){ui.locMsg="";toast(t("locError"));return}
  toast(t("locating"));
  navigator.geolocation.getCurrentPosition(function(pos){
-  ui.userLoc={lat:pos.coords.latitude,lng:pos.coords.longitude};ui.locMsg="";ui.sort="near";toast("◎ "+t("youHere"));render();
- },function(){ui.locMsg=t("locError");render()},{timeout:10000,maximumAge:60000});
+  ui.userLoc={lat:pos.coords.latitude,lng:pos.coords.longitude};ui.locMsg="";ui.sort="near";ui.mapFocus=null;ui.centerUser=true;ui.locNonce=(ui.locNonce||0)+1;toast("◎ "+t("youHere"));render();
+  setTimeout(function(){var m=document.getElementById("ebMap");if(m)m.scrollIntoView({behavior:"smooth",block:"center"})},80);
+ },function(){ui.locMsg="";toast(t("locError"))},{timeout:10000,maximumAge:60000});
 }
 function showSuccess(msg){var o=document.getElementById("successOverlay");document.getElementById("successText").textContent=msg;o.classList.remove("show");void o.offsetWidth;o.classList.add("show");clearTimeout(o._h);o._h=setTimeout(function(){o.classList.remove("show")},2600)}
 /* ============ Shared UI ============ */
@@ -629,12 +1015,13 @@ function topbar(title,sub,backFn){return '<div class="topbar">'+(backFn?'<button
 function tabbar(items,cur,fn){return '<nav class="tabbar">'+items.map(function(it){return '<button class="tab '+(cur===it[0]?"on":"")+'" onclick="'+fn+'(\''+it[0]+'\')">'+IC[it[2]]+'<span>'+esc(t(it[1]))+'</span>'+(it[3]?'<span class="badge">'+it[3]+'</span>':'')+'</button>'}).join("")+'</nav>'}
 function locFields(prefix,loc){
  var c=countryByCode(loc.country),cities=citiesOf(loc.country),dists=districtsOf(loc.country,loc.city);
- var cityOpts='<option value="">—</option>'+cities.map(function(x){return '<option '+(loc.city===x?"selected":"")+' value="'+esc(x)+'">'+esc(x)+'</option>'}).join("")+'<option value="__manual">'+esc(t("manual"))+'</option>';
- var distOpts='<option value="">—</option>'+dists.map(function(x){return '<option '+(loc.district===x?"selected":"")+' value="'+esc(x)+'">'+esc(x)+'</option>'}).join("")+'<option value="__manual">'+esc(t("manual"))+'</option>';
+ var cityMan=!!loc.city&&cities.indexOf(loc.city)<0,distMan=!!loc.district&&dists.indexOf(loc.district)<0;
+ var cityOpts='<option value="">—</option>'+cities.map(function(x){return '<option '+(loc.city===x?"selected":"")+' value="'+esc(x)+'">'+esc(x)+'</option>'}).join("")+'<option value="__manual" '+(cityMan?"selected":"")+'>'+esc(t("manual"))+'</option>';
+ var distOpts='<option value="">—</option>'+dists.map(function(x){return '<option '+(loc.district===x?"selected":"")+' value="'+esc(x)+'">'+esc(x)+'</option>'}).join("")+'<option value="__manual" '+(distMan?"selected":"")+'>'+esc(t("manual"))+'</option>';
  return '<div class="fgrid">'
  +'<div><label class="fl">'+t("country")+'</label><select class="inp" id="'+prefix+'Country" onchange="locChange(\''+prefix+'\',\'country\')">'+COUNTRIES.map(function(x){return '<option value="'+x[0]+'" '+(loc.country===x[0]?"selected":"")+'>'+esc(S.lang==="ar"?x[4]:S.lang==="en"?x[3]:x[2])+' ('+x[1]+')</option>'}).join("")+'</select></div>'
- +'<div><label class="fl">'+t("city")+'</label><select class="inp" id="'+prefix+'CitySel" onchange="locChange(\''+prefix+'\',\'city\')">'+cityOpts+'</select><input class="inp" id="'+prefix+'CityMan" style="display:none;margin-top:8px" placeholder="'+t("city")+'" value="'+esc(cities.indexOf(loc.city)<0?loc.city:"")+'"></div>'
- +'<div class="full"><label class="fl">'+t("district")+'</label><select class="inp" id="'+prefix+'DistSel" onchange="locChange(\''+prefix+'\',\'district\')">'+distOpts+'</select><input class="inp" id="'+prefix+'DistMan" style="display:none;margin-top:8px" placeholder="'+t("district")+'" value="'+esc(dists.indexOf(loc.district)<0?loc.district:"")+'"></div>'
+ +'<div><label class="fl">'+t("city")+'</label><select class="inp" id="'+prefix+'CitySel" onchange="locChange(\''+prefix+'\',\'city\')">'+cityOpts+'</select><input class="inp" id="'+prefix+'CityMan" style="display:'+(cityMan?"block":"none")+';margin-top:8px" placeholder="'+t("city")+'" value="'+esc(cities.indexOf(loc.city)<0?loc.city:"")+'"></div>'
+ +'<div class="full"><label class="fl">'+t("district")+'</label><select class="inp" id="'+prefix+'DistSel" onchange="locChange(\''+prefix+'\',\'district\')">'+distOpts+'</select><input class="inp" id="'+prefix+'DistMan" style="display:'+(distMan?"block":"none")+';margin-top:8px" placeholder="'+t("district")+'" value="'+esc(dists.indexOf(loc.district)<0?loc.district:"")+'"></div>'
  +'</div>';
 }
 function locChange(prefix,what){
@@ -716,7 +1103,7 @@ function authErr(msg){var e=document.getElementById("authErr");if(e){e.textConte
 function doRegister(){var name=document.getElementById("rgName").value.trim();if(!name){authErr(t("nameReq"));return}
  var phone=checkPhone("rg");if(!phone)return;
  var pass=document.getElementById("rgPass").value;if(pass.length<4){authErr(t("passShort"));return}
- if(findAccount(phone)){authErr(t("userNotFound"));ui.authTab="login";render();return}
+ if(findAccount(phone)){authErr(t("accountExists"));return}
  var loc=readLoc("rg");
  S.accounts.push({name:name,phone:phone,pass:hashPass(pass,phone),country:loc.country,city:loc.city,district:loc.district});
  S.customer={name:name,phone:phone,country:loc.country,city:loc.city,district:loc.district};
@@ -730,8 +1117,9 @@ function doLogin(){var phone=document.getElementById("liPhone").value;var pass=d
 function guestEnter(){S.seenWelcome=true;S.session="guest";
  if(S.accounts.length&&S.customer&&findAccount(S.customer.phone))S.customer=null;
  save();enterApp()}
-function doLogout(){S.session=null;save();ui.screen="auth";ui.authTab="login";ui.shopId=null;ui.thread=null;render();window.scrollTo(0,0)}
+function doLogout(){S.session=null;save();closeSheet();ui.screen="auth";ui.authTab="login";ui.tab="home";ui.shopId=null;ui.thread=null;ui.loading=false;render();window.scrollTo(0,0)}
 function enterApp(){ui.screen="customer";ui.tab="home";ui.shopId=null;ui.thread=null;ui.loading=true;render();window.scrollTo(0,0);
+ apiSync({silent:true});
  setTimeout(function(){ui.loading=false;if(ui.screen==="customer")render()},650)}
 /* ============ Bottom sheets ============ */
 function openSheet(type){ui.sheet=type;renderSheet();document.getElementById("sheetOverlay").classList.add("show")}
@@ -773,7 +1161,7 @@ function saveNewShop(){var name=document.getElementById("nsName").value.trim();v
  var sh={id:uid(),name:{tr:name,en:name,ar:name},phone:digits(document.getElementById("nsPhone").value),country:S.customer?S.customer.country:"TR",
   city:document.getElementById("nsCity").value.trim()||"İstanbul",district:document.getElementById("nsDistrict").value.trim(),address:"",
   lat:(base.lat||41.0082)+(Math.random()-.5)*.03,lng:(base.lng||28.9784)+(Math.random()-.5)*.03,
-  open:"09:00",close:"21:00",breakStart:"",breakEnd:"",slot:30,cancelH:2,chairs:Math.max(1,+document.getElementById("nsChairs").value||2),staff:2,status:"active",blocked:[],services:seedServices()};
+  open:"09:00",close:"21:00",breakStart:"",breakEnd:"",slot:30,cancelH:2,chairs:Math.min(12,Math.max(1,+document.getElementById("nsChairs").value||2)),staff:2,status:"active",blocked:[],services:seedServices(),localOnly:true};
  S.shops.push(sh);save();closeSheet();showSuccess(t("shopAdded"));
  if(ui.screen!=="customer"){guestEnter()}else{ui.tab="home";ui.shopId=null;render()}}
 /* ============ Customer app ============ */
@@ -789,16 +1177,16 @@ function centerBook(){var list=S.shops.filter(function(sh){return sh.status==="a
  openShop(target.id)}
 function setCat(c){ui.cat=c;render()}
 function toggleFavs(){custTab(ui.tab==='favs'?'home':'favs')}
-function custTab(tab){ui.tab=tab;ui.shopId=null;ui.thread=null;render();window.scrollTo(0,0)}
+function custTab(tab){ui.tab=tab;ui.shopId=null;ui.thread=null;render();window.scrollTo(0,0);apiSync({silent:true})}
 function shopCard(sh){var r=shopRating(sh.id),fav=S.favorites.indexOf(sh.id)>=0;var minP=sh.services.length?Math.min.apply(null,sh.services.map(function(s){return s.price})):0;var d=fmtDist(sh);
- return '<div class="card shopcard2" data-shop="'+sh.id+'"><div class="cover"><span class="covsc">'+IC.scissors+'</span><span class="ratebadge"><span class="stars">★</span> '+(r.n?r.avg:"—")+' <span class="mut">('+r.n+' '+t("reviews")+')</span></span>'+(isOpenNow(sh)?'<span class="tag ok" style="margin-inline-start:8px">● '+t("openNow")+'</span>':'')+'</div>'
- +'<div class="shopbody"><div class="row"><h3 class="grow" style="font-size:18px">'+esc(nm(sh.name))+'</h3><button class="heart '+(fav?"on":"")+'" onclick="toggleFav(\''+sh.id+'\')" aria-label="♥">'+(fav?"♥":"♡")+'</button></div>'
+ return '<div class="card shopcard2" data-shop="'+sh.id+'" onclick="selectPin(\''+sh.id+'\',false,true)"><div class="cover"><span class="covsc">'+IC.scissors+'</span><span class="ratebadge"><span class="stars">★</span> '+(r.n?r.avg:"—")+' <span class="mut">('+r.n+' '+t("reviews")+')</span></span>'+(isOpenNow(sh)?'<span class="tag ok" style="margin-inline-start:8px">● '+t("openNow")+'</span>':'')+'</div>'
+ +'<div class="shopbody"><div class="row"><h3 class="grow" style="font-size:18px">'+esc(nm(sh.name))+'</h3><button class="heart '+(fav?"on":"")+'" onclick="event.stopPropagation();toggleFav(\''+sh.id+'\')" aria-label="♥">'+(fav?"♥":"♡")+'</button></div>'
  +'<div class="mut">'+IC.pin.replace("<svg",'<svg width="14" height="14" style="vertical-align:-2px"')+' '+esc([sh.district,sh.city].filter(Boolean).join(", "))+' · '+esc(sh.open)+"–"+esc(sh.close)+(d?' · <b style="color:var(--teal)">'+d+'</b>':'')+'</div>'
  +'<div class="row" style="margin-top:8px;flex-wrap:wrap"><span class="tag">'+IC.chair.replace("<svg",'<svg width="13" height="13" style="vertical-align:-2px"')+' '+sh.chairs+' '+t("chairs")+'</span><span class="tag grey">'+sh.staff+' '+t("staff")+'</span></div>'
- +'<div class="row" style="margin-top:13px"><span class="price grow" style="font-size:17px">'+minP+'₺ <span class="mut" style="font-weight:600;font-size:13px">'+t("fromPrice")+'</span></span>'
- +'<button class="iconlink" onclick="focusShop(\''+sh.id+'\')" aria-label="'+t("showOnMap")+'" title="'+t("showOnMap")+'">'+IC.pin+'</button>'
- +'<a class="iconlink" href="'+dirUrl(sh)+'" target="_blank" rel="noopener" aria-label="'+t("directions")+'" title="'+t("directions")+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg></a>'
- +'<button class="btn gold sm" style="min-height:44px" onclick="openShop(\''+sh.id+'\')">'+t("book")+'</button></div></div></div>'}
+ +'<div class="row" style="margin-top:13px;flex-wrap:wrap"><span class="price grow" style="font-size:17px">'+minP+'₺ <span class="mut" style="font-weight:600;font-size:13px">'+t("fromPrice")+'</span></span>'
+ +'<button class="iconlink" onclick="event.stopPropagation();focusShop(\''+sh.id+'\')" aria-label="'+t("showOnMap")+'" title="'+t("showOnMap")+'">'+IC.pin+'</button>'
+ +'<a class="iconlink" href="'+dirUrl(sh)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()" aria-label="'+t("directions")+'" title="'+t("directions")+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg></a>'
+ +'<button class="btn gold sm" style="min-height:44px" onclick="event.stopPropagation();openShop(\''+sh.id+'\')">'+t("book")+'</button></div></div></div>'}
 function toggleFav(id){var i=S.favorites.indexOf(id);if(i>=0)S.favorites.splice(i,1);else S.favorites.push(id);save();render()}
 function filteredShops(){var q=ui.search.trim().toLowerCase();
  var list=S.shops.filter(function(sh){return sh.status==="active"});
@@ -807,9 +1195,9 @@ function filteredShops(){var q=ui.search.trim().toLowerCase();
  if(ui.cat&&ui.cat!=="all"){var kw=ui.cat==="hair"?"saç":ui.cat==="beard"?"sakal":"çocuk";
   list=list.filter(function(sh){return sh.services.some(function(sv){return (sv.name.tr||"").toLowerCase().indexOf(kw)>=0})})}
  if(ui.cityFilter)list=list.filter(function(sh){return sh.city===ui.cityFilter});
- if(q)list=list.filter(function(sh){return (sh.name.tr+" "+sh.name.en+" "+sh.name.ar+" "+sh.city+" "+sh.district).toLowerCase().indexOf(q)>=0});
+ if(q)list=list.filter(function(sh){return ((sh.name.tr||"")+" "+(sh.name.en||"")+" "+(sh.name.ar||"")+" "+sh.city+" "+sh.district).toLowerCase().indexOf(q)>=0});
  if(ui.sort==="rate")list.sort(function(a,b){return shopRating(b.id).avg-shopRating(a.id).avg});
- if(ui.sort==="price")list.sort(function(a,b){return Math.min.apply(null,a.services.map(function(s){return s.price}))-Math.min.apply(null,b.services.map(function(s){return s.price}))});
+ if(ui.sort==="price")list.sort(function(a,b){var pa=a.services.length?Math.min.apply(null,a.services.map(function(s){return s.price})):1e9;var pb=b.services.length?Math.min.apply(null,b.services.map(function(s){return s.price})):1e9;return pa-pb});
  if(ui.sort==="near"&&ui.userLoc)list.sort(function(a,b){var da=shopDist(a),db=shopDist(b);return (da==null?1e9:da)-(db==null?1e9:db)});
  else if(ui.sort==="near"&&S.customer)list.sort(function(a,b){return ((b.city===S.customer.city)+(b.district===S.customer.district))-((a.city===S.customer.city)+(a.district===S.customer.district))});
  return list}
@@ -834,8 +1222,8 @@ function viewCustomerHome(){
  +(ui.tab==="favs"?"":'<div id="mapWrap">'+mapSection(list)+'</div>')
  +'<h2 class="sec">'+(ui.tab==="favs"?t("favs"):t("nearby"))+'</h2><div id="shopList">'
  +(list.length?list.map(shopCard).join(""):emptyBox(ui.tab==="favs"?"heart":"scissors",ui.tab==="favs"?t("noFav"):t("noShop")))+'</div>'}
-function renderList(){var el=document.getElementById("shopList");if(!el)return;var list=filteredShops();el.innerHTML=list.length?list.map(shopCard).join(""):emptyBox(ui.tab==="favs"?"heart":"scissors",t("noShop"));var mw=document.getElementById("mapWrap");if(mw)mw.innerHTML=mapSection(list)}
-function openShop(id){ui.shopId=id;var sh=shop(id);ui.svcId=sh.services[0]?sh.services[0].id:null;ui.date=todayStr();ui.time=null;render();window.scrollTo(0,0)}
+function renderList(){var el=document.getElementById("shopList");if(!el)return;var list=filteredShops();el.innerHTML=list.length?list.map(shopCard).join(""):emptyBox(ui.tab==="favs"?"heart":"scissors",t("noShop"));var mw=document.getElementById("mapWrap");if(mw){mw.innerHTML=mapSection(list);initMap()}}
+function openShop(id){var sh=shop(id);if(!sh){toast(t("noShop"));return}ui.shopId=id;ui.svcId=sh.services[0]?sh.services[0].id:null;ui.date=todayStr();ui.time=null;render();window.scrollTo(0,0)}
 function viewShopDetail(){var sh=shop(ui.shopId);if(!sh)return viewCustomerHome();var r=shopRating(sh.id);
  var days=[];for(var i=0;i<14;i++){var d=new Date();d.setDate(d.getDate()+i);days.push(d)}
  var slots=slotsFor(sh,ui.date);
@@ -853,14 +1241,21 @@ function viewShopDetail(){var sh=shop(ui.shopId);if(!sh)return viewCustomerHome(
  +'<div class="field">'+phoneField("bk",S.customer?localNum(S.customer.phone,S.customer.country):"",countryByCode(S.customer?S.customer.country:"TR")[1])+'</div>'
  +'<button class="btn gold block" '+(ui.time&&ui.svcId?"":"disabled")+' onclick="makeBooking()">'+t("confirm")+(ui.time?' · '+fmtDate(ui.date)+' '+ui.time:'')+'</button></div>'
  +'<h2 class="sec">'+t("reviewsTitle")+'</h2>'+(revs.length?revs.map(function(x){return '<div class="card" style="padding:13px 16px"><div class="row"><b class="grow">'+esc(x.name)+'</b><span class="stars">'+"★".repeat(x.stars)+"☆".repeat(5-x.stars)+'</span></div>'+(x.text?'<div class="mut" style="margin-top:4px">'+esc(x.text)+'</div>':'')+'</div>'}).join(""):emptyBox("star",t("noReview")))}
-function makeBooking(){var sh=shop(ui.shopId);var svc=sh.services.filter(function(s){return s.id===ui.svcId})[0];var name=document.getElementById("bkName").value.trim();var phone=checkPhone("bk");if(!name){toast(t("nameReq"));return}if(!phone||!svc||!ui.time)return;
- var slot=slotsFor(sh,ui.date).filter(function(s){return s.time===ui.time})[0];if(!slot||slot.full){toast(t("full"));render();return}
+function makeBooking(){if(ui.bookingBusy)return;var sh=shop(ui.shopId);if(!sh)return;
+ var svc=sh.services.filter(function(s){return s.id===ui.svcId})[0];
+ var name=document.getElementById("bkName").value.trim();var phone=checkPhone("bk");
+ if(!name){toast(t("nameReq"));return}if(!phone||!svc||!ui.time)return;
+ var slot=slotsFor(sh,ui.date).filter(function(s){return s.time===ui.time})[0];
+ if(!slot||slot.full){toast(t("full"));render();return}
+ ui.bookingBusy=true;setTimeout(function(){ui.bookingBusy=false},1200);
  var b={id:uid(),shopId:sh.id,serviceId:svc.id,serviceName:svc.name,price:svc.price,dur:svc.dur,date:ui.date,time:ui.time,name:name,phone:phone,status:"pending",created:Date.now()};
+ b.syncPending=apiOn()&&!sh.localOnly;
  S.bookings.push(b);
  if(!S.customer)S.customer={name:name,phone:phone,country:sh.country||"TR",city:sh.city,district:sh.district};
- if(apiOn())API.createBooking(b).then(function(d){if(d&&d.id){b.id=d.id;save();render()}}).catch(function(){});
  pushMsg(b.id,"customer","📅 "+t("newRequest")+": "+nm(svc.name)+" · "+fmtDate(b.date)+" "+b.time+" · "+name+" · +"+phone,"booking");
- save();ui.shopId=null;ui.tab="requests";render();showSuccess(t("sent"))}
+ save();ui.shopId=null;ui.tab="requests";render();
+ if(b.syncPending)syncBooking(b).then(function(ok){if(ok)showSuccess(t("sent"))});
+ else showSuccess(t("sent"))}
 function myBookings(){return S.bookings.filter(function(b){return S.customer&&b.phone===S.customer.phone}).slice().sort(function(a,b){return (b.date+b.time).localeCompare(a.date+a.time)})}
 function bookingCard(b,role){var sh=shop(b.shopId);
  var actions="";
@@ -870,18 +1265,23 @@ function bookingCard(b,role){var sh=shop(b.shopId);
  }
  var rateForm=(role==="customer"&&ui.rateFor===b.id)?'<hr class="sep"><div class="row">'+[1,2,3,4,5].map(function(n){return '<button class="ratebtn '+(ui.rate>=n?"on":"")+'" onclick="ui.rate='+n+';render()">★</button>'}).join("")+'</div><input class="inp" id="revText" placeholder="'+t("commentPh")+'" style="margin:8px 0"><button class="btn gold sm" onclick="submitReview(\''+b.id+'\')">'+t("submitReview")+'</button>':"";
  return '<div class="card"><div class="row"><h3 class="grow">'+esc(sh?nm(sh.name):"")+'</h3>'+statusTag(b.status)+'</div>'
+ +((b.syncPending||b.cancelPending)?'<div style="margin-top:7px"><span class="tag warn">⏳ '+t("syncPending")+'</span></div>':"")
  +'<div class="kv"><span>'+t("service")+'</span><b>'+esc(nm(b.serviceName))+' · '+b.price+'₺</b></div>'
- +'<div class="kv"><span>'+t("date")+'</span><b>'+fmtDate(b.date)+' · '+b.time+'</b></div>'
+ +'<div class="kv"><span>'+t("date")+'</span><b>'+fmtDate(b.date)+' · '+esc(b.time)+'</b></div>'
  +'<div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="btn ghost sm" onclick="openThread(\''+b.id+'\')">💬 '+t("messages")+'</button>'+actions+'</div>'+rateForm+'</div>'}
-function custCancel(id){var b=booking(id);if(!b)return;if(apiOn())API.cancelBooking(id).catch(function(){});b.status="cancelled";pushMsg(id,"customer","❌ "+t("cancelled")+": "+fmtDate(b.date)+" "+b.time,"cancel");save();toast(t("cancelled"));render()}
-function submitReview(bid){var b=booking(bid);if(!ui.rate){toast("★");return}S.reviews.push({id:uid(),shopId:b.shopId,name:b.name,stars:ui.rate,text:document.getElementById("revText").value.trim(),date:Date.now()});ui.rateFor=null;save();toast(t("thanks"));render()}
+function custCancel(id){var b=booking(id);if(!b)return;var sh=shop(b.shopId);
+ b.status="cancelled";
+ pushMsg(id,"customer","❌ "+t("cancelled")+": "+fmtDate(b.date)+" "+b.time,"cancel");
+ if(apiOn()&&!(sh&&sh.localOnly)){b.cancelPending=true;save();toast(t("cancelled"));render();syncCancel(b)}
+ else{save();toast(t("cancelled"));render()}}
+function submitReview(bid){var b=booking(bid);if(!b)return;if(!ui.rate){toast("★");return}S.reviews.push({id:uid(),shopId:b.shopId,name:b.name,stars:ui.rate,text:document.getElementById("revText").value.trim(),date:Date.now()});ui.rateFor=null;save();toast(t("thanks"));render()}
 function viewRequests(){var list=myBookings();return '<h2 class="sec">'+t("requests")+'</h2>'+(list.length?list.map(function(b){return bookingCard(b,"customer")}).join(""):emptyBox("cal",t("noReq")))}
 function threadsFor(role,shopId){var seen={},out=[];S.messages.slice().reverse().forEach(function(m){var b=booking(m.bookingId);if(!b||seen[b.id])return;if(!S.customer||b.phone!==S.customer.phone)return;seen[b.id]=1;out.push({b:b,last:m})});return out}
 function viewMessages(role,shopId){var th=threadsFor(role,shopId);
  if(ui.thread)return viewThread(role);
  return '<h2 class="sec">'+t("messages")+'</h2>'+(th.length?th.map(function(x){var sh=shop(x.b.shopId);var un=S.messages.filter(function(m){return m.bookingId===x.b.id&&!m.readByCustomer}).length;
-  return '<button class="msg '+(un?"unread":"")+'" style="width:100%;text-align:start" onclick="openThread(\''+x.b.id+'\')"><div class="row"><b class="grow">'+esc(sh?nm(sh.name):"")+'</b>'+statusTag(x.b.status)+(un?'<span class="badge" style="position:static">'+un+'</span>':'')+'</div><div class="mut" style="margin-top:4px">'+esc(x.last.text)+'</div><div class="mut">'+fmtDate(x.b.date)+' '+x.b.time+' · '+esc(nm(x.b.serviceName))+'</div></button>'}).join(""):emptyBox("chat",t("noMsg")))}
-function openThread(id){ui.thread=id;ui.tab="messages";render();window.scrollTo(0,0)}
+  return '<button class="msg '+(un?"unread":"")+'" style="width:100%;text-align:start" onclick="openThread(\''+x.b.id+'\')"><div class="row"><b class="grow">'+esc(sh?nm(sh.name):"")+'</b>'+statusTag(x.b.status)+(un?'<span class="badge" style="position:static">'+un+'</span>':'')+'</div><div class="mut" style="margin-top:4px">'+esc(x.last.text)+'</div><div class="mut">'+fmtDate(x.b.date)+' '+esc(x.b.time)+' · '+esc(nm(x.b.serviceName))+'</div></button>'}).join(""):emptyBox("chat",t("noMsg")))}
+function openThread(id){ui.thread=id;ui.tab="messages";render();apiSync({silent:true});setTimeout(function(){window.scrollTo(0,document.body.scrollHeight)},60)}
 function viewThread(role){var b=booking(ui.thread);if(!b){ui.thread=null;return viewMessages("customer")}
  var sh=shop(b.shopId);
  S.messages.forEach(function(m){if(m.bookingId===b.id){m.readByCustomer=true}});save();
@@ -890,12 +1290,18 @@ function viewThread(role){var b=booking(ui.thread);if(!b){ui.thread=null;return 
  var actions="";
  if(role==="customer"&&(b.status==="pending"||b.status==="approved"))actions='<div class="row" style="margin-bottom:12px"><button class="btn bad grow" onclick="custCancel(\''+b.id+'\')">'+t("cancel")+'</button></div>';
  return '<div class="row" style="margin-bottom:10px"><button class="btn ghost sm" onclick="ui.thread=null;render()">‹ '+t("back")+'</button><h3 class="grow" style="margin:0">'+esc(head)+'</h3>'+statusTag(b.status)+'</div>'
- +'<div class="card" style="padding:12px 16px"><div class="kv"><span>'+t("service")+'</span><b>'+esc(nm(b.serviceName))+' · '+b.price+'₺</b></div><div class="kv"><span>'+t("date")+'</span><b>'+fmtDate(b.date)+' · '+b.time+'</b></div></div>'
+ +'<div class="card" style="padding:12px 16px"><div class="kv"><span>'+t("service")+'</span><b>'+esc(nm(b.serviceName))+' · '+b.price+'₺</b></div><div class="kv"><span>'+t("date")+'</span><b>'+fmtDate(b.date)+' · '+esc(b.time)+'</b></div></div>'
  +actions
  +'<div class="thread">'+msgs.map(function(m){var mine=m.from==="customer";return '<div class="bub '+(mine?"me":"them")+'">'+esc(m.text)+'<small>'+new Date(m.date).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+'</small></div>'}).join("")+'</div>'
  +'<div class="searchrow"><input class="inp" id="chatInp" placeholder="'+t("writeMsg")+'" onkeydown="if(event.key===\'Enter\')sendChat(\''+role+'\')"><button class="btn gold" onclick="sendChat(\''+role+'\')">'+t("send")+'</button></div>'}
-function sendChat(role){var v=document.getElementById("chatInp").value.trim();if(!v)return;pushMsg(ui.thread,"customer",v,"chat");if(apiOn())API.sendMessage({bookingId:ui.thread,from:"customer",text:v,phone:S.customer?S.customer.phone:""}).catch(function(){});save();render()}
-function viewCustProfile(){var c=S.customer||{name:"",phone:"",country:"TR",city:"",district:""};ui.loc={country:c.country,city:c.city,district:c.district};
+function sendChat(role){var inp=document.getElementById("chatInp");var v=inp.value.trim();if(!v||!booking(ui.thread))return;
+ inp.value="";
+ var m=pushMsg(ui.thread,"customer",v,"chat");m.phone=S.customer?S.customer.phone:"";m.syncPending=apiOn();
+ save();render();setTimeout(function(){window.scrollTo(0,document.body.scrollHeight)},40);
+ if(m.syncPending)syncMessage(m).then(function(){render()})}
+function viewCustProfile(){var c=S.customer||{name:"",phone:"",country:"TR",city:"",district:""};
+ var pfKey=(c.phone||"")+"|"+(S.session||"");
+ if(ui._pfKey!==pfKey){ui._pfKey=pfKey;ui.loc={country:c.country,city:c.city,district:c.district}}
  var initials=c.name?c.name.trim().split(/\s+/).slice(0,2).map(function(w){return w[0]}).join("").toUpperCase():"";
  return '<div class="card" style="display:flex;gap:14px;align-items:center"><span class="uavatar" style="width:62px;height:62px;font-size:22px">'+(initials||IC.user)+'</span>'
  +'<div class="grow"><h3 style="font-size:19px;margin:0">'+esc(c.name||t("guestLbl"))+'</h3><div class="mut">'+(c.phone?('+'+esc(c.phone)):'')+(c.district?(' · '+esc(c.district)+', '+esc(c.city)):'')+'</div>'
@@ -910,21 +1316,49 @@ function viewCustProfile(){var c=S.customer||{name:"",phone:"",country:"TR",city
  +'<div id="pfLocWrap">'+locFields("pf",ui.loc)+'</div>'
  +'<div class="field" style="margin-top:12px">'+phoneField("pf",localNum(c.phone,c.country),countryByCode(c.country)[1])+'</div>'
  +'<button class="btn block" onclick="saveProfile()">'+t("save")+'</button></div>'
- +'<div class="card"><h3>'+t("server")+'</h3><p class="mut">'+(apiOn()?('🟢 '+t("serverOn")+' · '+esc(apiBase())):('⚪ '+t("serverOff")))+'</p><input class="inp" id="apiUrl" dir="ltr" placeholder="'+t("serverPh")+'" value="'+esc(apiBase())+'"><button class="btn gold block" style="margin-top:10px" onclick="saveServer()">'+t("serverSave")+'</button></div>'
+ +'<div class="card"><h3>'+t("server")+'</h3><p class="mut">'+serverStatusText()+'</p><input class="inp" id="apiUrl" dir="ltr" placeholder="'+t("serverPh")+'" value="'+esc(apiBase())+'"><button class="btn gold block" style="margin-top:10px" onclick="saveServer()">'+t("serverSave")+'</button></div>'
  +'<div class="card"><h3>'+t("complaint")+'</h3><textarea class="inp" id="compText" placeholder="'+t("complaintPh")+'"></textarea><button class="btn ghost block" style="margin-top:10px" onclick="sendComplaint()">'+t("send")+'</button></div>'
  +'<div class="card"><div class="kv"><span>'+t("help")+'</span><b>EasyBarber</b></div><div class="kv"><span>'+t("privacy")+' / '+t("terms")+'</span><b>✓</b></div>'
  +'<button class="btn bad block" style="margin-top:10px" onclick="deleteData(this)">'+t("deleteData")+'</button>'
  +'<button class="btn ghost block" style="margin-top:10px" onclick="doLogout()">'+t("logout")+'</button></div>'}
-function saveProfile(){var name=document.getElementById("pfName").value.trim();var phone=checkPhone("pf");if(!name||!phone){toast(t("nameReq"));return}var loc=readLoc("pf");S.customer={name:name,phone:phone,country:loc.country,city:loc.city,district:loc.district};save();toast(t("saved"));render()}
-function saveServer(){var v=document.getElementById("apiUrl").value.trim().replace(/\/+$/,"");try{if(v)localStorage.setItem("easybarber_api_base_url",v);else localStorage.removeItem("easybarber_api_base_url")}catch(e){}toast(t("saved"));apiSync();render()}
-function sendComplaint(){var v=document.getElementById("compText").value.trim();if(!v)return;S.complaints.push({id:uid(),name:S.customer?S.customer.name:"",phone:S.customer?S.customer.phone:"",text:v,date:Date.now()});save();toast(t("thanks"));render()}
-function deleteData(btn){if(btn.dataset.arm){localStorage.removeItem(KEY);S=seed();save();ui.screen="welcome";ui.slide=0;render()}else{btn.dataset.arm="1";btn.textContent="⚠️ "+t("deleteConfirm")}}
+function serverStatusText(){
+ if(!apiOn())return "⚪ "+t("serverOff");
+ var dot=serverState.status==="online"?"🟢 "+t("serverOn")
+  :serverState.status==="offline"?"🔴 "+t("serverDown")
+  :serverState.status==="waking"?"🟡 "+t("serverWaking")
+  :"🟡 "+t("serverChecking");
+ return dot+" · "+esc(apiBase())}
+function saveProfile(){var name=document.getElementById("pfName").value.trim();var phone=checkPhone("pf");
+ if(!name){toast(t("nameReq"));return}if(!phone)return;
+ var loc=readLoc("pf");var oldPhone=S.customer?S.customer.phone:"";
+ S.customer={name:name,phone:phone,country:loc.country,city:loc.city,district:loc.district};
+ var acc=findAccount(oldPhone);
+ if(acc){acc.name=name;acc.phone=phone;acc.country=loc.country;acc.city=loc.city;acc.district=loc.district}
+ if(S.session&&S.session!=="guest")S.session=phone;
+ ui._pfKey=phone+"|"+(S.session||"");
+ save();toast(t("saved"));render();apiSync({silent:true})}
+function saveServer(){var v=document.getElementById("apiUrl").value.trim().replace(/\/+$/,"");
+ if(v&&!/^https?:\/\//i.test(v)){toast(t("serverBadUrl"));return}
+ try{localStorage.setItem("easybarber_api_base_url",v)}catch(e){}
+ if(!v){setServerStatus("off");toast(t("saved"));render();return}
+ setServerStatus("checking");render();
+ apiSync({silent:true}).then(function(ok){toast(ok?t("serverOn"):t("serverError"));render()})}
+function sendComplaint(){var el=document.getElementById("compText");var v=el.value.trim();if(!v)return;el.value="";
+ S.complaints.push({id:uid(),name:S.customer?S.customer.name:"",phone:S.customer?S.customer.phone:"",text:v,date:Date.now()});
+ save();toast(t("thanks"));render()}
+function deleteData(btn){if(btn.dataset.arm){
+  try{localStorage.removeItem(KEY);localStorage.removeItem("easybarber_api_base_url")}catch(e){}
+  S=seed();S.shops=S.shops.map(normShop);save();closeSheet();
+  ui.screen="welcome";ui.slide=0;ui.tab="home";ui.shopId=null;ui.thread=null;ui._pfKey=null;ui.mapFocus=null;
+  setServerStatus(apiOn()?"unknown":"off");render();window.scrollTo(0,0)}
+ else{btn.dataset.arm="1";btn.textContent="⚠️ "+t("deleteConfirm")}}
 function appHead(){var c=S.customer;var un=c?unreadFor("customer"):0;
  var initials=c&&c.name?c.name.trim().split(/\s+/).slice(0,2).map(function(w){return w[0]}).join("").toUpperCase():"";
  return '<div class="apphead"><button class="uavatar" style="border:2px solid rgba(255,255,255,.55);cursor:pointer" onclick="custTab(\'profile\')" aria-label="'+t("profile")+'">'+(initials||IC.user)+'</button>'
  +'<div class="grow" style="min-width:0"><div class="hi">'+t("hello")+' 👋</div><div class="nm">'+esc(c&&c.name?c.name:t("guestLbl"))+'</div></div>'
  +'<button class="iconbtn" onclick="openSheet(\'notif\')" aria-label="'+t("notifications")+'">'+IC.bell+(un&&S.notifPref?'<span class="badge">'+un+'</span>':'')+'</button></div>'}
 function viewCustomer(){
+ if(ui.shopId&&!shop(ui.shopId))ui.shopId=null;
  var body=ui.shopId?viewShopDetail():ui.tab==="home"||ui.tab==="favs"?viewCustomerHome():ui.tab==="requests"?viewRequests():ui.tab==="messages"?viewMessages("customer"):viewCustProfile();
  var head=ui.shopId?topbar(nm(shop(ui.shopId).name),t("customer"),"ui.shopId=null;render()"):appHead();
  return head+'<main>'+body+'</main>'+custTabs()}
@@ -932,21 +1366,38 @@ function viewCustomer(){
 function render(){
  document.documentElement.lang=S.lang;
  document.documentElement.dir=S.lang==="ar"?"rtl":"ltr";
+ var vals={},active=document.activeElement,activeId=active&&active.id,sel=null;
+ document.querySelectorAll("#app input[id],#app textarea[id],#app select[id]").forEach(function(el){
+  vals[el.id]={v:el.value,c:el.checked}});
+ try{if(active&&active.selectionStart!=null)sel=[active.selectionStart,active.selectionEnd]}catch(e){}
  var html=ui.screen==="splash"?viewSplash():ui.screen==="welcome"?viewWelcome():ui.screen==="auth"?viewAuth():viewCustomer();
  document.getElementById("app").innerHTML=html;
+ Object.keys(vals).forEach(function(id){var el=document.getElementById(id);if(!el)return;
+  if(el.type==="checkbox")el.checked=vals[id].c;
+  else if(el.value!==vals[id].v)el.value=vals[id].v});
+ if(activeId){var a=document.getElementById(activeId);
+  if(a&&a!==document.activeElement){try{a.focus({preventScroll:true})}catch(e){a.focus()}
+   try{if(sel&&a.setSelectionRange)a.setSelectionRange(sel[0],sel[1])}catch(e){}}}
+ updateServerInd();
+ initMap();
 }
 render();
 setTimeout(splashDone,1500);
 apiSync();
-/* pull-to-refresh feel */
+/* pull-to-refresh: waits for the real server sync (incl. wake-up) */
 (function(){var startY=null,pulling=false;
  document.addEventListener("touchstart",function(e){if(ui.screen==="customer"&&window.scrollY<=0)startY=e.touches[0].clientY},{passive:true});
- document.addEventListener("touchmove",function(e){if(startY==null)return;var dy=e.touches[0].clientY-startY;
-  if(dy>72&&!pulling){pulling=true;var ind=document.getElementById("pullInd");document.getElementById("pullTxt").textContent=t("refreshing");ind.classList.add("show");
-   ui.loading=true;if(ui.tab==="home"||ui.tab==="favs")render();apiSync();
-   setTimeout(function(){ui.loading=false;ind.classList.remove("show");pulling=false;startY=null;if(ui.screen==="customer")render()},800)}},{passive:true});
+ document.addEventListener("touchmove",function(e){if(startY==null||pulling)return;var dy=e.touches[0].clientY-startY;
+  if(dy>72){pulling=true;startY=null;var ind=document.getElementById("pullInd");
+   document.getElementById("pullTxt").textContent=t("refreshing");ind.classList.add("show");
+   apiSync().then(function(){ind.classList.remove("show");pulling=false})}},
+  {passive:true});
  document.addEventListener("touchend",function(){startY=null},{passive:true});
 })();
+/* keep bookings/messages fresh while the app is open */
+setInterval(function(){if(ui.screen==="customer"&&!document.hidden)apiSync({silent:true})},45000);
+document.addEventListener("visibilitychange",function(){
+ if(!document.hidden&&ui.screen==="customer")apiSync({silent:true})});
 </script>
 </body>
 </html>
