@@ -1,0 +1,1063 @@
+<!doctype html>
+<html lang="tr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>EasyBarber — Berber</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Noto+Kufi+Arabic:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+
+:root{--navy:#12263f;--navy2:#1b3658;--cream:#f7f1e5;--paper:#fffdf8;--gold:#c99a3c;--gold2:#e7c476;--ink:#1d2733;--mut:#71808f;--line:#e7ddcb;--ok:#1e7d4f;--bad:#b3372f;--warn:#b07a12}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:#0d1c30 radial-gradient(900px 500px at 50% -10%,#24466e,transparent);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",sans-serif;color:var(--ink);min-height:100vh}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+#app{max-width:520px;margin:0 auto;background:var(--cream);min-height:100vh;position:relative;box-shadow:0 0 60px rgba(0,0,0,.45)}
+@media(min-width:900px){#app{max-width:760px}}
+main{padding:16px 16px 110px}
+.topbar{position:sticky;top:0;z-index:30;background:var(--navy);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px}
+.topbar .ttl{font-weight:800;font-size:18px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.topbar .sub{font-size:12px;color:var(--gold2);font-weight:600}
+.iconbtn{background:rgba(255,255,255,.12);border:0;color:#fff;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;position:relative}
+.iconbtn svg{width:20px;height:20px}
+.badge{position:absolute;top:-5px;inset-inline-end:-5px;background:#d6453d;color:#fff;font-size:11px;font-weight:800;min-width:19px;height:19px;border-radius:10px;display:grid;place-items:center;padding:0 5px}
+.langs{display:flex;gap:6px}
+.langs button{background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:9px;padding:6px 9px;font-weight:700;font-size:13px;min-height:34px}
+.langs button.on{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(18,38,63,.05)}
+h2.sec{font-size:17px;margin:20px 2px 10px;color:var(--navy)}
+h3{margin:0 0 6px;font-size:16px;color:var(--navy)}
+.mut{color:var(--mut);font-size:13.5px}
+.row{display:flex;gap:10px;align-items:center}
+.grow{flex:1;min-width:0}
+.btn{background:var(--navy);color:#fff;border:0;border-radius:13px;padding:13px 18px;font-weight:750;min-height:48px}
+.btn.gold{background:var(--gold);color:var(--navy)}
+.btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+.btn.ok{background:var(--ok)} .btn.bad{background:var(--bad)} .btn.sm{padding:9px 13px;min-height:40px;font-size:14px;border-radius:11px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.block{width:100%}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:9px 14px;font-weight:650;min-height:40px}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+label.fl{display:block;font-size:13px;font-weight:700;color:var(--navy);margin:0 0 6px;min-height:34px;display:flex;align-items:flex-end}
+input.inp,select.inp,textarea.inp{width:100%;padding:12px 13px;border:1.5px solid var(--line);border-radius:13px;background:#fff;color:var(--ink);min-height:48px}
+textarea.inp{min-height:76px;resize:vertical}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fgrid .full{grid-column:1/-1}
+@media(max-width:380px){.fgrid{grid-template-columns:1fr}}
+.field{margin-bottom:12px}
+.err{color:var(--bad);font-size:13px;font-weight:650;margin-top:6px;display:none}
+.err.show{display:block}
+.shopcard{display:flex;gap:13px;align-items:flex-start}
+.avatar{width:58px;height:58px;border-radius:17px;background:linear-gradient(140deg,var(--navy2),var(--navy));color:var(--gold2);display:grid;place-items:center;flex:none}
+.avatar svg{width:29px;height:29px}
+.stars{color:var(--gold);font-weight:800;font-size:13.5px}
+.tag{display:inline-block;background:#f1e6cf;color:#7c5c14;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:750}
+.tag.ok{background:#dff2e6;color:var(--ok)} .tag.bad{background:#fbe3e1;color:var(--bad)} .tag.warn{background:#fdf0d3;color:var(--warn)} .tag.grey{background:#eceff2;color:var(--mut)}
+.heart{background:none;border:0;font-size:24px;line-height:1;color:#c8cfd6;padding:6px;min-width:40px;min-height:40px}
+.heart.on{color:#d6453d}
+.days{display:flex;gap:8px;flex-wrap:wrap;padding-bottom:6px}
+.day{flex:none;width:62px;text-align:center;border:1.5px solid var(--line);background:#fff;border-radius:15px;padding:9px 2px;font-weight:700;color:var(--ink)}
+.day small{display:block;color:var(--mut);font-weight:650;font-size:11.5px}
+.day.on{background:var(--navy);color:#fff;border-color:var(--navy)} .day.on small{color:var(--gold2)}
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(min-width:640px){.slots{grid-template-columns:repeat(6,1fr)}}
+.slot{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:11px 2px;font-weight:750;min-height:46px;color:var(--navy)}
+.slot.on{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+.slot.full{background:#efe9db;color:#a79c86;text-decoration:line-through;cursor:not-allowed}
+.svc{display:flex;gap:11px;align-items:center;border:1.5px solid var(--line);background:#fff;border-radius:15px;padding:13px;width:100%;text-align:start;color:var(--ink);margin-bottom:9px}
+.svc.on{border-color:var(--gold);background:#fdf6e3;box-shadow:0 0 0 2px var(--gold2) inset}
+.price{font-weight:850;color:var(--navy);white-space:nowrap}
+.tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;background:var(--navy);display:flex;z-index:40;padding:8px 6px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media(min-width:900px){.tabbar{max-width:760px}}
+.tab{flex:1;background:none;border:0;color:#aebdd0;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:700;padding:6px 2px;min-height:52px;position:relative;border-radius:12px}
+.tab svg{width:23px;height:23px}
+.tab.on{color:var(--gold2)}
+.tab .badge{top:0;inset-inline-end:calc(50% - 22px)}
+.splash{min-height:100vh;background:linear-gradient(165deg,#0d1c30,#1b3658 60%,#274a73);color:#fff;padding:34px 22px calc(30px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));display:flex;flex-direction:column}
+.logo{width:92px;height:92px;border-radius:28px;background:linear-gradient(145deg,var(--gold2),var(--gold));display:grid;place-items:center;margin:26px auto 14px;box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.logo svg{width:50px;height:50px;color:var(--navy)}
+.splash h1{text-align:center;margin:0;font-size:36px;letter-spacing:.2px}
+.splash .tagline{text-align:center;color:#c9d6e6;margin:8px 0 30px;font-size:15px}
+.pick{display:flex;gap:15px;align-items:center;width:100%;text-align:start;background:rgba(255,255,255,.97);border:0;border-radius:20px;padding:18px;margin-bottom:14px;color:var(--ink);box-shadow:0 10px 26px rgba(0,0,0,.25)}
+.pick .avatar{width:62px;height:62px}
+.pick b{font-size:18px;color:var(--navy);display:block}
+.pick span{color:var(--mut);font-size:13.5px}
+.adminlink{background:none;border:0;color:#9fb4cb;font-weight:700;padding:14px;align-self:center;min-height:44px}
+.msg{border:1px solid var(--line);background:#fff;border-radius:16px;padding:14px;margin-bottom:11px}
+.msg.unread{border-color:var(--gold);background:#fdf8ec}
+.thread{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.bub{max-width:82%;padding:10px 13px;border-radius:16px;font-size:14.5px;line-height:1.45}
+.bub.me{align-self:flex-end;background:var(--navy);color:#fff;border-end-end-radius:5px}
+.bub.them{align-self:flex-start;background:#f0ead9;border-end-start-radius:5px}
+.bub small{display:block;opacity:.65;font-size:11px;margin-top:4px}
+.statgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}
+@media(min-width:640px){.statgrid{grid-template-columns:repeat(4,1fr)}}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:17px;padding:15px}
+.stat b{font-size:25px;color:var(--navy);display:block}
+.stat span{color:var(--mut);font-size:12.5px;font-weight:700}
+.bars{display:flex;align-items:flex-end;gap:9px;height:130px;padding-top:8px}
+.barcol{flex:1;text-align:center;font-size:11px;color:var(--mut);font-weight:700}
+.bar{background:linear-gradient(180deg,var(--gold2),var(--gold));border-radius:7px 7px 0 0;margin:0 auto 6px;width:70%;min-height:4px}
+.chairgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:11px}
+.chair{background:#fff;border:1.5px dashed #d9cba6;border-radius:16px;padding:13px;min-height:110px}
+.empty{text-align:center;color:var(--mut);padding:34px 16px}
+.empty .big{font-size:40px;margin-bottom:8px}
+.toast{position:fixed;bottom:104px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:13px 20px;border-radius:14px;font-weight:750;z-index:90;box-shadow:0 12px 30px rgba(0,0,0,.35);max-width:92vw;text-align:center;display:none}
+.toast.show{display:block}
+.searchrow{display:flex;gap:9px;margin-bottom:12px}
+.searchrow .inp{flex:1}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14.5px}
+.kv:last-child{border-bottom:0}
+.kv b{color:var(--navy);text-align:end}
+.ratebtn{background:none;border:0;font-size:30px;color:#d8d2c2;padding:4px;min-width:42px;min-height:42px}
+.ratebtn.on{color:var(--gold)}
+.notice{background:#fdf0d3;border:1px solid #ecd28f;color:#7c5c14;border-radius:14px;padding:13px 15px;font-weight:650;font-size:14px;margin-bottom:14px}
+hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
+[dir=rtl] .days,[dir=rtl] .slots{direction:rtl}
+
+.fgrid{align-items:start}
+.fgrid>div{display:flex;flex-direction:column;min-width:0}
+.phoneRow{display:flex;gap:8px}.phoneRow .dial{width:92px;flex:none;text-align:center;font-weight:800;color:var(--navy)}
+details.server{margin-top:18px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:12px 14px;color:#dbe6f2}
+details.server summary{cursor:pointer;font-weight:800;min-height:36px;display:flex;align-items:center}
+details.server .inp{margin:8px 0}
+[dir=rtl] .phoneRow{direction:ltr}
+[dir=rtl] input[type=time],[dir=rtl] input[type=date],[dir=rtl] input[type=number]{direction:ltr;text-align:right}
+
+/* ===== 2026 design refresh: premium navy-teal + gold ===== */
+:root{--navy:#0b2239;--navy2:#123a5c;--teal:#0e7c7b;--teal2:#14a39a;--cream:#eef4f3;--paper:#ffffff;--gold:#d9a441;--gold2:#f2cd7e;--ink:#16232e;--mut:#647482;--line:#dce6e3}
+body{background:linear-gradient(160deg,#071a2c,#0b2f47 55%,#0a3d3c);font-family:"Plus Jakarta Sans","Noto Kufi Arabic",system-ui,-apple-system,"Segoe UI",sans-serif}
+#app{background:linear-gradient(180deg,#e9f2f1,#f6f3ea 340px);border-radius:0}
+@media(min-width:900px){#app{border-radius:28px;margin:18px auto;min-height:calc(100vh - 36px);overflow:hidden}}
+.topbar{background:linear-gradient(120deg,#0b2239,#11405f 60%,#0e6b6a);padding:16px 18px;border-radius:0 0 22px 22px;box-shadow:0 10px 26px rgba(7,26,44,.28)}
+.topbar .ttl{font-size:20px;letter-spacing:.2px}.topbar .sub{color:var(--gold2)}
+.card{border:1px solid rgba(255,255,255,.7);border-radius:22px;padding:18px;box-shadow:0 12px 30px rgba(11,34,57,.09);background:rgba(255,255,255,.92)}
+h2.sec{font-size:19px;margin:24px 2px 12px}
+.btn{border-radius:15px;padding:14px 18px;background:linear-gradient(120deg,var(--navy2),var(--teal));box-shadow:0 8px 20px rgba(14,124,123,.25);transition:transform .15s,box-shadow .15s}
+.btn:active{transform:scale(.98)}
+.btn.gold{background:linear-gradient(120deg,var(--gold2),var(--gold));color:#3a2a05;box-shadow:0 8px 20px rgba(217,164,65,.35)}
+.btn.ghost{background:#fff;box-shadow:none}.btn.ok{background:linear-gradient(120deg,#177a4c,#1e9e63)}.btn.bad{background:linear-gradient(120deg,#a92e28,#cf443c)}
+input.inp,select.inp,textarea.inp{border-radius:15px;border-color:#d3e0dc;background:#fbfdfc;padding:13px 14px}
+input.inp:focus,select.inp:focus,textarea.inp:focus{outline:2px solid rgba(20,163,154,.45);border-color:var(--teal2)}
+.chip.on,.day.on{background:linear-gradient(120deg,var(--navy2),var(--teal));border-color:transparent}
+.slot{border-radius:14px}.slot.on{background:linear-gradient(120deg,var(--gold2),var(--gold))}
+.tabbar{background:rgba(9,31,51,.96);backdrop-filter:blur(14px);border-radius:24px 24px 0 0;box-shadow:0 -10px 30px rgba(7,26,44,.35);padding-top:10px}
+.tab{border-radius:16px;transition:background .2s,color .2s}
+.tab.on{color:#fff;background:linear-gradient(120deg,rgba(20,163,154,.9),rgba(217,164,65,.85))}
+.splash{background:radial-gradient(700px 420px at 85% -5%,rgba(20,163,154,.55),transparent),radial-gradient(600px 400px at -10% 70%,rgba(217,164,65,.35),transparent),linear-gradient(165deg,#071a2c,#0e3654 58%,#0a4a47);padding-top:26px}
+.logo{width:104px;height:104px;border-radius:32px;background:linear-gradient(145deg,#f6d98c,#d9a441 60%,#b97f22);box-shadow:0 20px 44px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.6)}
+.splash h1{font-size:42px;font-weight:800}.splash .tagline{color:#bfe0dc;font-size:16px}
+.pick{border-radius:24px;padding:20px;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);box-shadow:0 16px 36px rgba(0,0,0,.28)}
+.pick .avatar{border-radius:20px}
+.heroArt{display:flex;justify-content:center;margin:6px 0 4px}
+.featRow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 18px}
+.feat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:12px 8px;text-align:center;color:#e6f2f0;font-size:12.5px;font-weight:700}
+.feat svg{width:24px;height:24px;color:var(--gold2);display:block;margin:0 auto 6px}
+.loginWrap{min-height:100vh;background:radial-gradient(640px 380px at 90% -5%,rgba(20,163,154,.5),transparent),linear-gradient(165deg,#071a2c,#0e3654 60%,#0a4a47);padding:22px 18px calc(30px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.loginCard{background:rgba(255,255,255,.96);border-radius:28px;padding:24px 20px;box-shadow:0 24px 54px rgba(0,0,0,.35);max-width:480px;margin:0 auto}
+.shopPick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 4px}
+.shopPick button{border:2px solid var(--line);background:#fbfdfc;border-radius:18px;padding:14px 10px;text-align:start;color:var(--ink)}
+.shopPick button.on{border-color:var(--gold);background:#fdf6e0;box-shadow:0 0 0 2px rgba(242,205,126,.6)}
+.shopPick b{color:var(--navy);display:block;font-size:15.5px}.shopPick span{color:var(--mut);font-size:12.5px}
+.stepBar{display:flex;gap:6px;margin:14px 0}.stepBar i{flex:1;height:6px;border-radius:99px;background:#dbe7e3}.stepBar i.on{background:linear-gradient(90deg,var(--teal2),var(--gold))}
+.todayHero{background:linear-gradient(125deg,#0b2239,#12506b 58%,#0e7c7b);color:#fff;border-radius:26px;padding:20px;box-shadow:0 18px 40px rgba(11,34,57,.3);margin-bottom:14px;position:relative;overflow:hidden}
+.todayHero:after{content:"✂";position:absolute;inset-inline-end:8px;bottom:-26px;font-size:110px;opacity:.13;transform:rotate(-18deg)}
+.todayHero h2{margin:0 0 4px;font-size:23px}.todayHero .mut{color:#bfe0dc}
+.heroStats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px;position:relative;z-index:1}
+.heroStats div{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:11px;text-align:center}
+.heroStats b{font-size:20px;display:block}.heroStats span{font-size:11.5px;color:#cfe6e2;font-weight:700}
+.quickGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:6px}
+.quick{background:#fff;border:1px solid var(--line);border-radius:19px;padding:14px 4px 11px;text-align:center;font-weight:750;font-size:12.5px;color:var(--navy);box-shadow:0 8px 20px rgba(11,34,57,.07)}
+.quick svg{width:25px;height:25px;color:var(--teal);display:block;margin:0 auto 6px}
+.chair{border:1.5px solid #e3d3a8;background:linear-gradient(180deg,#fffdf4,#fff);border-radius:20px;box-shadow:0 10px 24px rgba(11,34,57,.08)}
+.chair .freeTag{display:inline-block;background:#dff2e6;color:var(--ok);border-radius:99px;padding:3px 10px;font-weight:800;font-size:12px;margin-top:8px}
+.stat{border-radius:20px;box-shadow:0 10px 24px rgba(11,34,57,.07)}
+.bar{background:linear-gradient(180deg,var(--teal2),var(--teal));border-radius:8px 8px 3px 3px}
+.msg{border-radius:19px}.bub.me{background:linear-gradient(120deg,var(--navy2),var(--teal))}
+.mapBox{height:284px;border-radius:24px;overflow:hidden;border:1px solid #d8e4dc;background:#eef3e4;position:relative;box-shadow:inset 0 0 0 1px rgba(255,255,255,.6),0 14px 30px rgba(11,34,57,.14)}
+.mapSvg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.mapPinWrap{position:absolute;left:50%;top:52%;transform:translate(-50%,-100%);z-index:6;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.mapPulse{position:absolute;left:50%;bottom:-7px;width:54px;height:54px;margin-left:-27px;border-radius:50%;background:rgba(217,164,65,.35);animation:mapPulse 2.2s ease-out infinite}
+.mapPulse.p2{animation-delay:1.1s}
+@keyframes mapPulse{0%{transform:scale(.35);opacity:.9}100%{transform:scale(1.5);opacity:0}}
+.mapPin{position:relative;width:52px;height:52px;border-radius:50% 50% 50% 6px;transform:rotate(-45deg);background:linear-gradient(140deg,#f6d98c,#d9a441 62%,#b97f22);border:3px solid #fff;box-shadow:0 12px 26px rgba(11,34,57,.38);display:grid;place-items:center}
+.mapPin svg{width:25px;height:25px;color:#0b2239;transform:rotate(45deg)}
+.mapPinDot{width:12px;height:5px;border-radius:50%;background:rgba(11,34,57,.3);margin-top:3px}
+.mapCoord{position:absolute;bottom:12px;inset-inline-start:12px;z-index:5;background:rgba(255,255,255,.92);color:#0b2239;border-radius:99px;padding:6px 12px;font-weight:800;font-size:12px;direction:ltr;box-shadow:0 6px 16px rgba(11,34,57,.16)}
+@media(prefers-reduced-motion:reduce){.mapPulse{animation:none;opacity:.35}}
+.mapPinBadge{position:absolute;top:12px;inset-inline-start:12px;z-index:5;background:rgba(9,31,51,.92);color:#fff;border-radius:99px;padding:7px 13px;font-weight:800;font-size:13px}
+.mapPinBadge svg{width:15px;height:15px;vertical-align:-2px;color:var(--gold2)}
+.mapNote{font-size:12.5px;color:var(--mut);margin-top:8px}
+.pin{width:30px;height:30px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:linear-gradient(140deg,var(--gold2),var(--gold));color:#3a2a05;display:grid;place-items:center;font-weight:800;border:2px solid #fff;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.empty{background:#fff;border:1.5px dashed #cfe0da;border-radius:22px;margin-bottom:14px;padding:38px 18px;font-weight:650}
+.emptyIcon{width:78px;height:78px;margin:2px auto 14px;border-radius:50%;display:grid;place-items:center;color:var(--teal);background:radial-gradient(circle at 32% 28%,#ffffff 0,#e7f4f1 52%,#d8ece7 100%);border:1px solid #c9e2da;box-shadow:0 10px 24px rgba(14,124,123,.15),inset 0 0 0 6px rgba(255,255,255,.55)}
+.emptyIcon svg{width:37px;height:37px}
+.emptyIcon.cal{color:var(--navy2);background:radial-gradient(circle at 32% 28%,#ffffff 0,#eef3f8 52%,#dde7f0 100%);border-color:#d2dee9;box-shadow:0 10px 24px rgba(11,34,57,.13),inset 0 0 0 6px rgba(255,255,255,.55)}
+main{animation:fadeUp .35s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){main{animation:none}.btn{transition:none}}
+@media(max-width:380px){.quickGrid{grid-template-columns:repeat(2,1fr)}.shopPick{grid-template-columns:1fr}}
+
+
+/* ===== Real phone-app interface pass ===== */
+#app{min-height:100dvh}
+.screenIn{animation:screenIn .38s cubic-bezier(.22,.9,.3,1)}
+@keyframes screenIn{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
+[dir=rtl] .screenIn{animation-name:screenInR}
+@keyframes screenInR{from{opacity:0;transform:translateX(-22px)}to{opacity:1;transform:none}}
+/* splash */
+.splashApp{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;padding:32px 24px calc(32px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:radial-gradient(640px 420px at 85% -5%,rgba(20,163,154,.55),transparent),radial-gradient(520px 380px at -10% 78%,rgba(217,164,65,.35),transparent),linear-gradient(165deg,#071a2c,#0e3654 58%,#0a4a47);cursor:pointer}
+.splashLogo{width:118px;height:118px;border-radius:36px;background:linear-gradient(145deg,#f6d98c,#d9a441 60%,#b97f22);display:grid;place-items:center;box-shadow:0 24px 54px rgba(0,0,0,.42),inset 0 2px 0 rgba(255,255,255,.65);animation:logoPop .9s cubic-bezier(.2,1.4,.3,1) both,floaty 3.2s ease-in-out 1s infinite}
+.splashLogo svg{width:60px;height:60px;color:#0b2239}
+@keyframes logoPop{from{opacity:0;transform:scale(.55) rotate(-10deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.splashApp h1{font-size:44px;margin:22px 0 6px;font-weight:800;letter-spacing:.2px;animation:fadeUp .7s .25s both}
+.splashApp .tagline{color:#bfe0dc;font-size:16px;margin:0;animation:fadeUp .7s .4s both}
+.loadBar{width:168px;height:6px;border-radius:99px;background:rgba(255,255,255,.18);margin-top:44px;overflow:hidden}
+.loadBar i{display:block;height:100%;width:45%;border-radius:99px;background:linear-gradient(90deg,var(--teal2),var(--gold2));animation:loadSlide 1.15s ease-in-out infinite}
+@keyframes loadSlide{0%{transform:translateX(-110%)}100%{transform:translateX(380%)}}
+/* onboarding */
+.onboard{min-height:100dvh;display:flex;flex-direction:column;color:#fff;padding:18px 22px calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:radial-gradient(640px 420px at 90% -5%,rgba(20,163,154,.5),transparent),radial-gradient(520px 380px at -10% 80%,rgba(217,164,65,.32),transparent),linear-gradient(165deg,#071a2c,#0e3654 58%,#0a4a47)}
+.obTop{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.skipBtn{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.28);color:#fff;font-weight:800;border-radius:99px;padding:10px 20px;min-height:44px}
+.obVisual{flex:1;display:flex;align-items:center;justify-content:center;padding:26px 0 10px}
+.obCard{width:min(320px,86vw);background:rgba(255,255,255,.97);color:var(--ink);border-radius:30px;padding:22px;box-shadow:0 28px 60px rgba(0,0,0,.38);animation:screenIn .45s cubic-bezier(.22,.9,.3,1)}
+.obIcon{width:74px;height:74px;border-radius:24px;background:linear-gradient(140deg,var(--navy2),var(--teal));color:var(--gold2);display:grid;place-items:center;margin-bottom:14px}
+.obIcon svg{width:37px;height:37px}
+.obLine{height:12px;border-radius:99px;background:#e3ece9;margin-top:12px}
+.obLine.gold{background:linear-gradient(90deg,var(--gold2),var(--gold));width:62%}
+.obLine.teal{background:linear-gradient(90deg,var(--teal2),var(--teal));width:80%}
+.obLine.short{width:46%}
+.obText{text-align:center;animation:fadeUp .45s both}
+.obText h2{font-size:29px;margin:0 0 10px;line-height:1.2}
+.obText p{color:#c9e2de;font-size:16px;line-height:1.55;margin:0 auto;max-width:420px}
+.dots{display:flex;gap:8px;justify-content:center;margin:26px 0 18px}
+.dots i{width:9px;height:9px;border-radius:99px;background:rgba(255,255,255,.32);transition:all .3s}
+.dots i.on{width:30px;background:linear-gradient(90deg,var(--teal2),var(--gold2))}
+.obNext{font-size:17px;padding:16px;border-radius:17px}
+.obAlt{background:none;border:0;color:#d7e9e6;font-weight:800;padding:14px;min-height:48px;width:100%}
+/* auth */
+.authWrap{min-height:100dvh;background:radial-gradient(640px 380px at 90% -5%,rgba(20,163,154,.5),transparent),linear-gradient(165deg,#071a2c,#0e3654 60%,#0a4a47);padding:20px 18px calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.authCard{background:rgba(255,255,255,.97);border-radius:30px;padding:24px 20px;box-shadow:0 24px 54px rgba(0,0,0,.35);max-width:500px;margin:0 auto}
+.shopList{display:flex;flex-direction:column;gap:10px;max-height:264px;overflow-y:auto;padding:2px}
+.shopRow{display:flex;align-items:center;gap:12px;width:100%;text-align:start;border:2px solid var(--line);background:#fbfdfc;border-radius:19px;padding:11px 14px;color:var(--ink);min-height:62px}
+.shopRow.on{border-color:var(--gold);background:#fdf6e0;box-shadow:0 0 0 2px rgba(242,205,126,.55)}
+.shopRow b{color:var(--navy);display:block;font-size:16px}
+.shopRow span{color:var(--mut);font-size:12.5px}
+.shopAva{width:46px;height:46px;border-radius:15px;flex:none;display:grid;place-items:center;font-weight:800;font-size:17px;color:var(--gold2);background:linear-gradient(140deg,var(--navy2),var(--teal))}
+.shopRow .tick{margin-inline-start:auto;width:26px;height:26px;border-radius:50%;border:2px solid #cfdcd8;display:grid;place-items:center;color:#fff;flex:none}
+.shopRow.on .tick{background:var(--teal);border-color:var(--teal)}
+.shopRow .tick svg{width:15px;height:15px;opacity:0}
+.shopRow.on .tick svg{opacity:1}
+.passWrap{position:relative}
+.passWrap .inp{padding-inline-end:52px}
+.eyeBtn{position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);width:42px;height:42px;border:0;background:none;color:var(--mut);display:grid;place-items:center;border-radius:12px}
+.eyeBtn svg{width:22px;height:22px}
+.authRow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 16px;flex-wrap:wrap}
+.remember{display:flex;align-items:center;gap:9px;font-weight:700;color:var(--navy);cursor:pointer;min-height:44px}
+.remember input{display:none}
+.switch{width:48px;height:28px;border-radius:99px;background:#cfdcd8;position:relative;transition:background .25s;flex:none}
+.switch:after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 7px rgba(0,0,0,.25);transition:transform .25s}
+.remember input:checked + .switch{background:var(--teal)}
+.remember input:checked + .switch:after{transform:translateX(20px)}
+[dir=rtl] .remember input:checked + .switch:after{transform:translateX(-20px)}
+.forgotBtn{background:none;border:0;color:var(--teal);font-weight:800;padding:10px 4px;min-height:44px}
+.divider{display:flex;align-items:center;gap:12px;color:var(--mut);font-size:13px;font-weight:700;margin:18px 0 14px}
+.divider:before,.divider:after{content:"";flex:1;height:1px;background:var(--line)}
+/* register steps */
+.regWrap{min-height:100dvh;background:linear-gradient(180deg,#e9f2f1,#f6f3ea 340px);padding-bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.regHead{background:linear-gradient(120deg,#0b2239,#11405f 60%,#0e6b6a);color:#fff;padding:16px 18px 20px;border-radius:0 0 26px 26px;box-shadow:0 10px 26px rgba(7,26,44,.28)}
+.regHead h2{margin:12px 0 2px;font-size:clamp(20px,5.6vw,24px)}
+.regHead .sub{color:#bfe0dc;font-size:14px}
+.progressTrack{height:8px;border-radius:99px;background:rgba(255,255,255,.22);margin-top:16px;overflow:hidden}
+.progressTrack i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--teal2),var(--gold2));transition:width .45s cubic-bezier(.22,.9,.3,1)}
+.stepLabels{display:flex;justify-content:space-between;gap:6px;margin-top:9px;font-size:11px;font-weight:800;color:#9fc4c0}
+.stepLabels span.on{color:var(--gold2)}
+.regBody{padding:18px 16px 8px;max-width:640px;margin:0 auto}
+.regNav{display:flex;gap:10px;max-width:640px;margin:6px auto 0;padding:0 16px}
+.regNav .btn{flex:1;padding:15px;font-size:16px}
+.svcToggle{display:flex;align-items:center;gap:12px;width:100%;text-align:start;border:2px solid var(--line);background:#fff;border-radius:18px;padding:14px;margin-bottom:10px;color:var(--ink);min-height:64px}
+.svcToggle.on{border-color:var(--teal);background:#eef7f5}
+.svcToggle .tick{width:27px;height:27px;border-radius:9px;border:2px solid #cfdcd8;display:grid;place-items:center;color:#fff;flex:none}
+.svcToggle.on .tick{background:var(--teal);border-color:var(--teal)}
+.svcToggle .tick svg{width:16px;height:16px;opacity:0}
+.svcToggle.on .tick svg{opacity:1}
+.sumRow{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14.5px}
+.sumRow b{color:var(--navy);text-align:end}
+/* app shell */
+.appHead{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;padding:14px 16px;color:#fff;background:linear-gradient(120deg,#0b2239,#11405f 60%,#0e6b6a);border-radius:0 0 24px 24px;box-shadow:0 10px 26px rgba(7,26,44,.28)}
+.appHead .ava{width:48px;height:48px;border-radius:16px;flex:none;display:grid;place-items:center;font-weight:800;font-size:18px;color:#3a2a05;background:linear-gradient(145deg,#f6d98c,#d9a441);box-shadow:inset 0 2px 0 rgba(255,255,255,.6)}
+.appHead .nm{font-weight:800;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.appHead .st{font-size:12.5px;color:#bfe0dc;font-weight:700;display:flex;align-items:center;gap:6px}
+.openDot{width:9px;height:9px;border-radius:50%;background:#35d07f;box-shadow:0 0 0 3px rgba(53,208,127,.25)}
+.openDot.off{background:#e0655c;box-shadow:0 0 0 3px rgba(224,101,92,.25)}
+.bellBtn{position:relative;width:46px;height:46px;border-radius:15px;border:0;background:rgba(255,255,255,.13);color:#fff;display:grid;place-items:center;flex:none}
+.bellBtn svg{width:23px;height:23px}
+.bellBtn .badge{top:-5px;inset-inline-end:-5px}
+main{padding-bottom:124px}
+.tabbar{bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:calc(100% - 24px);max-width:496px;border-radius:27px;padding:8px 7px;box-shadow:0 18px 42px rgba(7,26,44,.45)}
+@media(min-width:900px){.tabbar{max-width:736px}}
+.tab{min-height:56px;border-radius:19px}
+.tab svg{width:24px;height:24px}
+/* bottom sheet */
+.sheetOverlay{position:fixed;inset:0;background:rgba(5,18,30,.55);backdrop-filter:blur(3px);z-index:80;display:flex;align-items:flex-end;justify-content:center;animation:fadeIn .25s both}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.sheet{background:#fff;width:100%;max-width:560px;max-height:86dvh;overflow-y:auto;border-radius:30px 30px 0 0;padding:12px 20px calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));animation:sheetUp .38s cubic-bezier(.22,.9,.3,1)}
+@keyframes sheetUp{from{transform:translateY(60px);opacity:.4}to{transform:none;opacity:1}}
+.sheetHandle{width:46px;height:5px;border-radius:99px;background:#d5e0dc;margin:2px auto 16px}
+.sheet h3{font-size:20px}
+.notifRow{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:start;background:#fbfdfc;border:1.5px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px;color:var(--ink)}
+.notifRow .nIco{width:42px;height:42px;border-radius:14px;flex:none;display:grid;place-items:center;background:#fdf6e0;color:#9a7414}
+.notifRow .nIco svg{width:21px;height:21px}
+/* skeleton */
+.skel{border-radius:22px;background:linear-gradient(100deg,#e2ebe8 40%,#f4f8f6 50%,#e2ebe8 60%);background-size:220% 100%;animation:shimmer 1.15s linear infinite;margin-bottom:14px}
+@keyframes shimmer{from{background-position:180% 0}to{background-position:-40% 0}}
+.langs.dark button{border-color:#c3d4cf;color:var(--navy)}
+.langs.dark button.on{background:var(--gold);border-color:var(--gold);color:#3a2a05}
+
+.obMockRow{display:flex;align-items:center;gap:11px;background:#f4f8f6;border:1px solid #e0eae6;border-radius:16px;padding:11px 13px;margin-top:10px;text-align:start}
+.obMockRow .mIco{width:38px;height:38px;border-radius:12px;flex:none;display:grid;place-items:center;background:linear-gradient(140deg,var(--navy2),var(--teal));color:var(--gold2)}
+.obMockRow .mIco svg{width:20px;height:20px}
+.obMockRow b{color:var(--navy);display:block;font-size:14.5px}
+.obMockRow span{color:var(--mut);font-size:12.5px}
+.obBubble{max-width:88%;padding:10px 13px;border-radius:16px;font-size:14px;margin-top:10px;text-align:start;line-height:1.45}
+.obBubble.them{background:#f0ead9;border-end-start-radius:5px}
+.obBubble.me{background:linear-gradient(120deg,var(--navy2),var(--teal));color:#fff;margin-inline-start:auto;border-end-end-radius:5px}
+.obBars{display:flex;align-items:flex-end;gap:10px;height:96px;margin-top:14px;padding:0 6px}
+.obBars i{flex:1;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,var(--teal2),var(--teal))}
+.obBars i.gold{background:linear-gradient(180deg,var(--gold2),var(--gold))}
+@media(prefers-reduced-motion:reduce){.splashLogo,.loadBar i,.screenIn,.obCard,.sheet,.sheetOverlay,.skel{animation:none}}
+@media(min-width:900px){
+ #app{max-width:980px}
+ main{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:start}
+ main>*{min-width:0}
+ main>.todayHero,main>h2.sec,main>.quickGrid,main>.days,main>.notice,main>.empty,main>.statgrid,main>.chairgrid,main>.thread,main>.searchrow,main>.row{grid-column:1/-1}
+ .authCard{max-width:560px}
+ .regBody,.regNav{max-width:760px}
+ .obNext,.obAlt{width:min(520px,100%);margin-inline:auto}
+ .splashApp h1{font-size:52px}
+}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+/* ================================================================
+   EasyBarber — BERBER (barber-only) single-file HTML
+   BAĞLANTI NOKTASI / CONNECTION POINT:
+   Sunucun hazır olunca aşağıdaki adresi yaz (örn. "https://api.ornek.com").
+   Adres boşsa uygulama bu cihazda (localStorage) demo olarak çalışır.
+   Adres doluysa istekler şu uçlara gider:
+     POST /barber/login            {shopId, password}  -> {token, shop}
+     POST /barber/register         {shop}              -> {token, shop}
+     GET  /barber/shop             -> {shop}
+     GET  /barber/bookings         -> {bookings:[...]}
+     POST /barber/bookings         {booking}           (kapı müşterisi)
+     POST /bookings/:id/approve | reject | cancel | complete | no-show
+     GET  /messages                -> {messages:[...]}
+     POST /messages                {bookingId, text}
+     PUT  /barber/services         {services:[...]}
+     PUT  /barber/hours            {open, close, breakStart, breakEnd, slot, blocked}
+   Ayrıca uygulama içindeki "Sunucu adresi" alanından da yazılabilir.
+   ================================================================ */
+const EASYBARBER_API_BASE_URL = "";
+/* ============ Icons (inline SVG) ============ */
+var IC={
+scissors:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 8 20 19M8.5 16 20 5"/></svg>',
+home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>',
+heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20.5C6 16.5 3 13.3 3 9.6 3 6.8 5.2 5 7.7 5c1.7 0 3.3.9 4.3 2.3C13 5.9 14.6 5 16.3 5 18.8 5 21 6.8 21 9.6c0 3.7-3 6.9-9 10.9z"/></svg>',
+cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12z"/></svg>',
+user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.6 4.5-5 8-5s6.5 1.4 8 5"/></svg>',
+chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>',
+shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 7.7-8 9-4.6-1.3-8-4.5-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>',
+back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>',
+clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>',
+chair:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 3v9h10V3M7 12v3h10v-3M12 15v4M8 21h8M12 19v2"/></svg>',
+gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>',
+chatEmpty:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01" stroke-width="2.7"/></svg>',
+bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>',
+eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="3"/></svg>',
+eyeOff:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l16 16"/><path d="M9.9 5.2A9.6 9.6 0 0 1 12 5c6 0 9.5 7 9.5 7a17.6 17.6 0 0 1-3 3.7M6 8A16.9 16.9 0 0 0 2.5 12S6 19 12 19c1.2 0 2.3-.3 3.3-.7"/></svg>',
+check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg>',
+calEmpty:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="m9.3 15.6 1.9 1.9 3.5-3.6"/></svg>'
+};
+/* ============ Locations: country -> city -> district (compact embedded data) ============ */
+/* [code, dial, tr, en, ar, "City1|City2|..."]  Türkiye cities/districts below. Manual entry always available. */
+var COUNTRIES=[
+["TR","+90","Türkiye","Türkiye","تركيا",""],
+["SA","+966","Suudi Arabistan","Saudi Arabia","السعودية","Riyad|Cidde|Mekke|Medine|Dammam|Taif|Tebük|Abha"],
+["AE","+971","Birleşik Arap Emirlikleri","UAE","الإمارات","Dubai|Abu Dabi|Şarika|Acman|Rasü'l-Hayme|Füceyre"],
+["QA","+974","Katar","Qatar","قطر","Doha|Reyyan|Vakra|Havar|Şahaniye"],
+["KW","+965","Kuveyt","Kuwait","الكويت","Kuveyt Şehri|Havalli|Farvaniye|Cahra|Ahmedi"],
+["EG","+20","Mısır","Egypt","مصر","Kahire|İskenderiye|Gize|Port Said|Süveyş|Luksor|Asvan|Mansura"],
+["IQ","+964","Irak","Iraq","العراق","Bağdat|Basra|Musul|Erbil|Süleymaniye|Kerkük|Necef|Kerbela"],
+["SY","+963","Suriye","Syria","سوريا","Şam|Halep|Humus|Lazkiye|Hama|İdlib|Deyrizor"],
+["JO","+962","Ürdün","Jordan","الأردن","Amman|İrbid|Zerka|Akabe|Salt"],
+["LB","+961","Lübnan","Lebanon","لبنان","Beyrut|Trablus|Sayda|Sur|Baalbek"],
+["PS","+970","Filistin","Palestine","فلسطين","Gazze|Ramallah|Nablus|El Halil|Kudüs"],
+["YE","+967","Yemen","Yemen","اليمن","Sana|Aden|Taiz|Hudeyde"],
+["OM","+968","Umman","Oman","عُمان","Maskat|Salala|Suhar|Nizva"],
+["BH","+973","Bahreyn","Bahrain","البحرين","Manama|Muharrak|Riffa"],
+["DZ","+213","Cezayir","Algeria","الجزائر","Cezayir|Vahran|Konstantin|Annaba|Blida"],
+["MA","+212","Fas","Morocco","المغرب","Kazablanka|Rabat|Marakeş|Fes|Tanca|Agadir"],
+["TN","+216","Tunus","Tunisia","تونس","Tunus|Sıfaks|Suse|Kayrevan"],
+["LY","+218","Libya","Libya","ليبيا","Trablus|Bingazi|Misrata|Zaviye"],
+["SD","+249","Sudan","Sudan","السودان","Hartum|Omdurman|Port Sudan"],
+["DE","+49","Almanya","Germany","ألمانيا","Berlin|Hamburg|Münih|Köln|Frankfurt|Stuttgart|Düsseldorf|Dortmund|Essen|Leipzig|Bremen|Dresden|Hannover|Nürnberg|Duisburg"],
+["FR","+33","Fransa","France","فرنسا","Paris|Marsilya|Lyon|Toulouse|Nice|Nantes|Strasbourg|Montpellier|Bordeaux|Lille"],
+["GB","+44","İngiltere","United Kingdom","المملكة المتحدة","Londra|Birmingham|Manchester|Glasgow|Liverpool|Leeds|Sheffield|Edinburgh|Bristol|Cardiff"],
+["US","+1","ABD","United States","الولايات المتحدة","New York|Los Angeles|Chicago|Houston|Phoenix|Philadelphia|San Antonio|San Diego|Dallas|Austin|Miami|Seattle|Denver|Boston|Atlanta"],
+["NL","+31","Hollanda","Netherlands","هولندا","Amsterdam|Rotterdam|Lahey|Utrecht|Eindhoven|Groningen"],
+["BE","+32","Belçika","Belgium","بلجيكا","Brüksel|Anvers|Gent|Charleroi|Liège|Brugge"],
+["AT","+43","Avusturya","Austria","النمسا","Viyana|Graz|Linz|Salzburg|Innsbruck"],
+["CH","+41","İsviçre","Switzerland","سويسرا","Zürih|Cenevre|Basel|Bern|Lozan"],
+["SE","+46","İsveç","Sweden","السويد","Stockholm|Göteborg|Malmö|Uppsala"],
+["NO","+47","Norveç","Norway","النرويج","Oslo|Bergen|Trondheim|Stavanger"],
+["DK","+45","Danimarka","Denmark","الدنمارك","Kopenhag|Aarhus|Odense|Aalborg"],
+["ES","+34","İspanya","Spain","إسبانيا","Madrid|Barselona|Valensiya|Sevilla|Zaragoza|Malaga|Bilbao"],
+["IT","+39","İtalya","Italy","إيطاليا","Roma|Milano|Napoli|Torino|Palermo|Cenova|Bolonya|Floransa"],
+["GR","+30","Yunanistan","Greece","اليونان","Atina|Selanik|Patra|Kandiye|Larisa"],
+["BG","+359","Bulgaristan","Bulgaria","بلغاريا","Sofya|Filibe|Varna|Burgaz|Ruse"],
+["RO","+40","Romanya","Romania","رومانيا","Bükreş|Cluj|Timişoara|Yaş|Köstence"],
+["AZ","+994","Azerbaycan","Azerbaijan","أذربيجان","Bakü|Gence|Sumgayıt|Mingeçevir"],
+["GE","+995","Gürcistan","Georgia","جورجيا","Tiflis|Batum|Kutaisi|Rustavi"],
+["RU","+7","Rusya","Russia","روسيا","Moskova|St. Petersburg|Novosibirsk|Kazan|Yekaterinburg|Samara"],
+["UA","+380","Ukrayna","Ukraine","أوكرانيا","Kiev|Harkiv|Odessa|Dnipro|Lviv"],
+["IR","+98","İran","Iran","إيران","Tahran|Meşhed|İsfahan|Tebriz|Şiraz|Ahvaz"],
+["PK","+92","Pakistan","Pakistan","باكستان","Karaçi|Lahor|İslamabad|Faysalabad|Ravalpindi"],
+["IN","+91","Hindistan","India","الهند","Mumbai|Delhi|Bangalore|Haydarabad|Ahmedabad|Chennai|Kolkata"],
+["ID","+62","Endonezya","Indonesia","إندونيسيا","Cakarta|Surabaya|Bandung|Medan|Semarang"],
+["MY","+60","Malezya","Malaysia","ماليزيا","Kuala Lumpur|George Town|İpoh|Johor Bahru"],
+["CA","+1","Kanada","Canada","كندا","Toronto|Montreal|Vancouver|Calgary|Ottawa|Edmonton"],
+["AU","+61","Avustralya","Australia","أستراليا","Sidney|Melbourne|Brisbane|Perth|Adelaide"],
+["CY","+357","Kıbrıs","Cyprus","قبرص","Lefkoşa|Limasol|Larnaka|Mağusa|Baf|Girne"]
+];
+var TR_CITIES="Adana|Adıyaman|Afyonkarahisar|Ağrı|Amasya|Ankara|Antalya|Artvin|Aydın|Balıkesir|Bilecik|Bingöl|Bitlis|Bolu|Burdur|Bursa|Çanakkale|Çankırı|Çorum|Denizli|Diyarbakır|Edirne|Elazığ|Erzincan|Erzurum|Eskişehir|Gaziantep|Giresun|Gümüşhane|Hakkari|Hatay|Isparta|Mersin|İstanbul|İzmir|Kars|Kastamonu|Kayseri|Kırklareli|Kırşehir|Kocaeli|Konya|Kütahya|Malatya|Manisa|Kahramanmaraş|Mardin|Muğla|Muş|Nevşehir|Niğde|Ordu|Rize|Sakarya|Samsun|Siirt|Sinop|Sivas|Tekirdağ|Tokat|Trabzon|Tunceli|Şanlıurfa|Uşak|Van|Yozgat|Zonguldak|Aksaray|Bayburt|Karaman|Kırıkkale|Batman|Şırnak|Bartın|Ardahan|Iğdır|Yalova|Karabük|Kilis|Osmaniye|Düzce".split("|");
+var TR_DISTRICTS={
+"İstanbul":"Adalar|Arnavutköy|Ataşehir|Avcılar|Bağcılar|Bahçelievler|Bakırköy|Başakşehir|Bayrampaşa|Beşiktaş|Beykoz|Beylikdüzü|Beyoğlu|Büyükçekmece|Çatalca|Çekmeköy|Esenler|Esenyurt|Eyüpsultan|Fatih|Gaziosmanpaşa|Güngören|Kadıköy|Kağıthane|Kartal|Küçükçekmece|Maltepe|Pendik|Sancaktepe|Sarıyer|Silivri|Sultanbeyli|Sultangazi|Şile|Şişli|Tuzla|Ümraniye|Üsküdar|Zeytinburnu",
+"Ankara":"Akyurt|Altındağ|Ayaş|Bala|Beypazarı|Çamlıdere|Çankaya|Çubuk|Elmadağ|Etimesgut|Evren|Gölbaşı|Güdül|Haymana|Kahramankazan|Kalecik|Keçiören|Kızılcahamam|Mamak|Nallıhan|Polatlı|Pursaklar|Sincan|Şereflikoçhisar|Yenimahalle",
+"İzmir":"Aliağa|Balçova|Bayındır|Bayraklı|Bergama|Beydağ|Bornova|Buca|Çeşme|Çiğli|Dikili|Foça|Gaziemir|Güzelbahçe|Karabağlar|Karaburun|Karşıyaka|Kemalpaşa|Kınık|Kiraz|Konak|Menderes|Menemen|Narlıdere|Ödemiş|Seferihisar|Selçuk|Tire|Torbalı|Urla",
+"Bursa":"Büyükorhan|Gemlik|Gürsu|Harmancık|İnegöl|İznik|Karacabey|Keles|Kestel|Mudanya|Mustafakemalpaşa|Nilüfer|Orhaneli|Orhangazi|Osmangazi|Yenişehir|Yıldırım",
+"Antalya":"Akseki|Aksu|Alanya|Demre|Döşemealtı|Elmalı|Finike|Gazipaşa|Gündoğmuş|İbradı|Kaş|Kemer|Kepez|Konyaaltı|Korkuteli|Kumluca|Manavgat|Muratpaşa|Serik",
+"Adana":"Aladağ|Ceyhan|Çukurova|Feke|İmamoğlu|Karaisalı|Karataş|Kozan|Pozantı|Saimbeyli|Sarıçam|Seyhan|Tufanbeyli|Yumurtalık|Yüreğir",
+"Konya":"Ahırlı|Akören|Akşehir|Altınekin|Beyşehir|Bozkır|Cihanbeyli|Çeltik|Çumra|Derbent|Derebucak|Doğanhisar|Emirgazi|Ereğli|Güneysınır|Hadım|Halkapınar|Hüyük|Ilgın|Kadınhanı|Karapınar|Karatay|Kulu|Meram|Sarayönü|Selçuklu|Seydişehir|Taşkent|Tuzlukçu|Yalıhüyük|Yunak",
+"Gaziantep":"Araban|İslahiye|Karkamış|Nizip|Nurdağı|Oğuzeli|Şahinbey|Şehitkamil|Yavuzeli",
+"Şanlıurfa":"Akçakale|Birecik|Bozova|Ceylanpınar|Eyyübiye|Halfeti|Haliliye|Harran|Hilvan|Karaköprü|Siverek|Suruç|Viranşehir",
+"Kocaeli":"Başiskele|Çayırova|Darıca|Derince|Dilovası|Gebze|Gölcük|İzmit|Kandıra|Karamürsel|Kartepe|Körfez",
+"Mersin":"Akdeniz|Anamur|Aydıncık|Bozyazı|Çamlıyayla|Erdemli|Gülnar|Mezitli|Mut|Silifke|Tarsus|Toroslar|Yenişehir",
+"Diyarbakır":"Bağlar|Bismil|Çermik|Çınar|Çüngüş|Dicle|Eğil|Ergani|Hani|Hazro|Kayapınar|Kocaköy|Kulp|Lice|Silvan|Sur|Yenişehir",
+"Hatay":"Altınözü|Antakya|Arsuz|Belen|Defne|Dörtyol|Erzin|Hassa|İskenderun|Kırıkhan|Kumlu|Payas|Reyhanlı|Samandağ|Yayladağı",
+"Manisa":"Ahmetli|Akhisar|Alaşehir|Demirci|Gölmarmara|Gördes|Kırkağaç|Köprübaşı|Kula|Salihli|Sarıgöl|Saruhanlı|Selendi|Soma|Şehzadeler|Turgutlu|Yunusemre",
+"Kayseri":"Akkışla|Bünyan|Develi|Felahiye|Hacılar|İncesu|Kocasinan|Melikgazi|Özvatan|Pınarbaşı|Sarıoğlan|Sarız|Talas|Tomarza|Yahyalı|Yeşilhisar",
+"Samsun":"19 Mayıs|Alaçam|Asarcık|Atakum|Ayvacık|Bafra|Canik|Çarşamba|Havza|İlkadım|Kavak|Ladik|Ondokuzmayıs|Salıpazarı|Tekkeköy|Terme|Vezirköprü|Yakakent",
+"Balıkesir":"Altıeylül|Ayvalık|Balya|Bandırma|Bigadiç|Burhaniye|Dursunbey|Edremit|Erdek|Gömeç|Gönen|Havran|İvrindi|Karesi|Kepsut|Manyas|Marmara|İvrindi|Savaştepe|Sındırgı|Susurluk",
+"Kahramanmaraş":"Afşin|Andırın|Çağlayancerit|Dulkadiroğlu|Ekinözü|Elbistan|Göksun|Nurhak|Onikişubat|Pazarcık|Türkoğlu",
+"Van":"Bahçesaray|Başkale|Çaldıran|Çatak|Edremit|Erciş|Gevaş|Gürpınar|İpekyolu|Muradiye|Özalp|Saray|Tuşba",
+"Aydın":"Bozdoğan|Buharkent|Çine|Didim|Efeler|Germencik|İncirliova|Karacasu|Karpuzlu|Koçarlı|Köşk|Kuşadası|Kuyucak|Nazilli|Priene|Söke|Sultanhisar|Yenipazar",
+"Tekirdağ":"Çerkezköy|Çorlu|Ergene|Hayrabolu|Kapaklı|Malkara|Marmaraereğlisi|Muratlı|Saray|Süleymanpaşa|Şarköy",
+"Sakarya":"Adapazarı|Akyazı|Arifiye|Erenler|Ferizli|Geyve|Hendek|Karapürçek|Karasu|Kaynarca|Kocaali|Pamukova|Sapanca|Serdivan|Söğütlü|Taraklı",
+"Muğla":"Bodrum|Dalaman|Datça|Fethiye|Kavaklıdere|Köyceğiz|Marmaris|Menteşe|Milas|Ortaca|Seydikemer|Ula|Yatağan",
+"Eskişehir":"Alpu|Beylikova|Çifteler|Günyüzü|Han|İnönü|Mahmudiye|Mihalgazi|Mihalıççık|Odunpazarı|Sarıcakaya|Seyitgazi|Sivrihisar|Tepebaşı",
+"Mardin":"Artuklu|Dargeçit|Derik|Kızıltepe|Mazıdağı|Midyat|Nusaybin|Ömerli|Savur|Yeşilli",
+"Tokat":"Almus|Artova|Başçiftlik|Erbaa|Merkez|Niksar|Pazar|Reşadiye|Sulusaray|Turhal|Yeşilyurt|Zile",
+"Trabzon":"Akçaabat|Araklı|Arsin|Beşikdüzü|Çarşıbaşı|Çaykara|Dernekpazarı|Düzköy|Hayrat|Köprübaşı|Maçka|Of|Ortahisar|Sürmene|Şalpazarı|Tonya|Vakfıkebir|Yomra",
+"Denizli":"Acıpayam|Babadağ|Baklan|Bekilli|Beyağaç|Bozkurt|Buldan|Çal|Çameli|Çardak|Çivril|Güney|Honaz|Kale|Merkezefendi|Pamukkale|Sarayköy|Serinhisar|Tavas",
+"Ordu":"Akkuş|Altınordu|Aybastı|Çamaş|Çatalpınar|Çaybaşı|Fatsa|Gölköy|Gülyalı|Gürgentepe|İkizce|Kabadüz|Kabataş|Korgan|Kumru|Mesudiye|Perşembe|Ulubey|Ünye",
+"Afyonkarahisar":"Başmakçı|Bayat|Bolvadin|Çay|Çobanlar|Dazkırı|Dinar|Emirdağ|Evciler|Hocalar|İhsaniye|İscehisar|Kızılören|Merkez|Sandıklı|Sinpaşa|Şuhut",
+"Sivas":"Akıncılar|Altınyayla|Divriği|Doğanşar|Gemerek|Gölova|Gürün|Hafik|İmranlı|Kangal|Koyulhisar|Merkez|Şarkışla|Ulaş|Yıldızeli|Zara",
+"Elazığ":"Ağın|Alacakaya|Arıcak|Baskil|Karakoçan|Keban|Kovancılar|Maden|Merkez|Palu|Sivrice",
+"Malatya":"Akçadağ|Arapgir|Arguvan|Battalgazi|Darende|Doğanşehir|Doğanyol|Hekimhan|Kale|Kuluncak|Pütürge|Yazıhan|Yeşilyurt"
+};
+
+var L={
+tr:{tagline:"Randevuları ve dükkânını yönet",barber:"Berber Uygulaması",barberSub:"Randevuları ve dükkânını yönet",today:"Bugün",calendar:"Takvim",messages:"Mesajlar",services:"Hizmetler",earnings:"Gelir",profile:"Profil",pending:"Onay bekliyor",approved:"Onaylandı",rejected:"Reddedildi",cancelled:"İptal edildi",completed:"Tamamlandı",noshow:"Gelmedi",cancel:"İptal Et",approve:"Onayla",reject:"Reddet",complete:"Tamamla",markNoshow:"Gelmedi işaretle",login:"Giriş Yap",password:"Şifre",wrongPass:"Şifre yanlış",chooseShop:"Dükkânını seç",logout:"Çıkış Yap",back:"Geri",writeMsg:"Mesaj yaz…",send:"Gönder",noMsg:"Henüz mesaj yok",phone:"Telefon (zorunlu)",phonePh:"5xx xxx xx xx",phoneReq:"Telefon zorunlu — geçerli bir numara yaz",nameReq:"Adını yaz",country:"Ülke",city:"Şehir / İl",district:"İlçe",manual:"Diğer (elle yaz)",save:"Kaydet",saved:"Kaydedildi",chairBoard:"Koltuk Panosu",free:"Boş",blocked:"Kapalı saatler",addBlock:"Saat kapatmak / açmak için saate bas",date:"Tarih",time:"Saat",add:"Ekle",del:"Sil",price:"Fiyat (₺)",duration:"Süre (dk)",svcNameTr:"Hizmet adı (TR)",svcNameEn:"Hizmet adı (EN)",svcNameAr:"Hizmet adı (AR)",addService:"Hizmet Ekle",shopNameTr:"Dükkân adı (TR)",shopNameEn:"Dükkân adı (EN)",shopNameAr:"Dükkân adı (AR)",address:"Adres",openTime:"Açılış",closeTime:"Kapanış",breakStart:"Mola başlangıcı",breakEnd:"Mola bitişi",slotInterval:"Saat aralığı (dk)",cancelHours:"İptal süresi (saat önce)",chairCount:"Koltuk sayısı",staffCount:"Çalışan sayısı",newPass:"Yeni şifre",changePass:"Şifreyi Değiştir",phoneMissing:"Telefon numaran eksik! Müşterilerin sana ulaşması için telefon zorunlu.",totalRevenue:"Toplam gelir",last7:"Son 7 gün",todayBookings:"Bugünkü randevular",noBookings:"Randevu yok",walkin:"Kapı müşterisi ekle",guestName:"Müşteri adı",service:"Hizmet",shop:"Dükkân",register:"Yeni berber kaydı",registerSub:"Dükkânını oluştur, kendi şifrenle gir",barberName:"Berber / dükkân adı",createShop:"Dükkânı Oluştur",haveShop:"Zaten dükkânım var",passReq:"Şifre yaz (en az 4 karakter)",server:"Sunucu adresi",serverPh:"https://api.ornek.com",serverNote:"Boş bırakırsan veriler sadece bu cihazda kalır. Sunucu adresini yazarsan müşteri uygulamasıyla bağlanır.",serverSaved:"Sunucu adresi kaydedildi",serverErr:"Sunucuya ulaşılamadı",demoNote:"Demo şifreler: Berber 1 → 0000 · Berber 2 → 1234",offlineNote:"Bu HTML tek dosyadır; sunucu bağlı değilken veriler bu cihazda saklanır.",chairs:"koltuk",staff:"çalışan",todayEarn:"Bugünkü gelir",weekEarn:"Son 7 gün geliri",doneCount:"Tamamlanan",pendingCount:"Bekleyen talep",newRequest:"Yeni randevu talebi"},
+en:{tagline:"Manage bookings and your shop",barber:"Barber App",barberSub:"Manage bookings and your shop",today:"Today",calendar:"Calendar",messages:"Messages",services:"Services",earnings:"Earnings",profile:"Profile",pending:"Pending",approved:"Approved",rejected:"Rejected",cancelled:"Cancelled",completed:"Completed",noshow:"No-show",cancel:"Cancel",approve:"Approve",reject:"Reject",complete:"Complete",markNoshow:"Mark no-show",login:"Log In",password:"Password",wrongPass:"Wrong password",chooseShop:"Choose your shop",logout:"Log Out",back:"Back",writeMsg:"Write a message…",send:"Send",noMsg:"No messages yet",phone:"Phone (required)",phonePh:"5xx xxx xx xx",phoneReq:"Phone is required — enter a valid number",nameReq:"Enter your name",country:"Country",city:"City",district:"District",manual:"Other (type manually)",save:"Save",saved:"Saved",chairBoard:"Chair Board",free:"Free",blocked:"Blocked times",addBlock:"Tap a time to block / unblock it",date:"Date",time:"Time",add:"Add",del:"Delete",price:"Price (₺)",duration:"Duration (min)",svcNameTr:"Service name (TR)",svcNameEn:"Service name (EN)",svcNameAr:"Service name (AR)",addService:"Add Service",shopNameTr:"Shop name (TR)",shopNameEn:"Shop name (EN)",shopNameAr:"Shop name (AR)",address:"Address",openTime:"Opening",closeTime:"Closing",breakStart:"Break start",breakEnd:"Break end",slotInterval:"Slot interval (min)",cancelHours:"Cancellation window (hours before)",chairCount:"Chairs",staffCount:"Staff",newPass:"New password",changePass:"Change Password",phoneMissing:"Your phone number is missing! Phone is required so customers can reach you.",totalRevenue:"Total revenue",last7:"Last 7 days",todayBookings:"Today's bookings",noBookings:"No bookings",walkin:"Add walk-in customer",guestName:"Customer name",service:"Service",shop:"Shop",register:"New barber registration",registerSub:"Create your shop, log in with your own password",barberName:"Barber / shop name",createShop:"Create Shop",haveShop:"I already have a shop",passReq:"Enter a password (at least 4 characters)",server:"Server address",serverPh:"https://api.example.com",serverNote:"Leave empty to keep data on this device only. Enter your server address to connect with the customer app.",serverSaved:"Server address saved",serverErr:"Could not reach the server",demoNote:"Demo passwords: Barber 1 → 0000 · Barber 2 → 1234",offlineNote:"This HTML is a single file; without a server, data stays on this device.",chairs:"chairs",staff:"staff",todayEarn:"Today's earnings",weekEarn:"Last 7 days earnings",doneCount:"Completed",pendingCount:"Pending requests",newRequest:"New booking request"},
+ar:{tagline:"أدر الحجوزات ومحلّك",barber:"تطبيق الحلاق",barberSub:"أدر الحجوزات ومحلّك",today:"اليوم",calendar:"التقويم",messages:"الرسائل",services:"الخدمات",earnings:"الدخل",profile:"الملف الشخصي",pending:"بانتظار الموافقة",approved:"تمت الموافقة",rejected:"مرفوض",cancelled:"ملغي",completed:"اكتمل",noshow:"لم يحضر",cancel:"إلغاء",approve:"موافقة",reject:"رفض",complete:"إتمام",markNoshow:"لم يحضر",login:"تسجيل الدخول",password:"كلمة المرور",wrongPass:"كلمة المرور خاطئة",chooseShop:"اختر محلك",logout:"تسجيل الخروج",back:"رجوع",writeMsg:"اكتب رسالة…",send:"إرسال",noMsg:"لا رسائل بعد",phone:"الهاتف (إلزامي)",phonePh:"5xx xxx xx xx",phoneReq:"الهاتف إلزامي — أدخل رقماً صحيحاً",nameReq:"أدخل اسمك",country:"الدولة",city:"المدينة",district:"الحي / المنطقة",manual:"أخرى (اكتب يدوياً)",save:"حفظ",saved:"تم الحفظ",chairBoard:"لوحة الكراسي",free:"فارغ",blocked:"الأوقات المغلقة",addBlock:"اضغط على وقت لإغلاقه / فتحه",date:"التاريخ",time:"الوقت",add:"إضافة",del:"حذف",price:"السعر (₺)",duration:"المدة (دقيقة)",svcNameTr:"اسم الخدمة (TR)",svcNameEn:"اسم الخدمة (EN)",svcNameAr:"اسم الخدمة (AR)",addService:"إضافة خدمة",shopNameTr:"اسم المحل (TR)",shopNameEn:"اسم المحل (EN)",shopNameAr:"اسم المحل (AR)",address:"العنوان",openTime:"الافتتاح",closeTime:"الإغلاق",breakStart:"بداية الاستراحة",breakEnd:"نهاية الاستراحة",slotInterval:"الفاصل الزمني (دقيقة)",cancelHours:"مهلة الإلغاء (ساعات قبل)",chairCount:"عدد الكراسي",staffCount:"عدد الموظفين",newPass:"كلمة مرور جديدة",changePass:"تغيير كلمة المرور",phoneMissing:"رقم هاتفك مفقود! الهاتف إلزامي ليصل إليك الزبائن.",totalRevenue:"إجمالي الدخل",last7:"آخر 7 أيام",todayBookings:"حجوزات اليوم",noBookings:"لا حجوزات",walkin:"إضافة زبون مباشر",guestName:"اسم الزبون",service:"الخدمة",shop:"المحل",register:"تسجيل حلاق جديد",registerSub:"أنشئ محلك وسجّل الدخول بكلمة مرورك",barberName:"اسم الحلاق / المحل",createShop:"إنشاء المحل",haveShop:"لدي محل بالفعل",passReq:"أدخل كلمة مرور (4 أحرف على الأقل)",server:"عنوان الخادم",serverPh:"https://api.example.com",serverNote:"اتركه فارغاً لتبقى البيانات على هذا الجهاز فقط. اكتب عنوان خادمك للاتصال بتطبيق الزبون.",serverSaved:"تم حفظ عنوان الخادم",serverErr:"تعذّر الوصول إلى الخادم",demoNote:"كلمات مرور تجريبية: حلاق 1 ← 0000 · حلاق 2 ← 1234",offlineNote:"هذا الملف HTML واحد؛ بدون خادم تبقى البيانات على هذا الجهاز.",chairs:"كرسي",staff:"موظف",todayEarn:"دخل اليوم",weekEarn:"دخل آخر 7 أيام",doneCount:"المكتملة",pendingCount:"الطلبات المعلقة",newRequest:"طلب حجز جديد"}
+};
+
+Object.assign(L.tr,{map:"Dükkân Konumu (Harita)",mapNote:"Konumu değiştirmek için koordinatları yaz ya da “Konumumu kullan”a bas, sonra Kaydet.",useLocation:"📍 Konumumu kullan",directions:"Yol tarifi",lat:"Enlem (lat)",lng:"Boylam (lng)",quick:"Hızlı işlemler",hello:"Hoş geldin",mapFeat:"Harita",calFeat:"Takvim",msgFeat:"Mesajlar",welcomeBack:"Tekrar hoş geldin",loginSub:"Dükkânını seç, şifrenle gir",stepLoc:"Konum",locSet:"Konum alındı ✓",locErr:"Konum alınamadı"});
+Object.assign(L.en,{map:"Shop Location (Map)",mapNote:"To change the location, type coordinates or tap “Use my location”, then Save.",useLocation:"📍 Use my location",directions:"Directions",lat:"Latitude (lat)",lng:"Longitude (lng)",quick:"Quick actions",hello:"Welcome",mapFeat:"Map",calFeat:"Calendar",msgFeat:"Messages",welcomeBack:"Welcome back",loginSub:"Choose your shop, enter your password",stepLoc:"Location",locSet:"Location set ✓",locErr:"Could not get location"});
+Object.assign(L.ar,{map:"موقع المحل (الخريطة)",mapNote:"لتغيير الموقع اكتب الإحداثيات أو اضغط «استخدم موقعي» ثم احفظ.",useLocation:"📍 استخدم موقعي",directions:"الاتجاهات",lat:"خط العرض (lat)",lng:"خط الطول (lng)",quick:"إجراءات سريعة",hello:"أهلاً بك",mapFeat:"الخريطة",calFeat:"التقويم",msgFeat:"الرسائل",welcomeBack:"أهلاً بعودتك",loginSub:"اختر محلك وأدخل كلمة المرور",stepLoc:"الموقع",locSet:"تم تحديد الموقع ✓",locErr:"تعذّر الحصول على الموقع"});
+
+Object.assign(L.tr,{skip:"Atla",next:"İleri",start:"Başla",ob1t:"Koltuklarını ve randevularını yönet",ob1d:"Bugünkü randevuların, koltuk panon ve bekleyen talepler tek ekranda. Dükkânın her an elinin altında.",ob2t:"Talepleri mesajla onayla",ob2d:"Yeni randevu talebi geldiğinde tek dokunuşla onayla ya da reddet; müşteriye uygulama içinden mesaj gitsin.",ob3t:"Gelirini takip et",ob3d:"Bugünkü ve son 7 günün gelirini, tamamlanan randevuları ve hizmetlerini kolayca gör.",createShopTitle:"Yeni berber dükkanı oluştur",remember:"Beni hatırla",forgot:"Şifremi unuttum",forgotTitle:"Şifreni mi unuttun?",forgotNote:"Dükkân şifreni unuttuysan yönetici (admin) sıfırlayabilir. Yöneticiyle iletişime geç; yeni şifrenle buradan giriş yaparsın.",ownerName:"Dükkân sahibi adı",confirmPass:"Şifre tekrar",passMatch:"Şifreler aynı değil",stepOf:"Adım",chooseServices:"Hizmetlerini seç",shopInfo:"Dükkân bilgileri",contactLoc:"İletişim ve konum",hoursCounts:"Çalışma düzeni",servicesPass:"Hizmetler ve şifre",notifications:"Bildirimler",noNotif:"Yeni bildirim yok",openNow:"Şu an açık",closedNow:"Şu an kapalı",cityReq:"Şehir seç",hoursErr:"Kapanış, açılıştan sonra olmalı",svcReq:"En az bir hizmet seç",close:"Kapat",orWord:"veya",summary:"Özet",owner:"Sahibi",loginTitle:"Giriş Yap",newHere:"Yeni misin?",langLabel:"Dil / Language"});
+Object.assign(L.en,{skip:"Skip",next:"Next",start:"Get Started",ob1t:"Manage your chairs and bookings",ob1d:"Today's bookings, your chair board and pending requests on one screen. Your shop is always in your pocket.",ob2t:"Approve requests by message",ob2d:"When a new booking request arrives, approve or reject with one tap and message the customer in the app.",ob3t:"Track your earnings",ob3d:"See today's and the last 7 days' earnings, completed bookings and your services at a glance.",createShopTitle:"Create a new barber shop",remember:"Remember me",forgot:"Forgot password",forgotTitle:"Forgot your password?",forgotNote:"If you forgot your shop password, the admin can reset it. Contact the admin, then log in here with your new password.",ownerName:"Shop owner name",confirmPass:"Password again",passMatch:"Passwords do not match",stepOf:"Step",chooseServices:"Choose your services",shopInfo:"Shop details",contactLoc:"Contact & location",hoursCounts:"Working setup",servicesPass:"Services & password",notifications:"Notifications",noNotif:"No new notifications",openNow:"Open now",closedNow:"Closed now",cityReq:"Choose a city",hoursErr:"Closing must be after opening",svcReq:"Choose at least one service",close:"Close",orWord:"or",summary:"Summary",owner:"Owner",loginTitle:"Log In",newHere:"New here?",langLabel:"Language / Dil"});
+Object.assign(L.ar,{skip:"تخطي",next:"التالي",start:"ابدأ",ob1t:"أدر كراسيك وحجوزاتك",ob1d:"حجوزات اليوم ولوحة الكراسي والطلبات المعلقة في شاشة واحدة. محلك دائماً في جيبك.",ob2t:"وافق على الطلبات بالرسائل",ob2d:"عند وصول طلب حجز جديد، وافق أو ارفض بلمسة واحدة وراسل الزبون داخل التطبيق.",ob3t:"تابع دخلك",ob3d:"شاهد دخل اليوم وآخر 7 أيام والحجوزات المكتملة وخدماتك بسهولة.",createShopTitle:"إنشاء محل حلاقة جديد",remember:"تذكرني",forgot:"نسيت كلمة المرور",forgotTitle:"نسيت كلمة المرور؟",forgotNote:"إذا نسيت كلمة مرور محلك، يمكن للمدير إعادة تعيينها. تواصل مع المدير ثم سجّل الدخول هنا بكلمة المرور الجديدة.",ownerName:"اسم صاحب المحل",confirmPass:"كلمة المرور مرة أخرى",passMatch:"كلمتا المرور غير متطابقتين",stepOf:"خطوة",chooseServices:"اختر خدماتك",shopInfo:"بيانات المحل",contactLoc:"التواصل والموقع",hoursCounts:"تنظيم العمل",servicesPass:"الخدمات وكلمة المرور",notifications:"الإشعارات",noNotif:"لا إشعارات جديدة",openNow:"مفتوح الآن",closedNow:"مغلق الآن",cityReq:"اختر مدينة",hoursErr:"يجب أن يكون الإغلاق بعد الافتتاح",svcReq:"اختر خدمة واحدة على الأقل",close:"إغلاق",orWord:"أو",summary:"الملخص",owner:"المالك",loginTitle:"تسجيل الدخول",newHere:"جديد هنا؟",langLabel:"اللغة / Language"});
+function t(k){return (L[S.lang]&&L[S.lang][k])||L.tr[k]||k}
+function nm(o){if(!o)return"";return o[S.lang]||o.tr||o.en||o.ar||""}
+function uid(){return "x"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function dstr(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function todayStr(){return dstr(new Date())}
+function offsetStr(n){var d=new Date();d.setDate(d.getDate()+n);return dstr(d)}
+function fmtDate(ds){try{return new Date(ds+"T12:00:00").toLocaleDateString(S.lang==="ar"?"ar":S.lang==="en"?"en-GB":"tr-TR",{weekday:"short",day:"numeric",month:"short"})}catch(e){return ds}}
+function mins(hm){var p=String(hm||"0:0").split(":");return (+p[0])*60+(+p[1]||0)}
+function hm(m){return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")}
+function countryByCode(code){for(var i=0;i<COUNTRIES.length;i++)if(COUNTRIES[i][0]===code)return COUNTRIES[i];return COUNTRIES[0]}
+function citiesOf(code){var c=countryByCode(code);if(code==="TR")return TR_CITIES;return c[5]?c[5].split("|"):[]}
+function districtsOf(code,city){if(code==="TR"&&TR_DISTRICTS[city])return TR_DISTRICTS[city].split("|");return[]}
+function seedServices(){return[
+ {id:uid(),name:{tr:"Saç kesimi",en:"Haircut",ar:"قص شعر"},price:300,dur:45},
+ {id:uid(),name:{tr:"Sakal",en:"Beard trim",ar:"تهذيب لحية"},price:150,dur:30},
+ {id:uid(),name:{tr:"Saç + Sakal",en:"Hair + Beard",ar:"شعر + لحية"},price:400,dur:60},
+ {id:uid(),name:{tr:"Çocuk traşı",en:"Kids' haircut",ar:"قص شعر أطفال"},price:200,dur:30}]}
+function seed(){var s1=seedServices(),s2=seedServices();
+ var b1={id:"demo-b1",shopId:"shop1",serviceId:s1[0].id,serviceName:s1[0].name,price:300,dur:45,date:todayStr(),time:"14:00",name:"Demo Müşteri",phone:"905550000001",status:"pending",created:Date.now()};
+ var b2={id:"demo-b2",shopId:"shop2",serviceId:s2[1].id,serviceName:s2[1].name,price:150,dur:30,date:todayStr(),time:"15:00",name:"Demo Müşteri 2",phone:"905550000002",status:"pending",created:Date.now()};
+ var b3={id:"demo-b3",shopId:"shop1",serviceId:s1[2].id,serviceName:s1[2].name,price:400,dur:60,date:offsetStr(-1),time:"11:00",name:"Demo Müşteri",phone:"905550000001",status:"completed",created:Date.now()-86400000};
+ return{lang:"tr",token:"",
+ shops:[
+  {id:"shop1",name:{tr:"Berber 1",en:"Barber 1",ar:"حلاق 1"},phone:"905512349965",country:"TR",city:"İstanbul",district:"Kadıköy",address:"",lat:40.9903,lng:29.027,open:"09:00",close:"22:00",breakStart:"",breakEnd:"",slot:30,cancelH:2,chairs:2,staff:2,password:"0000",blocked:[],services:s1},
+  {id:"shop2",name:{tr:"Berber 2",en:"Barber 2",ar:"حلاق 2"},phone:"",country:"TR",city:"İstanbul",district:"Üsküdar",address:"",lat:41.0257,lng:29.0153,open:"09:00",close:"20:00",breakStart:"",breakEnd:"",slot:30,cancelH:2,chairs:1,staff:1,password:"1234",blocked:[],services:s2}],
+ bookings:[b1,b2,b3],
+ messages:[
+  {id:uid(),bookingId:"demo-b1",shopId:"shop1",from:"customer",text:"Merhaba, bugün 14:00 için randevu istiyorum.",date:Date.now()-3600000,readByBarber:false},
+  {id:uid(),bookingId:"demo-b2",shopId:"shop2",from:"customer",text:"Merhaba, bugün 15:00 için randevu istiyorum.",date:Date.now()-1800000,readByBarber:false}],
+ templates:{approve:"Randevunuz onaylandı. Sizi bekliyoruz!",reject:"Üzgünüz, bu saat dolu. Başka bir saat seçebilir misiniz?",cancel:"Randevunuz iptal edildi."}}}
+var KEY="easybarber_barber_html_v1",S;
+try{S=JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){S=seed()}
+if(!S.shops||!S.shops.length)S=seed();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+save();
+var ui={screen:"splash",tab:"today",barberShop:null,thread:null,calDate:null,loc:{country:"TR",city:"",district:""},onboard:0,regStep:0,regDraft:null,regSvc:[0,1,2,3],sheet:null,loading:false,loginShop:null,_splashT:false};
+function shop(id){for(var i=0;i<S.shops.length;i++)if(S.shops[i].id===id)return S.shops[i];return null}
+function booking(id){for(var i=0;i<S.bookings.length;i++)if(S.bookings[i].id===id)return S.bookings[i];return null}
+function myShop(){return shop(ui.barberShop)}
+function shopBookings(id,ds){return S.bookings.filter(function(b){return b.shopId===id&&(!ds||b.date===ds)}).sort(function(a,b){return (a.date+a.time).localeCompare(b.date+b.time)})}
+function toast(m){var e=document.getElementById("toast");e.textContent=m;e.classList.add("show");clearTimeout(e._h);e._h=setTimeout(function(){e.classList.remove("show")},2800)}
+function statusTag(st){var cls=st==="approved"||st==="completed"?"ok":st==="pending"?"warn":st==="rejected"||st==="cancelled"?"bad":"grey";return '<span class="tag '+cls+'">'+esc(t(st))+'</span>'}
+function pushMsg(bookingId,from,text){var b=booking(bookingId);S.messages.push({id:uid(),bookingId:bookingId,shopId:b?b.shopId:ui.barberShop,from:from,text:text,date:Date.now(),readByBarber:from==="barber"})}
+function unreadCount(){return S.messages.filter(function(m){return m.shopId===ui.barberShop&&m.from==="customer"&&!m.readByBarber}).length}
+function slotsFor(sh,ds){var out=[],step=+sh.slot||30;
+ for(var m=mins(sh.open);m+step<=mins(sh.close);m+=step){var time=hm(m);
+  var inBreak=sh.breakStart&&sh.breakEnd&&m>=mins(sh.breakStart)&&m<mins(sh.breakEnd);
+  var blocked=(sh.blocked||[]).some(function(b){return b.date===ds&&b.time===time});
+  var count=S.bookings.filter(function(b){return b.shopId===sh.id&&b.date===ds&&b.time===time&&(b.status==="pending"||b.status==="approved")}).length;
+  out.push({time:time,count:count,full:inBreak||blocked||count>=(+sh.chairs||1),blocked:blocked,inBreak:inBreak})}
+ return out}
+/* ---------- API layer: server if address set, else localStorage demo ---------- */
+function apiBase(){try{var v=localStorage.getItem("easybarber_api_base_url");if(v)return v.replace(/\/+$/,"")}catch(e){}return (EASYBARBER_API_BASE_URL||"").replace(/\/+$/,"")}
+function apiOn(){return !!apiBase()}
+function apiFetch(path,method,body){var opts={method:method||"GET",headers:{"Content-Type":"application/json"}};
+ if(S.token)opts.headers["Authorization"]="Bearer "+S.token;
+ if(body!==undefined)opts.body=JSON.stringify(body);
+ return fetch(apiBase()+path,opts).then(function(r){if(!r.ok)throw new Error(r.status);return r.json().catch(function(){return{}})})}
+var API={
+ login:function(shopId,password){return apiFetch("/barber/login","POST",{shopId:shopId,password:password})},
+ register:function(sh){return apiFetch("/barber/register","POST",{shop:sh})},
+ getShop:function(){return apiFetch("/barber/shop")},
+ getBookings:function(){return apiFetch("/barber/bookings")},
+ createBooking:function(b){return apiFetch("/barber/bookings","POST",{booking:b})},
+ bookingAction:function(id,action){return apiFetch("/bookings/"+encodeURIComponent(id)+"/"+action,"POST",{})},
+ getMessages:function(){return apiFetch("/messages")},
+ postMessage:function(m){return apiFetch("/messages","POST",m)},
+ putServices:function(services){return apiFetch("/barber/services","PUT",{services:services})},
+ putHours:function(sh){return apiFetch("/barber/hours","PUT",{open:sh.open,close:sh.close,breakStart:sh.breakStart,breakEnd:sh.breakEnd,slot:sh.slot,blocked:sh.blocked})}
+};
+function apiGuard(promise){return promise.then(function(r){return r}).catch(function(){toast(t("serverErr"));throw new Error("api")})}
+function refreshFromServer(){if(!apiOn())return Promise.resolve();
+ return Promise.all([API.getShop(),API.getBookings(),API.getMessages()]).then(function(r){
+  if(r[0]&&r[0].shop){var i=S.shops.findIndex(function(x){return x.id===r[0].shop.id});if(i>=0)S.shops[i]=r[0].shop;else S.shops.push(r[0].shop);ui.barberShop=r[0].shop.id}
+  if(r[1]&&Array.isArray(r[1].bookings))S.bookings=r[1].bookings;
+  if(r[2]&&Array.isArray(r[2].messages))S.messages=r[2].messages;
+  save()}).catch(function(){toast(t("serverErr"))})}
+function saveServer(id){var v=document.getElementById(id).value.trim().replace(/\/+$/,"");
+ try{if(v)localStorage.setItem("easybarber_api_base_url",v);else localStorage.removeItem("easybarber_api_base_url")}catch(e){}
+ toast(t("serverSaved"));render()}
+function serverField(id,dark){return '<label class="fl" '+(dark?'style="color:#dbe6f2"':'')+'>'+t("server")+'</label>'
+ +'<input class="inp" id="'+id+'" dir="ltr" placeholder="'+t("serverPh")+'" value="'+esc(apiBase())+'">'
+ +'<p class="mut" '+(dark?'style="color:#aebdd0"':'')+'>'+t("serverNote")+'</p>'
+ +'<button class="btn gold block" onclick="saveServer(\''+id+'\')">'+t("save")+'</button>'}
+/* ---------- shared UI ---------- */
+function langBtns(){return '<div class="langs">'+[["tr","TR"],["en","EN"],["ar","عربي"]].map(function(x){
+ return '<button class="'+(S.lang===x[0]?"on":"")+'" onclick="setLang(\''+x[0]+'\')">'+x[1]+'</button>'}).join("")+'</div>'}
+function setLang(l){S.lang=l;save();render()}
+function topbar(title,sub){return '<div class="topbar"><div class="grow"><div class="ttl">'+esc(title)+'</div>'+(sub?'<div class="sub">'+esc(sub)+'</div>':"")+'</div>'+langBtns()+'</div>'}
+function tabbar(){var un=unreadCount();
+ var tabs=[["today","today","home"],["calendar","calendar","cal"],["messages","messages","chat",un],["services","services","scissors"],["more","profile","gear"]];
+ return '<nav class="tabbar">'+tabs.map(function(x){
+  return '<button class="tab '+(ui.tab===x[0]?"on":"")+'" onclick="barberTab(\''+x[0]+'\')">'+IC[x[2]]+'<span>'+t(x[1])+'</span>'+(x[3]?'<span class="badge">'+x[3]+'</span>':"")+'</button>'}).join("")+'</nav>'}
+function barberTab(tab){ui.tab=tab;ui.thread=null;render();window.scrollTo(0,0)}
+function go(screen){ui.screen=screen;ui.thread=null;ui.sheet=null;render();window.scrollTo(0,0)}
+function locFields(prefix,loc){var cities=citiesOf(loc.country),dists=districtsOf(loc.country,loc.city);
+ var cityOpts='<option value="">—</option>'+cities.map(function(x){return '<option '+(loc.city===x?"selected":"")+' value="'+esc(x)+'">'+esc(x)+'</option>'}).join("")+'<option value="__manual">'+esc(t("manual"))+'</option>';
+ var distOpts='<option value="">—</option>'+dists.map(function(x){return '<option '+(loc.district===x?"selected":"")+' value="'+esc(x)+'">'+esc(x)+'</option>'}).join("")+'<option value="__manual">'+esc(t("manual"))+'</option>';
+ return '<div class="fgrid">'
+ +'<div><label class="fl">'+t("country")+'</label><select class="inp" id="'+prefix+'Country" onchange="locChange(\''+prefix+'\',\'country\')">'+COUNTRIES.map(function(x){return '<option value="'+x[0]+'" '+(loc.country===x[0]?"selected":"")+'>'+esc(S.lang==="ar"?x[4]:S.lang==="en"?x[3]:x[2])+' ('+x[1]+')</option>'}).join("")+'</select></div>'
+ +'<div><label class="fl">'+t("city")+'</label><select class="inp" id="'+prefix+'CitySel" onchange="locChange(\''+prefix+'\',\'city\')">'+cityOpts+'</select><input class="inp" id="'+prefix+'CityMan" style="display:'+(loc.city&&cities.indexOf(loc.city)<0?"block":"none")+';margin-top:8px" placeholder="'+t("city")+'" value="'+esc(cities.indexOf(loc.city)<0?loc.city:"")+'"></div>'
+ +'<div class="full"><label class="fl">'+t("district")+'</label><select class="inp" id="'+prefix+'DistSel" onchange="locChange(\''+prefix+'\',\'district\')">'+distOpts+'</select><input class="inp" id="'+prefix+'DistMan" style="display:'+(loc.district&&dists.indexOf(loc.district)<0?"block":"none")+';margin-top:8px" placeholder="'+t("district")+'" value="'+esc(dists.indexOf(loc.district)<0?loc.district:"")+'"></div>'
+ +'</div>'}
+function locChange(prefix,what){var country=document.getElementById(prefix+"Country").value;
+ if(what==="country"){ui.loc={country:country,city:"",district:""};refreshLoc(prefix);updateDial(prefix);return}
+ if(what==="city"){var v=document.getElementById(prefix+"CitySel").value;
+  if(v==="__manual"){var m=document.getElementById(prefix+"CityMan");m.style.display="block";m.focus();return}
+  ui.loc={country:country,city:v,district:""};refreshLoc(prefix);return}
+ if(what==="district"&&document.getElementById(prefix+"DistSel").value==="__manual"){
+  var d=document.getElementById(prefix+"DistMan");d.style.display="block";d.focus()}}
+function refreshLoc(prefix){var w=document.getElementById(prefix+"LocWrap");if(w)w.innerHTML=locFields(prefix,ui.loc)}
+function readLoc(prefix){var country=document.getElementById(prefix+"Country").value;
+ var cv=document.getElementById(prefix+"CitySel").value,dv=document.getElementById(prefix+"DistSel").value;
+ return{country:country,
+  city:cv==="__manual"?document.getElementById(prefix+"CityMan").value.trim():cv,
+  district:dv==="__manual"?document.getElementById(prefix+"DistMan").value.trim():dv}}
+function phoneField(prefix,value,dial){return '<label class="fl">'+t("phone")+'</label><div class="phoneRow">'
+ +'<input class="inp dial" id="'+prefix+'Dial" value="'+esc(dial||"+90")+'" readonly>'
+ +'<input class="inp" id="'+prefix+'Phone" type="tel" inputmode="tel" placeholder="'+t("phonePh")+'" value="'+esc(value||"")+'"></div>'
+ +'<div class="err" id="'+prefix+'PhoneErr">'+t("phoneReq")+'</div>'}
+function updateDial(prefix){var el=document.getElementById(prefix+"Dial");
+ if(el)el.value=countryByCode(document.getElementById(prefix+"Country").value)[1]}
+function localNum(full,code){if(!full)return"";var dial=countryByCode(code)[1].replace("+","");
+ return full.indexOf(dial)===0?full.slice(dial.length):full}
+function checkPhone(prefix){var dial=document.getElementById(prefix+"Dial").value.replace(/\D/g,"");
+ var num=document.getElementById(prefix+"Phone").value.replace(/\D/g,"").replace(/^0+/,"");
+ var err=document.getElementById(prefix+"PhoneErr");
+ if(num.length<7){if(err)err.classList.add("show");return null}
+ if(err)err.classList.remove("show");return dial+num}
+
+/* ---------- map (shop location) ---------- */
+function heroArt(){return '<div class="heroArt"><svg width="210" height="86" viewBox="0 0 210 86" fill="none" aria-hidden="true">'
+ +'<rect x="88" y="6" width="34" height="74" rx="15" fill="#fff" opacity=".95"/>'
+ +'<path d="M88 22h34l-34 14zM88 50h34l-34 14z" fill="#cf443c"/><path d="M88 36h34l-34 14zM88 64h34l-34 14z" fill="#1466a3"/>'
+ +'<circle cx="105" cy="6" r="6" fill="#f2cd7e"/><rect x="99" y="78" width="12" height="6" rx="3" fill="#f2cd7e"/>'
+ +'<g stroke="#f2cd7e" stroke-width="3" stroke-linecap="round"><circle cx="38" cy="30" r="9"/><circle cx="38" cy="58" r="9"/><path d="M45 36 74 56M45 52 74 32"/></g>'
+ +'<g stroke="#7fd8cf" stroke-width="3" stroke-linecap="round"><path d="M150 70V34M150 34l22-10v36"/></g><circle cx="150" cy="72" r="5" fill="#7fd8cf"/>'
+ +'</svg></div>'}
+function shopLat(sh){return (sh&&typeof sh.lat==="number")?sh.lat:41.0082}
+function shopLng(sh){return (sh&&typeof sh.lng==="number")?sh.lng:28.9784}
+function streetMapSvg(){return '<svg class="mapSvg" viewBox="0 0 600 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'
+ +'<rect width="600" height="340" fill="#e9f0dc"/>'
+ /* city blocks */
+ +'<g fill="#f7f1de"><rect x="18" y="16" width="120" height="86" rx="14"/><rect x="162" y="12" width="104" height="72" rx="14"/><rect x="392" y="14" width="88" height="78" rx="14"/><rect x="500" y="18" width="86" height="64" rx="14"/><rect x="24" y="214" width="108" height="96" rx="14"/><rect x="452" y="208" width="126" height="104" rx="14"/><rect x="330" y="238" width="96" height="82" rx="14"/></g>'
+ +'<g fill="#efe3c2"><rect x="36" y="30" width="34" height="24" rx="6"/><rect x="82" y="58" width="42" height="28" rx="6"/><rect x="182" y="28" width="30" height="20" rx="5"/><rect x="410" y="30" width="26" height="34" rx="6"/><rect x="516" y="32" width="30" height="20" rx="5"/><rect x="44" y="236" width="38" height="26" rx="6"/><rect x="478" y="232" width="40" height="28" rx="6"/><rect x="352" y="262" width="34" height="22" rx="6"/></g>'
+ +'<g fill="#dce9e2"><rect x="176" y="118" width="58" height="40" rx="9"/><rect x="404" y="126" width="52" height="36" rx="9"/><rect x="52" y="128" width="64" height="42" rx="9"/><rect x="500" y="116" width="56" height="44" rx="9"/></g>'
+ /* park */
+ +'<path d="M286 18c44-12 84 8 90 42 5 30-22 52-52 54-34 2-58-18-56-46 1-24 6-44 18-50z" fill="#bfe0c0"/>'
+ +'<g fill="#5da873"><circle cx="306" cy="48" r="13"/><circle cx="340" cy="34" r="16"/><circle cx="356" cy="70" r="12"/><circle cx="316" cy="84" r="11"/><circle cx="120" cy="292" r="12"/><circle cx="96" cy="268" r="9"/><circle cx="540" cy="292" r="13"/><circle cx="512" cy="268" r="9"/></g>'
+ +'<g fill="#7fbf8e"><circle cx="328" cy="58" r="10"/><circle cx="300" cy="70" r="8"/><circle cx="528" cy="280" r="9"/></g>'
+ /* river */
+ +'<path d="M-10 322 C120 286 190 330 310 306 C430 282 500 322 610 292 L610 340 L-10 340 Z" fill="#9fd4d6"/>'
+ +'<path d="M-10 322 C120 286 190 330 310 306 C430 282 500 322 610 292" fill="none" stroke="#6fbcc2" stroke-width="5" stroke-linecap="round"/>'
+ /* roads: casing then surface */
+ +'<g fill="none" stroke="#d9cfb2" stroke-linecap="round"><path d="M-10 196 H610" stroke-width="34"/><path d="M300 -10 V350" stroke-width="30"/><path d="M-10 108 C150 92 300 128 610 96" stroke-width="22"/><path d="M148 -10 C160 120 138 240 168 350" stroke-width="20"/><path d="M462 -10 C448 110 486 230 462 350" stroke-width="20"/></g>'
+ +'<g fill="none" stroke="#ffffff" stroke-linecap="round"><path d="M-10 196 H610" stroke-width="26"/><path d="M300 -10 V350" stroke-width="22"/><path d="M-10 108 C150 92 300 128 610 96" stroke-width="15"/><path d="M148 -10 C160 120 138 240 168 350" stroke-width="13"/><path d="M462 -10 C448 110 486 230 462 350" stroke-width="13"/></g>'
+ /* centre dashes */
+ +'<g fill="none" stroke="#e3b959" stroke-width="3" stroke-dasharray="14 12" stroke-linecap="round"><path d="M-10 196 H610"/><path d="M300 -10 V350"/></g>'
+ +'<g fill="none" stroke="#c9d8cf" stroke-width="2.5" stroke-dasharray="10 10" stroke-linecap="round"><path d="M-10 108 C150 92 300 128 610 96"/><path d="M148 -10 C160 120 138 240 168 350"/><path d="M462 -10 C448 110 486 230 462 350"/></g>'
+ /* route to the shop */
+ +'<path d="M64 300 C150 262 196 268 238 232 C268 206 282 196 300 180" fill="none" stroke="#0e7c7b" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 13"/>'
+ +'<circle cx="64" cy="300" r="10" fill="#0e7c7b" stroke="#fff" stroke-width="4"/>'
+ +'</svg>'}
+function mapHtml(prefix,sh,editable){var lat=shopLat(sh),lng=shopLng(sh);
+ var label=sh?esc(nm(sh.name))+" · "+esc([sh.district,sh.city].filter(Boolean).join(", ")):t("map");
+ var dirUrl="https://www.google.com/maps/dir/?api=1&destination="+lat+","+lng;
+ return '<div class="card" style="margin-top:14px"><h3>'+IC.pin.replace("<svg",'<svg width="19" height="19" style="vertical-align:-3px;color:var(--teal)"')+' '+t("map")+'</h3>'
+ +'<div class="mapBox" id="'+prefix+'Map" role="img" aria-label="'+esc(label)+'">'
+ +streetMapSvg()
+ +'<span class="mapPinBadge">'+IC.pin+' '+label+'</span>'
+ +'<span class="mapPinWrap"><span class="mapPulse"></span><span class="mapPulse p2"></span><span class="mapPin">'+IC.scissors+'</span><span class="mapPinDot"></span></span>'
+ +'<span class="mapCoord" id="'+prefix+'Coords">'+(+lat).toFixed(4)+', '+(+lng).toFixed(4)+'</span>'
+ +'</div>'
+ +'<p class="mapNote" id="'+prefix+'MapNote">'+t("mapNote")+'</p>'
+ +'<div class="kv"><span>'+t("address")+'</span><b>'+esc(sh?([sh.address,sh.district,sh.city].filter(Boolean).join(", ")||"—"):"—")+'</b></div>'
+ +(editable?'<div class="fgrid" style="margin-top:10px"><div><label class="fl">'+t("lat")+'</label><input class="inp" id="'+prefix+'Lat" type="number" step="0.000001" dir="ltr" value="'+lat+'" onchange="mapCoordChange(\''+prefix+'\')"></div>'
+   +'<div><label class="fl">'+t("lng")+'</label><input class="inp" id="'+prefix+'Lng" type="number" step="0.000001" dir="ltr" value="'+lng+'" onchange="mapCoordChange(\''+prefix+'\')"></div></div>'
+   +'<button type="button" class="btn ghost block" style="margin-top:10px" onclick="useMyLocation(\''+prefix+'\')">'+t("useLocation")+'</button>':"")
+ +'<a class="btn gold block" style="display:block;text-align:center;text-decoration:none;margin-top:10px" id="'+prefix+'Dir" href="'+dirUrl+'" target="_blank" rel="noopener">🧭 '+t("directions")+'</a>'
+ +'</div>'}
+function initMaps(){}
+function mapCoordChange(prefix){var la=parseFloat(document.getElementById(prefix+"Lat").value),ln=parseFloat(document.getElementById(prefix+"Lng").value);
+ if(isNaN(la)||isNaN(ln))return;
+ var d=document.getElementById(prefix+"Dir");if(d)d.href="https://www.google.com/maps/dir/?api=1&destination="+la+","+ln;
+ var c=document.getElementById(prefix+"Coords");if(c)c.textContent=la.toFixed(4)+", "+ln.toFixed(4)}
+function useMyLocation(prefix){if(!navigator.geolocation){toast(t("locErr"));return}
+ navigator.geolocation.getCurrentPosition(function(pos){
+  document.getElementById(prefix+"Lat").value=pos.coords.latitude.toFixed(6);
+  document.getElementById(prefix+"Lng").value=pos.coords.longitude.toFixed(6);
+  mapCoordChange(prefix);toast(t("locSet"))},
+  function(){toast(t("locErr"))},{timeout:10000})}
+function readCoords(prefix,fallback){var laEl=document.getElementById(prefix+"Lat"),lnEl=document.getElementById(prefix+"Lng");
+ var la=laEl?parseFloat(laEl.value):NaN,ln=lnEl?parseFloat(lnEl.value):NaN;
+ return{lat:isNaN(la)?shopLat(fallback):la,lng:isNaN(ln)?shopLng(fallback):ln}}
+/* ---------- splash / onboarding / auth / register ---------- */
+function initials(name){var w=String(name||"?").trim().split(/\s+/);return ((w[0]||"?")[0]+(w[1]?w[1][0]:"")).toUpperCase()}
+function rememberedShop(){try{var id=localStorage.getItem("easybarber_remember_shop");return id&&shop(id)?id:null}catch(e){return null}}
+function setRemember(id,on){try{if(on&&id)localStorage.setItem("easybarber_remember_shop",id);else localStorage.removeItem("easybarber_remember_shop")}catch(e){}}
+function splashDone(){if(ui.screen!=="splash")return;var id=rememberedShop();if(id){ui.loginShop=id;go("login")}else{ui.onboard=0;go("onboard")}}
+function viewSplash(){if(!ui._splashT){ui._splashT=true;setTimeout(splashDone,1900)}
+ return '<div class="splashApp" onclick="splashDone()" role="button" aria-label="EasyBarber">'
+ +heroArt()+'<div class="splashLogo">'+IC.scissors+'</div><h1>EasyBarber</h1><p class="tagline">'+t("tagline")+'</p>'
+ +'<div class="loadBar"><i></i></div></div>'}
+function obSlides(){return[
+ {icon:IC.chair,title:t("ob1t"),desc:t("ob1d")},
+ {icon:IC.chat,title:t("ob2t"),desc:t("ob2d")},
+ {icon:IC.chart,title:t("ob3t"),desc:t("ob3d")}]}
+
+function obMock(i){var svc=seedServices();
+ if(i===0)return '<div class="obMockRow"><span class="mIco">'+IC.chair+'</span><span class="grow"><b>1 · 14:00</b><span>'+esc(nm(svc[0].name))+'</span></span><span class="tag warn">'+t("pending")+'</span></div>'
+  +'<div class="obMockRow"><span class="mIco">'+IC.chair+'</span><span class="grow"><b>2 · 15:30</b><span>'+esc(nm(svc[2].name))+'</span></span><span class="tag ok">'+t("approved")+'</span></div>'
+  +'<div class="obMockRow"><span class="mIco">'+IC.clock+'</span><span class="grow"><b>17:00</b><span>'+t("free")+'</span></span></div>';
+ if(i===1)return '<div class="obBubble them">'+t("newRequest")+' · 14:00</div>'
+  +'<div class="obBubble me">'+esc(S.templates.approve)+'</div>'
+  +'<div class="row" style="margin-top:12px"><span class="btn ok sm grow" style="text-align:center">'+t("approve")+'</span><span class="btn bad sm grow" style="text-align:center">'+t("reject")+'</span></div>';
+ return '<div class="kv"><span>'+t("todayEarn")+'</span><b>1.250₺</b></div>'
+  +'<div class="obBars"><i style="height:38%"></i><i style="height:55%"></i><i style="height:46%"></i><i class="gold" style="height:78%"></i><i style="height:64%"></i><i class="gold" style="height:96%"></i></div>'
+  +'<div class="kv"><span>'+t("weekEarn")+'</span><b>6.840₺</b></div>'}
+function obNext(){var n=obSlides().length;if(ui.onboard<n-1){ui.onboard++;render();window.scrollTo(0,0)}else go("login")}
+function viewOnboard(){var slides=obSlides(),i=Math.min(ui.onboard,slides.length-1),sl=slides[i],last=i===slides.length-1;
+ return '<div class="onboard"><div class="obTop">'+langBtns()+'<button class="skipBtn" onclick="go(\'login\')">'+t("skip")+'</button></div>'
+ +'<div class="obVisual"><div class="obCard"><div class="obIcon">'+sl.icon+'</div>'+obMock(i)+'</div></div>'
+ +'<div class="obText"><h2>'+sl.title+'</h2><p>'+sl.desc+'</p></div>'
+ +'<div class="dots">'+slides.map(function(_,j){return '<i class="'+(j===i?"on":"")+'"></i>'}).join("")+'</div>'
+ +'<button class="btn gold block obNext" onclick="obNext()">'+(last?t("start"):t("next"))+' ›</button>'
+ +'<button class="obAlt" onclick="startRegister()">'+t("createShopTitle")+'</button></div>'}
+function viewLogin(){if(!ui.loginShop||!shop(ui.loginShop))ui.loginShop=rememberedShop()||(S.shops[0]?S.shops[0].id:null);
+ return '<div class="authWrap screenIn"><div class="row" style="justify-content:space-between;max-width:560px;margin:0 auto 12px"><button class="iconbtn" onclick="ui.onboard=0;go(\'onboard\')" aria-label="'+t("back")+'">'+IC.back+'</button>'+langBtns()+'</div>'
+ +'<div class="authCard"><div class="logo" style="width:76px;height:76px;border-radius:24px;margin:2px auto 10px">'+IC.scissors+'</div>'
+ +'<h2 style="text-align:center;margin:0;color:var(--navy);font-size:27px">'+t("welcomeBack")+'</h2><p class="mut" style="text-align:center;margin:6px 0 16px">'+t("loginSub")+'</p>'
+ +'<label class="fl">'+t("chooseShop")+'</label><div class="shopList" id="shopPick">'
+ +S.shops.map(function(sh){return '<button type="button" class="shopRow '+(sh.id===ui.loginShop?"on":"")+'" data-shop="'+sh.id+'" onclick="pickShop(\''+sh.id+'\',this)"><span class="shopAva">'+esc(initials(nm(sh.name)))+'</span><span class="grow"><b>'+esc(nm(sh.name))+'</b><span>📍 '+esc([sh.district,sh.city].filter(Boolean).join(", "))+' · '+sh.open+'–'+sh.close+'</span></span><span class="tick">'+IC.check+'</span></button>'}).join("")
+ +'</div><select class="inp" id="blShop" style="display:none">'+S.shops.map(function(s){return '<option value="'+s.id+'" '+(s.id===ui.loginShop?"selected":"")+'>'+esc(nm(s.name))+'</option>'}).join("")+'</select>'
+ +'<div class="field" style="margin-top:14px"><label class="fl">🔑 '+t("password")+'</label><div class="passWrap"><input class="inp" id="blPass" type="password" placeholder="••••••••" style="font-size:18px;letter-spacing:3px" onkeydown="if(event.key===\'Enter\')barberLogin()"><button type="button" class="eyeBtn" id="eyeBtn" onclick="togglePass()" aria-label="'+t("password")+'">'+IC.eye+'</button></div><div class="err" id="blErr">'+t("wrongPass")+'</div></div>'
+ +'<div class="authRow"><label class="remember"><input type="checkbox" id="rememberMe" '+(rememberedShop()?"checked":"checked")+'> <span class="switch"></span>'+t("remember")+'</label>'
+ +'<button type="button" class="forgotBtn" onclick="openSheet(\'forgot\')">'+t("forgot")+'</button></div>'
+ +'<button class="btn gold block" style="font-size:17px;padding:15px" onclick="barberLogin()">'+t("login")+' ›</button>'
+ +'<div class="divider">'+t("orWord")+'</div>'
+ +'<button class="btn ghost block" style="padding:15px" onclick="startRegister()">✂️ '+t("createShopTitle")+'</button>'
+ +'<p class="mut" style="text-align:center;margin-top:14px">'+t("demoNote")+'</p>'
+ +'<details class="server" style="background:#f4f8f6;border-color:var(--line);color:var(--ink)"><summary>'+t("server")+(apiOn()?" · 🟢":"")+'</summary>'+serverField("spServer",false)+'</details>'
+ +'</div></div>'}
+function togglePass(){var i=document.getElementById("blPass"),b=document.getElementById("eyeBtn");if(!i)return;
+ var show=i.type==="password";i.type=show?"text":"password";if(b)b.innerHTML=show?IC.eyeOff:IC.eye;i.focus()}
+function pickShop(id,el){ui.loginShop=id;var sel=document.getElementById("blShop");if(sel)sel.value=id;
+ document.querySelectorAll("#shopPick .shopRow").forEach(function(b){b.classList.toggle("on",b===el)});
+ var p=document.getElementById("blPass");if(p)p.focus()}
+function enterShop(id){ui.barberShop=id;ui.screen="barber";ui.tab="today";ui.thread=null;ui.sheet=null;ui.calDate=todayStr();ui.loading=true;render();window.scrollTo(0,0);
+ setTimeout(function(){ui.loading=false;if(ui.screen==="barber")render()},520)}
+function barberLogin(){var id=document.getElementById("blShop").value,pass=document.getElementById("blPass").value;
+ var rem=document.getElementById("rememberMe");var remember=rem?rem.checked:false;
+ if(apiOn()){apiGuard(API.login(id,pass)).then(function(r){S.token=(r&&r.token)||"";
+   if(r&&r.shop){var i=S.shops.findIndex(function(x){return x.id===r.shop.id});if(i>=0)S.shops[i]=r.shop;else S.shops.push(r.shop);id=r.shop.id}
+   save();setRemember(id,remember);return refreshFromServer()}).then(function(){enterShop(id)}).catch(function(){});
+  return}
+ var sh=shop(id);
+ if(!sh||pass!==sh.password){document.getElementById("blErr").classList.add("show");return}
+ setRemember(id,remember);enterShop(id)}
+/* ----- multi-step register ----- */
+function defaultDraft(){return{owner:"",nameTr:"",nameEn:"",nameAr:"",phoneLocal:"",country:"TR",city:"İstanbul",district:"",address:"",lat:41.0082,lng:28.9784,chairs:1,staff:1,open:"09:00",close:"20:00",breakStart:"",breakEnd:"",slot:30,pass:"",pass2:""}}
+function startRegister(){if(!ui.regDraft){ui.regDraft=defaultDraft();ui.regSvc=[0,1,2,3]}ui.regStep=0;go("register")}
+function collectReg(){var d=ui.regDraft;if(!d)return d;
+ function v(id){var e=document.getElementById(id);return e?e.value:null}
+ var x;
+ if((x=v("rgOwner"))!==null)d.owner=x;
+ if((x=v("rgNameTr"))!==null)d.nameTr=x;
+ if((x=v("rgNameEn"))!==null)d.nameEn=x;
+ if((x=v("rgNameAr"))!==null)d.nameAr=x;
+ if((x=v("rgAddr"))!==null)d.address=x;
+ if((x=v("rgPhone"))!==null)d.phoneLocal=x;
+ if(document.getElementById("rgCountry")){var loc=readLoc("rg");d.country=loc.country;d.city=loc.city;d.district=loc.district}
+ if(document.getElementById("rgLat")){var c=readCoords("rg",null);d.lat=c.lat;d.lng=c.lng}
+ if((x=v("rgChairs"))!==null)d.chairs=Math.max(1,+x||1);
+ if((x=v("rgStaff"))!==null)d.staff=Math.max(1,+x||1);
+ if((x=v("rgOpen"))!==null&&x)d.open=x;
+ if((x=v("rgClose"))!==null&&x)d.close=x;
+ if((x=v("rgBs"))!==null)d.breakStart=x;
+ if((x=v("rgBe"))!==null)d.breakEnd=x;
+ if((x=v("rgSlot"))!==null)d.slot=+x||30;
+ if((x=v("rgPass"))!==null)d.pass=x;
+ if((x=v("rgPass2"))!==null)d.pass2=x;
+ return d}
+function regTemplates(){return seedServices()}
+function regSvcToggle(i){collectReg();var k=ui.regSvc.indexOf(i);if(k>=0)ui.regSvc.splice(k,1);else ui.regSvc.push(i);render()}
+function regBack(){collectReg();if(ui.regStep>0){ui.regStep--;render();window.scrollTo(0,0)}else go("login")}
+function regNext(){var d=collectReg();
+ if(ui.regStep===0){if(!d.owner.trim()||!d.nameTr.trim()){toast(t("nameReq"));return}ui.regStep=1}
+ else if(ui.regStep===1){var phone=checkPhone("rg");if(!phone)return;if(!d.city){toast(t("cityReq"));return}ui.regStep=2}
+ else if(ui.regStep===2){if(mins(d.close)<=mins(d.open)){toast(t("hoursErr"));return}ui.regStep=3}
+ else{registerShop();return}
+ render();window.scrollTo(0,0)}
+function viewRegister(){if(!ui.regDraft){ui.regDraft=defaultDraft();ui.regSvc=[0,1,2,3]}
+ var d=ui.regDraft,step=ui.regStep;
+ ui.loc={country:d.country,city:d.city,district:d.district};
+ var labels=[t("shopInfo"),t("contactLoc"),t("hoursCounts"),t("servicesPass")];
+ var body="";
+ if(step===0){
+  body='<div class="card"><h3>'+t("shopInfo")+'</h3>'
+  +'<div class="field"><label class="fl">'+t("ownerName")+'</label><input class="inp" id="rgOwner" value="'+esc(d.owner)+'" autocomplete="name"></div>'
+  +'<div class="field"><label class="fl">'+t("shopNameTr")+'</label><input class="inp" id="rgNameTr" value="'+esc(d.nameTr)+'"></div>'
+  +'<div class="fgrid"><div><label class="fl">'+t("shopNameEn")+'</label><input class="inp" id="rgNameEn" value="'+esc(d.nameEn)+'"></div>'
+  +'<div><label class="fl">'+t("shopNameAr")+'</label><input class="inp" id="rgNameAr" value="'+esc(d.nameAr)+'"></div></div></div>'}
+ else if(step===1){
+  body='<div class="card"><h3>'+t("contactLoc")+'</h3>'
+  +'<div class="field">'+phoneField("rg",d.phoneLocal,countryByCode(d.country)[1])+'</div>'
+  +'<div id="rgLocWrap">'+locFields("rg",ui.loc)+'</div>'
+  +'<div class="field" style="margin-top:12px"><label class="fl">'+t("address")+'</label><input class="inp" id="rgAddr" value="'+esc(d.address)+'"></div>'
+  +mapHtml("rg",{name:{tr:d.nameTr||t("shop")},district:d.district,city:d.city,address:d.address,lat:d.lat,lng:d.lng},true)+'</div>'}
+ else if(step===2){
+  body='<div class="card"><h3>'+t("hoursCounts")+'</h3><div class="fgrid">'
+  +'<div><label class="fl">'+t("chairCount")+'</label><input class="inp" id="rgChairs" type="number" min="1" value="'+d.chairs+'"></div>'
+  +'<div><label class="fl">'+t("staffCount")+'</label><input class="inp" id="rgStaff" type="number" min="1" value="'+d.staff+'"></div>'
+  +'<div><label class="fl">'+t("openTime")+'</label><input class="inp" id="rgOpen" type="time" value="'+d.open+'"></div>'
+  +'<div><label class="fl">'+t("closeTime")+'</label><input class="inp" id="rgClose" type="time" value="'+d.close+'"></div>'
+  +'<div><label class="fl">'+t("breakStart")+'</label><input class="inp" id="rgBs" type="time" value="'+(d.breakStart||"")+'"></div>'
+  +'<div><label class="fl">'+t("breakEnd")+'</label><input class="inp" id="rgBe" type="time" value="'+(d.breakEnd||"")+'"></div>'
+  +'<div><label class="fl">'+t("slotInterval")+'</label><input class="inp" id="rgSlot" type="number" min="5" step="5" value="'+d.slot+'"></div>'
+  +'</div></div>'}
+ else{
+  var tpl=regTemplates();
+  body='<div class="card"><h3>'+t("chooseServices")+'</h3>'
+  +tpl.map(function(s,i){var on=ui.regSvc.indexOf(i)>=0;
+    return '<button type="button" class="svcToggle '+(on?"on":"")+'" onclick="regSvcToggle('+i+')"><span class="tick">'+IC.check+'</span><span class="grow"><b style="color:var(--navy)">'+esc(nm(s.name))+'</b><br><span class="mut">'+s.dur+' dk</span></span><span class="price">'+s.price+'₺</span></button>'}).join("")
+  +'</div><div class="card"><h3>'+t("summary")+'</h3>'
+  +'<div class="sumRow"><span>'+t("shop")+'</span><b>'+esc(d.nameTr)+'</b></div>'
+  +'<div class="sumRow"><span>'+t("owner")+'</span><b>'+esc(d.owner)+'</b></div>'
+  +'<div class="sumRow"><span>'+t("city")+'</span><b>'+esc([d.district,d.city].filter(Boolean).join(", "))+'</b></div>'
+  +'<div class="sumRow"><span>'+t("chairCount")+' / '+t("staffCount")+'</span><b>'+d.chairs+' / '+d.staff+'</b></div>'
+  +'<div class="sumRow"><span>'+t("openTime")+'–'+t("closeTime")+'</span><b>'+d.open+'–'+d.close+'</b></div>'
+  +'<div class="field" style="margin-top:14px"><label class="fl">🔑 '+t("password")+'</label><input class="inp" id="rgPass" type="password" placeholder="••••••••" value="'+esc(d.pass)+'"><div class="err" id="rgPassErr">'+t("passReq")+'</div></div>'
+  +'<div class="field"><label class="fl">'+t("confirmPass")+'</label><input class="inp" id="rgPass2" type="password" placeholder="••••••••" value="'+esc(d.pass2)+'"><div class="err" id="rgPass2Err">'+t("passMatch")+'</div></div>'
+  +'</div>'}
+ return '<div class="regWrap screenIn"><div class="regHead"><div class="row" style="justify-content:space-between"><button class="iconbtn" onclick="regBack()" aria-label="'+t("back")+'">'+IC.back+'</button>'+langBtns()+'</div>'
+ +'<h2>✂️ '+t("createShopTitle")+'</h2><div class="sub">'+t("stepOf")+' '+(step+1)+' / 4 · '+labels[step]+'</div>'
+ +'<div class="progressTrack"><i style="width:'+((step+1)*25)+'%"></i></div>'
+ +'<div class="stepLabels">'+labels.map(function(l,j){return '<span class="'+(j===step?"on":"")+'">'+l+'</span>'}).join("")+'</div></div>'
+ +'<div class="regBody">'+body+'</div>'
+ +'<div class="regNav"><button class="btn ghost" onclick="regBack()">‹ '+t("back")+'</button>'
+ +'<button class="btn gold" onclick="regNext()">'+(step===3?t("createShop"):t("next")+" ›")+'</button></div>'
+ +(step===0?'<p style="text-align:center"><button class="forgotBtn" onclick="go(\'login\')">'+t("haveShop")+'</button></p>':"")
+ +'</div>'}
+function registerShop(){var d=collectReg();
+ if(!ui.regSvc.length){toast(t("svcReq"));return}
+ if(!d.pass||d.pass.length<4){var e=document.getElementById("rgPassErr");if(e)e.classList.add("show");return}
+ if(d.pass!==d.pass2){var e2=document.getElementById("rgPass2Err");if(e2)e2.classList.add("show");return}
+ var dial=countryByCode(d.country)[1].replace(/\D/g,"");
+ var phone=dial+String(d.phoneLocal||"").replace(/\D/g,"").replace(/^0+/,"");
+ var tpl=regTemplates();
+ var services=ui.regSvc.slice().sort().map(function(i){var s=tpl[i];return{id:uid(),name:s.name,price:s.price,dur:s.dur}});
+ var sh={id:uid(),owner:d.owner.trim(),name:{tr:d.nameTr.trim(),en:(d.nameEn||d.nameTr).trim(),ar:(d.nameAr||d.nameTr).trim()},
+  phone:phone,country:d.country,city:d.city,district:d.district,address:d.address,
+  open:d.open,close:d.close,breakStart:d.breakStart,breakEnd:d.breakEnd,slot:d.slot,cancelH:2,
+  chairs:d.chairs,staff:d.staff,password:d.pass,blocked:[],services:services,lat:d.lat,lng:d.lng};
+ function done(finalShop){S.shops.push(finalShop);save();ui.regDraft=null;ui.regStep=0;setRemember(finalShop.id,true);toast(t("saved"));enterShop(finalShop.id)}
+ if(apiOn()){apiGuard(API.register(sh)).then(function(r){S.token=(r&&r.token)||"";done((r&&r.shop)||sh)}).catch(function(){});return}
+ done(sh)}
+/* ----- app shell: header, sheets, skeleton ----- */
+function isOpenNow(sh){var n=new Date(),m=n.getHours()*60+n.getMinutes();return m>=mins(sh.open)&&m<mins(sh.close)}
+function notifCount(){if(!ui.barberShop)return 0;
+ var pend=S.bookings.filter(function(b){return b.shopId===ui.barberShop&&b.status==="pending"}).length;
+ return pend+unreadCount()}
+function appHeader(sh){var open=isOpenNow(sh),nc=notifCount();
+ return '<div class="appHead"><div class="ava">'+esc(initials(nm(sh.name)))+'</div>'
+ +'<div class="grow" style="min-width:0"><div class="nm">'+esc(nm(sh.name))+'</div>'
+ +'<div class="st"><span class="openDot '+(open?"":"off")+'"></span>'+(open?t("openNow"):t("closedNow"))+' · '+sh.open+'–'+sh.close+'</div></div>'
+ +'<button class="bellBtn" onclick="openSheet(\'notif\')" aria-label="'+t("notifications")+'">'+IC.bell+(nc?'<span class="badge">'+nc+'</span>':"")+'</button></div>'}
+function openSheet(kind){ui.sheet=kind;render()}
+function closeSheet(){ui.sheet=null;render()}
+function sheetHtml(){if(!ui.sheet)return"";
+ var inner="";
+ if(ui.sheet==="forgot"){
+  inner='<h3>🔑 '+t("forgotTitle")+'</h3><p class="mut" style="font-size:15px;line-height:1.6">'+t("forgotNote")+'</p>'
+  +'<button class="btn gold block" style="margin-top:14px" onclick="closeSheet()">'+t("close")+'</button>'}
+ else if(ui.sheet==="notif"){
+  var pend=S.bookings.filter(function(b){return b.shopId===ui.barberShop&&b.status==="pending"});
+  var un=S.messages.filter(function(m){return m.shopId===ui.barberShop&&m.from==="customer"&&!m.readByBarber});
+  inner='<h3>🔔 '+t("notifications")+'</h3>';
+  if(!pend.length&&!un.length)inner+='<div class="empty"><div class="emptyIcon">'+IC.bell+'</div>'+t("noNotif")+'</div>';
+  inner+=pend.map(function(b){return '<button class="notifRow" onclick="closeSheet();barberTab(\'today\')"><span class="nIco">'+IC.cal+'</span><span class="grow"><b style="color:var(--navy)">'+t("newRequest")+'</b><br><span class="mut">'+esc(b.name)+' · '+fmtDate(b.date)+' '+b.time+' · '+esc(nm(b.serviceName))+'</span></span>'+statusTag(b.status)+'</button>'}).join("");
+  inner+=un.slice(-6).reverse().map(function(m){var b=booking(m.bookingId);
+   return '<button class="notifRow" onclick="closeSheet();openThread(\''+m.bookingId+'\')"><span class="nIco">'+IC.chat+'</span><span class="grow"><b style="color:var(--navy)">'+esc(b?b.name:t("messages"))+'</b><br><span class="mut">'+esc(m.text)+'</span></span></button>'}).join("");
+  inner+='<button class="btn ghost block" onclick="closeSheet()">'+t("close")+'</button>'}
+ return '<div class="sheetOverlay" onclick="if(event.target===this)closeSheet()"><div class="sheet" role="dialog"><div class="sheetHandle"></div>'+inner+'</div></div>'}
+function skeletonHtml(){return '<div class="skel" style="height:150px"></div><div class="skel" style="height:86px"></div><div class="skel" style="height:210px"></div><div class="skel" style="height:120px"></div>'}
+/* ---------- bookings ---------- */
+function bookingCard(b){var actions="";
+ if(b.status==="pending")actions='<button class="btn ok sm" onclick="barberAct(\''+b.id+'\',\'approved\')">'+t("approve")+'</button><button class="btn bad sm" onclick="barberAct(\''+b.id+'\',\'rejected\')">'+t("reject")+'</button>';
+ if(b.status==="approved")actions='<button class="btn ok sm" onclick="barberAct(\''+b.id+'\',\'completed\')">'+t("complete")+'</button><button class="btn ghost sm" onclick="barberAct(\''+b.id+'\',\'noshow\')">'+t("markNoshow")+'</button><button class="btn bad sm" onclick="barberAct(\''+b.id+'\',\'cancelled\')">'+t("cancel")+'</button>';
+ return '<div class="card"><div class="row"><h3 class="grow">'+esc(b.name)+'</h3>'+statusTag(b.status)+'</div>'
+ +'<div class="kv"><span>'+t("service")+'</span><b>'+esc(nm(b.serviceName))+' · '+b.price+'₺</b></div>'
+ +'<div class="kv"><span>'+t("date")+'</span><b>'+fmtDate(b.date)+' · '+b.time+'</b></div>'
+ +'<div class="kv"><span>'+t("phone")+'</span><b dir="ltr">+'+esc(b.phone)+'</b></div>'
+ +'<div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="btn ghost sm" onclick="openThread(\''+b.id+'\')">💬 '+t("messages")+'</button>'+actions+'</div></div>'}
+function barberAct(id,st){var b=booking(id);if(!b)return;
+ var action={approved:"approve",rejected:"reject",cancelled:"cancel",completed:"complete",noshow:"no-show"}[st];
+ function apply(){b.status=st;
+  var tpl=st==="approved"?S.templates.approve:st==="rejected"?S.templates.reject:st==="cancelled"?S.templates.cancel:"";
+  pushMsg(id,"barber",(tpl||t(st))+" ("+fmtDate(b.date)+" "+b.time+")");
+  save();toast(t(st));render()}
+ if(apiOn()&&action){apiGuard(API.bookingAction(id,action)).then(apply).catch(function(){});return}
+ apply()}
+function viewToday(){var sh=myShop();
+ var list=shopBookings(sh.id,todayStr()).filter(function(b){return b.status!=="cancelled"&&b.status!=="rejected"});
+ var pending=shopBookings(sh.id).filter(function(b){return b.status==="pending"});
+ var chairs=Math.max(1,+sh.chairs||1),chairsHtml="";
+ for(var c=0;c<chairs;c++){var cb=list.filter(function(b,i){return i%chairs===c&&(b.status==="approved"||b.status==="pending")});
+  chairsHtml+='<div class="chair"><b style="color:var(--navy)">'+IC.chair.replace("<svg",'<svg width="18" height="18" style="vertical-align:-3px"')+' '+(c+1)+'</b>'
+  +(cb.length?cb.map(function(b){return '<div style="margin-top:8px"><b>'+b.time+'</b> '+esc(b.name)+'<br><span class="mut">'+esc(nm(b.serviceName))+'</span></div>'}).join(""):'<div><span class="freeTag">● '+t("free")+'</span></div>')+'</div>'}
+ var pendN=pending.length,earnT=earnSum(todayStr(),todayStr());
+ return '<div class="todayHero"><h2>'+t("hello")+', '+esc(nm(sh.name))+' ✂️</h2><div class="mut">📍 '+esc([sh.district,sh.city].filter(Boolean).join(", "))+' · '+sh.open+'–'+sh.close+'</div>'
+ +'<div class="heroStats"><div><b>'+list.length+'</b><span>'+t("todayBookings")+'</span></div><div><b>'+pendN+'</b><span>'+t("pendingCount")+'</span></div><div><b>'+earnT+'₺</b><span>'+t("todayEarn")+'</span></div></div></div>'
+ +'<h2 class="sec">'+t("quick")+'</h2><div class="quickGrid">'
+ +'<button class="quick" onclick="barberTab(\'calendar\')">'+IC.cal+t("calendar")+'</button>'
+ +'<button class="quick" onclick="barberTab(\'messages\')">'+IC.chat+t("messages")+(unreadCount()?' ('+unreadCount()+')':"")+'</button>'
+ +'<button class="quick" onclick="barberTab(\'services\')">'+IC.scissors+t("services")+'</button>'
+ +'<button class="quick" onclick="barberTab(\'more\')">'+IC.pin+t("mapFeat")+'</button></div>'
+ +mapHtml("td",sh,false)
+ +(!sh.phone?'<div class="notice">⚠️ '+t("phoneMissing")+' <button class="btn gold sm" onclick="barberTab(\'more\')">'+t("profile")+'</button></div>':"")
+ +'<h2 class="sec">'+t("chairBoard")+' · '+fmtDate(todayStr())+'</h2><div class="chairgrid">'+chairsHtml+'</div>'
+ +(pending.length?'<h2 class="sec">'+t("pending")+' ('+pending.length+')</h2>'+pending.map(bookingCard).join(""):"")
+ +'<h2 class="sec">'+t("todayBookings")+'</h2>'+(list.length?list.map(bookingCard).join(""):'<div class="empty"><div class="emptyIcon cal">'+IC.calEmpty+'</div>'+t("noBookings")+'</div>')
+ +'<div class="card"><h3>'+t("walkin")+'</h3><div class="fgrid">'
+ +'<div><label class="fl">'+t("guestName")+'</label><input class="inp" id="wiName"></div>'
+ +'<div><label class="fl">'+t("service")+'</label><select class="inp" id="wiSvc">'+sh.services.map(function(s){return '<option value="'+s.id+'">'+esc(nm(s.name))+' · '+s.price+'₺</option>'}).join("")+'</select></div>'
+ +'<div><label class="fl">'+t("date")+'</label><input class="inp" id="wiDate" type="date" value="'+todayStr()+'"></div>'
+ +'<div><label class="fl">'+t("time")+'</label><input class="inp" id="wiTime" type="time" value="'+hm(Math.min(mins(sh.close)-30,Math.max(mins(sh.open),new Date().getHours()*60+30)))+'"></div></div>'
+ +'<div class="field" style="margin-top:12px">'+phoneField("wi","",countryByCode(sh.country)[1])+'</div>'
+ +'<button class="btn gold block" onclick="addWalkin()">'+t("add")+'</button></div>'}
+function addWalkin(){var sh=myShop(),name=document.getElementById("wiName").value.trim();
+ if(!name){toast(t("nameReq"));return}
+ var phone=checkPhone("wi");if(!phone)return;
+ var svc=sh.services.filter(function(s){return s.id===document.getElementById("wiSvc").value})[0]||sh.services[0];
+ var b={id:uid(),shopId:sh.id,serviceId:svc.id,serviceName:svc.name,price:svc.price,dur:svc.dur,
+  date:document.getElementById("wiDate").value||todayStr(),time:document.getElementById("wiTime").value||sh.open,
+  name:name,phone:phone,status:"approved",created:Date.now()};
+ function apply(){S.bookings.push(b);pushMsg(b.id,"barber",S.templates.approve+" ("+fmtDate(b.date)+" "+b.time+")");save();toast(t("saved"));render()}
+ if(apiOn()){apiGuard(API.createBooking(b)).then(function(r){if(r&&r.booking)b=r.booking;apply()}).catch(function(){});return}
+ apply()}
+/* ---------- calendar ---------- */
+function viewCalendar(){var sh=myShop();if(!ui.calDate)ui.calDate=todayStr();
+ var days=[];for(var i=0;i<14;i++){var d=new Date();d.setDate(d.getDate()+i);days.push(d)}
+ var list=shopBookings(sh.id,ui.calDate),slots=slotsFor(sh,ui.calDate);
+ var blocked=(sh.blocked||[]).filter(function(b){return b.date===ui.calDate});
+ return '<h2 class="sec">'+t("calendar")+'</h2><div class="days">'+days.map(function(d){var ds=dstr(d);
+   return '<button class="day '+(ui.calDate===ds?"on":"")+'" onclick="ui.calDate=\''+ds+'\';render()"><small>'+d.toLocaleDateString(S.lang==="ar"?"ar":S.lang==="en"?"en-GB":"tr-TR",{weekday:"short"})+'</small>'+d.getDate()+'</button>'}).join("")+'</div>'
+ +'<div class="card"><h3>'+fmtDate(ui.calDate)+' · '+sh.open+'–'+sh.close+(sh.breakStart&&sh.breakEnd?' · '+t("breakStart")+': '+sh.breakStart+'–'+sh.breakEnd:"")+'</h3>'
+ +'<div class="slots">'+slots.map(function(s){return '<button class="slot '+(s.full?"full":"")+'" onclick="toggleBlock(\''+s.time+'\')">'+s.time+(s.count?' · '+s.count:"")+(s.blocked?' ⛔':"")+'</button>'}).join("")+'</div>'
+ +'<p class="mut">'+t("blocked")+': '+t("addBlock")+'</p>'
+ +(blocked.length?'<div class="chips">'+blocked.map(function(b){return '<button class="chip" onclick="toggleBlock(\''+b.time+'\')">'+b.time+' ✕</button>'}).join("")+'</div>':"")
+ +'</div>'
+ +(list.length?list.map(bookingCard).join(""):'<div class="empty"><div class="emptyIcon cal">'+IC.calEmpty+'</div>'+t("noBookings")+'</div>')}
+function toggleBlock(time){var sh=myShop();sh.blocked=sh.blocked||[];
+ var i=sh.blocked.findIndex(function(b){return b.date===ui.calDate&&b.time===time});
+ if(i>=0)sh.blocked.splice(i,1);else sh.blocked.push({date:ui.calDate,time:time});
+ save();render();
+ if(apiOn())apiGuard(API.putHours(sh)).catch(function(){})}
+/* ---------- messages ---------- */
+function openThread(id){ui.thread=id;ui.tab="messages";render();window.scrollTo(0,0)}
+function viewMessages(){if(ui.thread)return viewThread();
+ var mine=shopBookings(ui.barberShop);
+ var threads=mine.map(function(b){var ms=S.messages.filter(function(m){return m.bookingId===b.id});
+   return{b:b,last:ms[ms.length-1],un:ms.filter(function(m){return m.from==="customer"&&!m.readByBarber}).length}})
+  .filter(function(x){return x.last}).sort(function(a,b){return b.last.date-a.last.date});
+ return '<h2 class="sec">'+t("messages")+'</h2>'+(threads.length?threads.map(function(x){
+  return '<button class="msg '+(x.un?"unread":"")+'" style="width:100%;text-align:start" onclick="openThread(\''+x.b.id+'\')"><div class="row"><b class="grow">'+esc(x.b.name)+'</b>'+statusTag(x.b.status)+(x.un?'<span class="badge" style="position:static">'+x.un+'</span>':"")+'</div><div class="mut" style="margin-top:4px">'+esc(x.last.text)+'</div><div class="mut">'+fmtDate(x.b.date)+' '+x.b.time+' · '+esc(nm(x.b.serviceName))+'</div></button>'}).join("")
+  :'<div class="empty"><div class="emptyIcon">'+IC.chatEmpty+'</div>'+t("noMsg")+'</div>')}
+function viewThread(){var b=booking(ui.thread);
+ if(!b||b.shopId!==ui.barberShop){ui.thread=null;return viewMessages()}
+ S.messages.forEach(function(m){if(m.bookingId===b.id&&m.from==="customer")m.readByBarber=true});save();
+ var msgs=S.messages.filter(function(m){return m.bookingId===b.id});
+ var actions="";
+ if(b.status==="pending")actions='<div class="row" style="margin-bottom:12px"><button class="btn ok grow" onclick="barberAct(\''+b.id+'\',\'approved\')">'+t("approve")+'</button><button class="btn bad grow" onclick="barberAct(\''+b.id+'\',\'rejected\')">'+t("reject")+'</button></div>';
+ if(b.status==="approved")actions='<div class="row" style="margin-bottom:12px;flex-wrap:wrap"><button class="btn ok grow" onclick="barberAct(\''+b.id+'\',\'completed\')">'+t("complete")+'</button><button class="btn ghost grow" onclick="barberAct(\''+b.id+'\',\'noshow\')">'+t("markNoshow")+'</button><button class="btn bad grow" onclick="barberAct(\''+b.id+'\',\'cancelled\')">'+t("cancel")+'</button></div>';
+ return '<div class="row" style="margin-bottom:10px"><button class="btn ghost sm" onclick="ui.thread=null;render()">‹ '+t("back")+'</button><h3 class="grow" style="margin:0">'+esc(b.name)+'</h3>'+statusTag(b.status)+'</div>'
+ +'<div class="card" style="padding:12px 16px"><div class="kv"><span>'+t("service")+'</span><b>'+esc(nm(b.serviceName))+' · '+b.price+'₺</b></div><div class="kv"><span>'+t("date")+'</span><b>'+fmtDate(b.date)+' · '+b.time+'</b></div><div class="kv"><span>'+t("phone")+'</span><b dir="ltr">+'+esc(b.phone)+'</b></div></div>'
+ +actions
+ +'<div class="thread">'+msgs.map(function(m){var mine=m.from==="barber";
+   return '<div class="bub '+(mine?"me":"them")+'">'+esc(m.text)+'<small>'+new Date(m.date).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+'</small></div>'}).join("")+'</div>'
+ +'<div class="searchrow"><input class="inp" id="chatInp" placeholder="'+t("writeMsg")+'" onkeydown="if(event.key===\'Enter\')sendChat()"><button class="btn gold" onclick="sendChat()">'+t("send")+'</button></div>'}
+function sendChat(){var v=document.getElementById("chatInp").value.trim();if(!v)return;
+ function apply(){pushMsg(ui.thread,"barber",v);save();render()}
+ if(apiOn()){apiGuard(API.postMessage({bookingId:ui.thread,text:v})).then(apply).catch(function(){});return}
+ apply()}
+/* ---------- services + earnings ---------- */
+function viewServices(){var sh=myShop();
+ return '<h2 class="sec">'+t("services")+'</h2>'+sh.services.map(function(s,i){
+  return '<div class="card"><div class="fgrid">'
+  +'<div><label class="fl">'+t("svcNameTr")+'</label><input class="inp" id="sv'+i+'tr" value="'+esc(s.name.tr)+'"></div>'
+  +'<div><label class="fl">'+t("svcNameEn")+'</label><input class="inp" id="sv'+i+'en" value="'+esc(s.name.en)+'"></div>'
+  +'<div><label class="fl">'+t("svcNameAr")+'</label><input class="inp" id="sv'+i+'ar" value="'+esc(s.name.ar)+'"></div>'
+  +'<div><label class="fl">'+t("price")+'</label><input class="inp" id="sv'+i+'p" type="number" value="'+s.price+'"></div>'
+  +'<div><label class="fl">'+t("duration")+'</label><input class="inp" id="sv'+i+'d" type="number" value="'+s.dur+'"></div></div>'
+  +'<div class="row" style="margin-top:12px"><button class="btn sm grow" onclick="saveService('+i+')">'+t("save")+'</button><button class="btn bad sm" onclick="delService('+i+')">'+t("del")+'</button></div></div>'}).join("")
+ +'<button class="btn gold block" onclick="addService()">+ '+t("addService")+'</button>'
+ +'<h2 class="sec">'+t("earnings")+' · '+t("last7")+'</h2>'+earningsHtml()}
+function syncServices(){save();if(apiOn())apiGuard(API.putServices(myShop().services)).catch(function(){})}
+function saveService(i){var s=myShop().services[i];
+ s.name={tr:document.getElementById("sv"+i+"tr").value,en:document.getElementById("sv"+i+"en").value,ar:document.getElementById("sv"+i+"ar").value};
+ s.price=+document.getElementById("sv"+i+"p").value||0;s.dur=+document.getElementById("sv"+i+"d").value||30;
+ syncServices();toast(t("saved"));render()}
+function delService(i){myShop().services.splice(i,1);syncServices();render()}
+function addService(){myShop().services.push({id:uid(),name:{tr:"Yeni hizmet",en:"New service",ar:"خدمة جديدة"},price:100,dur:30});syncServices();render()}
+function earnSum(from,to){return S.bookings.filter(function(b){return b.shopId===ui.barberShop&&b.date>=from&&b.date<=to&&(b.status==="completed"||b.status==="approved")}).reduce(function(a,b){return a+(+b.price||0)},0)}
+function earningsHtml(){var days=[],max=1,total=0;
+ for(var i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);var ds=dstr(d);
+  var sum=earnSum(ds,ds);days.push({sum:sum,label:d.toLocaleDateString(S.lang==="ar"?"ar":S.lang==="en"?"en-GB":"tr-TR",{weekday:"short"})});
+  max=Math.max(max,sum);total+=sum}
+ return '<div class="card"><div class="kv"><span>'+t("totalRevenue")+' ('+t("last7")+')</span><b>'+total+'₺</b></div><div class="bars">'
+ +days.map(function(x){return '<div class="barcol"><div>'+x.sum+'₺</div><div class="bar" style="height:'+Math.max(4,Math.round(x.sum/max*82))+'px"></div>'+x.label+'</div>'}).join("")+'</div></div>'}
+/* ---------- profile / earnings / settings ---------- */
+function viewProfile(){var sh=myShop();ui.loc={country:sh.country,city:sh.city,district:sh.district};
+ var done=S.bookings.filter(function(b){return b.shopId===sh.id&&b.status==="completed"}).length;
+ var pend=S.bookings.filter(function(b){return b.shopId===sh.id&&b.status==="pending"}).length;
+ return '<h2 class="sec">'+t("earnings")+'</h2><div class="statgrid">'
+ +'<div class="stat"><b>'+earnSum(todayStr(),todayStr())+'₺</b><span>'+t("todayEarn")+'</span></div>'
+ +'<div class="stat"><b>'+earnSum(offsetStr(-6),todayStr())+'₺</b><span>'+t("weekEarn")+'</span></div>'
+ +'<div class="stat"><b>'+done+'</b><span>'+t("doneCount")+'</span></div>'
+ +'<div class="stat"><b>'+pend+'</b><span>'+t("pendingCount")+'</span></div></div>'
+ +earningsHtml()
+ +'<h2 class="sec">'+t("profile")+'</h2><div class="card"><div class="row"><b class="grow" style="color:var(--navy)">'+t("langLabel")+'</b><span class="langs dark">'+[["tr","TR"],["en","EN"],["ar","عربي"]].map(function(x){return '<button class="'+(S.lang===x[0]?"on":"")+'" onclick="setLang(\''+x[0]+'\')">'+x[1]+'</button>'}).join("")+'</span></div></div>'+(!sh.phone?'<div class="notice">⚠️ '+t("phoneMissing")+'</div>':"")
+ +'<div class="card"><div class="fgrid">'
+ +'<div><label class="fl">'+t("shopNameTr")+'</label><input class="inp" id="bpTr" value="'+esc(sh.name.tr)+'"></div>'
+ +'<div><label class="fl">'+t("shopNameEn")+'</label><input class="inp" id="bpEn" value="'+esc(sh.name.en)+'"></div>'
+ +'<div><label class="fl">'+t("shopNameAr")+'</label><input class="inp" id="bpAr" value="'+esc(sh.name.ar)+'"></div>'
+ +'<div><label class="fl">'+t("address")+'</label><input class="inp" id="bpAddr" value="'+esc(sh.address)+'"></div></div>'
+ +'<div id="bpLocWrap" style="margin-top:12px">'+locFields("bp",ui.loc)+'</div>'
+ +'<div class="field" style="margin-top:12px">'+phoneField("bp",localNum(sh.phone,sh.country),countryByCode(sh.country)[1])+'</div>'
+ +'<div class="fgrid">'
+ +'<div><label class="fl">'+t("openTime")+'</label><input class="inp" id="bpOpen" type="time" value="'+sh.open+'"></div>'
+ +'<div><label class="fl">'+t("closeTime")+'</label><input class="inp" id="bpClose" type="time" value="'+sh.close+'"></div>'
+ +'<div><label class="fl">'+t("breakStart")+'</label><input class="inp" id="bpBs" type="time" value="'+(sh.breakStart||"")+'"></div>'
+ +'<div><label class="fl">'+t("breakEnd")+'</label><input class="inp" id="bpBe" type="time" value="'+(sh.breakEnd||"")+'"></div>'
+ +'<div><label class="fl">'+t("slotInterval")+'</label><input class="inp" id="bpSlot" type="number" value="'+sh.slot+'"></div>'
+ +'<div><label class="fl">'+t("cancelHours")+'</label><input class="inp" id="bpCancel" type="number" value="'+sh.cancelH+'"></div>'
+ +'<div><label class="fl">'+t("chairCount")+'</label><input class="inp" id="bpChairs" type="number" min="1" value="'+sh.chairs+'"></div>'
+ +'<div><label class="fl">'+t("staffCount")+'</label><input class="inp" id="bpStaff" type="number" min="1" value="'+sh.staff+'"></div>'
+ +'</div>'+mapHtml("bp",sh,true)+'<button class="btn gold block" style="margin-top:14px" onclick="saveProfile()">'+t("save")+'</button></div>'
+ +'<div class="card"><h3>'+t("changePass")+'</h3><div class="searchrow"><input class="inp" id="bpNewPass" type="password" placeholder="'+t("newPass")+'"><button class="btn" onclick="changePass()">'+t("save")+'</button></div></div>'
+ +'<div class="card"><h3>'+t("server")+(apiOn()?" · 🟢":"")+'</h3>'+serverField("pfServer",false)+'</div>'
+ +'<button class="btn ghost block" onclick="logout()">'+t("logout")+'</button>'}
+function saveProfile(){var sh=myShop();var phone=checkPhone("bp");if(!phone)return;var loc=readLoc("bp");
+ sh.name={tr:document.getElementById("bpTr").value,en:document.getElementById("bpEn").value,ar:document.getElementById("bpAr").value};
+ sh.address=document.getElementById("bpAddr").value;sh.country=loc.country;sh.city=loc.city;sh.district=loc.district;sh.phone=phone;
+ sh.open=document.getElementById("bpOpen").value||sh.open;sh.close=document.getElementById("bpClose").value||sh.close;
+ sh.breakStart=document.getElementById("bpBs").value;sh.breakEnd=document.getElementById("bpBe").value;
+ sh.slot=+document.getElementById("bpSlot").value||30;sh.cancelH=+document.getElementById("bpCancel").value||0;
+ sh.chairs=Math.max(1,+document.getElementById("bpChairs").value||1);sh.staff=Math.max(1,+document.getElementById("bpStaff").value||1);var _c=readCoords("bp",sh);sh.lat=_c.lat;sh.lng=_c.lng;
+ save();toast(t("saved"));render();
+ if(apiOn())apiGuard(API.putHours(sh)).catch(function(){})}
+function changePass(){var v=document.getElementById("bpNewPass").value;
+ if(v.length<4){toast(t("passReq"));return}
+ myShop().password=v;save();toast(t("saved"));render()}
+function logout(){ui.barberShop=null;S.token="";save();setRemember(null,false);go("login")}
+/* ---------- render ---------- */
+function render(){document.documentElement.lang=S.lang;
+ document.documentElement.dir=S.lang==="ar"?"rtl":"ltr";
+ var app=document.getElementById("app"),html="";
+ if(ui.screen==="splash")html=viewSplash();
+ else if(ui.screen==="onboard")html=viewOnboard();
+ else if(ui.screen==="login")html=viewLogin();
+ else if(ui.screen==="register")html=viewRegister();
+ else{var sh=myShop();if(!sh){ui.screen="login";html=viewLogin()}
+  else{var body=ui.loading?skeletonHtml():(ui.tab==="today"?viewToday():ui.tab==="calendar"?viewCalendar():ui.tab==="messages"?viewMessages():ui.tab==="services"?viewServices():viewProfile());
+   html=appHeader(sh)+'<main class="screenIn">'+body+"</main>"+tabbar()}}
+ app.innerHTML=html+sheetHtml();initMaps()}
+render();
+</script>
+</body>
+</html>
