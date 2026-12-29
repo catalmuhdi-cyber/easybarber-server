@@ -74,11 +74,21 @@ function addMessage(m) {
   const msg = Object.assign({ id: uid(), date: Date.now(), readByBarber: false, readByCustomer: false }, m);
   db.messages.push(msg); return msg;
 }
+function shopToken(sh) {
+  const sig = crypto.createHmac("sha256", sh.passwordHash).update(sh.id).digest("hex");
+  return sh.id + "." + sig;
+}
 function authShop(req) {
   const h = req.headers.authorization || "";
   const token = h.replace(/^Bearer\s+/i, "");
   const shopId = db.sessions[token];
-  return shopId ? shopById(shopId) : null;
+  if (shopId) return shopById(shopId);
+  const dot = token.lastIndexOf(".");
+  if (dot > 0) {
+    const sh = shopById(token.slice(0, dot));
+    if (sh && token === shopToken(sh)) return sh;
+  }
+  return null;
 }
 function send(res, code, obj) {
   const body = JSON.stringify(obj);
@@ -185,7 +195,7 @@ const server = http.createServer(async (req, res) => {
       const sh = shopById(shopId);
       if (!sh || !checkPassword(password, sh.passwordHash))
         return send(res, 401, { error: "wrong_password" });
-      const token = crypto.randomBytes(24).toString("hex");
+      const token = shopToken(sh);
       db.sessions[token] = sh.id; save();
       return send(res, 200, { token, shop: publicShop(sh) });
     }
@@ -200,7 +210,7 @@ const server = http.createServer(async (req, res) => {
       sh.passwordHash = hashPassword(sh.password || "0000");
       delete sh.password;
       db.shops.push(sh);
-      const token = crypto.randomBytes(24).toString("hex");
+      const token = shopToken(sh);
       db.sessions[token] = sh.id; save();
       return send(res, 201, { token, shop: publicShop(sh) });
     }
