@@ -6,6 +6,7 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
+const https = require("https");
 
 const PORT = process.env.PORT || 3000;
 const DB_FILE = process.env.DATA_FILE || path.join(__dirname, "data.json");
@@ -109,6 +110,20 @@ const server = http.createServer(async (req, res) => {
         return res.end(fs.readFileSync(file));
       }
       return send(res, 404, { error: "not_found" });
+    }
+
+    /* ---- harita karoları (dosyadan açılan uygulamada da çalışsın diye) ---- */
+    const tileMatch = p.match(/^\/tiles\/(\d+)\/(\d+)\/(\d+)\.png$/);
+    if (req.method === "GET" && tileMatch) {
+      const [, z, x, y] = tileMatch;
+      const upstream = https.get("https://tile.openstreetmap.org/" + z + "/" + x + "/" + y + ".png",
+        { headers: { "User-Agent": "EasyBarber/1.0" } }, up => {
+          res.writeHead(up.statusCode || 502, { "Content-Type": "image/png",
+            "Cache-Control": "public, max-age=86400", "Access-Control-Allow-Origin": "*" });
+          up.pipe(res);
+        });
+      upstream.on("error", () => send(res, 502, { error: "tile_error" }));
+      return;
     }
     if (p === "/health") return send(res, 200, { ok: true, shops: db.shops.length, bookings: db.bookings.length });
 
