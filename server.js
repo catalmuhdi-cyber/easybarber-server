@@ -111,10 +111,11 @@ const server = http.createServer(async (req, res) => {
   if (req.method === "OPTIONS") return send(res, 204, {});
   try {
     /* ---- statik uygulamalar ---- */
-    if (req.method === "GET" && (p === "/" || p === "/musteri" || p === "/berber")) {
+    if (req.method === "GET" && (p === "/" || p === "/musteri" || p === "/berber" || p === "/admin")) {
       if (p === "/") return send(res, 200, { ok: true, app: "EasyBarber Server",
-        customer: "/musteri", barber: "/berber", health: "/health" });
-      const name = p === "/musteri" ? "musteri.html" : "berber.html";
+        customer: "/musteri", barber: "/berber", admin: "/admin", health: "/health" });
+      const name = p === "/" ? "index.html" : p === "/musteri" ? "musteri.html"
+        : p === "/berber" ? "berber.html" : "admin.html";
       let file = path.join(__dirname, "public", name);
       if (!fs.existsSync(file)) file = path.join(__dirname, name);
       if (fs.existsSync(file)) {

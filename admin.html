@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EasyBarber — Yönetici Paneli</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  :root{--bg:#f4f8f7;--card:#ffffff;--ink:#12303a;--muted:#6b828a;--teal:#0e9594;--teal-d:#0a7372;
+        --gold:#e9b44c;--line:#e2ecea;--red:#d9534f;--green:#1f9d63;--amber:#e08a00;--radius:16px}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+       background:var(--bg);color:var(--ink);min-height:100vh}
+  button{font-family:inherit;cursor:pointer;border:none}
+  input{font-family:inherit}
+  .hidden{display:none!important}
+  #loginWrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
+    background:linear-gradient(160deg,#eaf6f4 0%,#fdf6e7 100%)}
+  .loginCard{background:var(--card);border-radius:24px;padding:34px 26px;width:100%;max-width:400px;
+    box-shadow:0 18px 45px rgba(18,48,58,.13);text-align:center}
+  .logo{font-size:32px;font-weight:800;letter-spacing:-.5px}
+  .logo span{color:var(--teal)}
+  .logoSub{color:var(--muted);font-size:14px;margin:4px 0 26px}
+  .lock{width:64px;height:64px;margin:0 auto 14px;border-radius:50%;background:#e6f4f3;
+    display:flex;align-items:center;justify-content:center;font-size:30px}
+  .field{position:relative;margin-bottom:14px}
+  .field input{width:100%;padding:15px 48px 15px 16px;font-size:16px;border:2px solid var(--line);
+    border-radius:14px;outline:none;background:#fbfdfe;color:var(--ink)}
+  .field input:focus{border-color:var(--teal)}
+  .eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;font-size:20px;padding:8px}
+  .btnMain{width:100%;padding:16px;font-size:16px;font-weight:700;color:#fff;border-radius:14px;
+    background:linear-gradient(135deg,var(--teal),var(--teal-d));box-shadow:0 8px 20px rgba(14,149,148,.35)}
+  .btnMain:disabled{opacity:.55}
+  .err{color:var(--red);font-size:14px;min-height:20px;margin-top:12px;font-weight:600}
+  .hint{color:var(--muted);font-size:13px;margin-top:6px}
+  header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;gap:10px}
+  header .logo{font-size:22px}
+  .adminTag{background:var(--gold);color:#5a3d00;font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px}
+  header .sp{flex:1}
+  .iconBtn{background:#eef5f4;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:700;color:var(--ink)}
+  main{max-width:980px;margin:0 auto;padding:16px 14px 90px}
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
+  @media(min-width:640px){.stats{grid-template-columns:repeat(4,1fr)}}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+  .stat .n{font-size:26px;font-weight:800}
+  .stat .l{color:var(--muted);font-size:13px;margin-top:2px}
+  .stat.warn .n{color:var(--amber)} .stat.good .n{color:var(--green)}
+  .tabs{display:flex;gap:8px;margin-bottom:14px}
+  .tab{flex:1;padding:12px 4px;border-radius:14px;background:#e9f1f0;font-weight:700;font-size:15px;color:var(--muted)}
+  .tab.on{background:var(--teal);color:#fff;box-shadow:0 6px 16px rgba(14,149,148,.35)}
+  .search{width:100%;padding:13px 16px;font-size:15px;border:2px solid var(--line);border-radius:14px;
+    outline:none;margin-bottom:14px;background:#fff;color:var(--ink)}
+  .search:focus{border-color:var(--teal)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px;margin-bottom:12px;box-shadow:0 3px 10px rgba(18,48,58,.04)}
+  .cardTop{display:flex;align-items:flex-start;gap:10px}
+  .avatar{width:48px;height:48px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;
+    font-size:24px;background:linear-gradient(135deg,#e6f4f3,#fdf0d3)}
+  .card h3{font-size:17px}
+  .sub{color:var(--muted);font-size:13.5px;margin-top:2px;line-height:1.45}
+  .badge{margin-left:auto;flex:none;font-size:12px;font-weight:800;padding:4px 10px;border-radius:99px}
+  .b-active{background:#e2f5ea;color:var(--green)} .b-suspended{background:#fde8e8;color:var(--red)}
+  .b-pending{background:#fdf0d3;color:var(--amber)} .b-confirmed{background:#e2f5ea;color:var(--green)}
+  .b-cancelled,.b-rejected{background:#fde8e8;color:var(--red)}
+  .b-completed{background:#e6f4f3;color:var(--teal-d)} .b-no-show{background:#eceff1;color:#607d8b}
+  .meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13.5px;color:var(--ink)}
+  .meta span{white-space:nowrap}
+  .services{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px;font-size:13.5px}
+  .services div{display:flex;justify-content:space-between;padding:3px 0;color:var(--muted)}
+  .services b{color:var(--ink)}
+  .actions{display:flex;gap:8px;margin-top:14px}
+  .act{flex:1;padding:12px 6px;border-radius:12px;font-size:14px;font-weight:700}
+  .act:disabled{opacity:.5}
+  .a-approve{background:var(--green);color:#fff}
+  .a-suspend{background:#fde8e8;color:var(--red)}
+  .a-pass{background:#eef5f4;color:var(--ink)}
+  .empty{text-align:center;color:var(--muted);padding:44px 16px;font-size:15px}
+  .empty .big{font-size:42px;margin-bottom:8px}
+  .msgText{margin-top:8px;font-size:14.5px;line-height:1.5;background:#f7fbfa;border-radius:12px;padding:10px 12px}
+  .from{font-size:12px;font-weight:800;padding:3px 9px;border-radius:99px}
+  .f-customer{background:#fdf0d3;color:#8a5d00}.f-barber{background:#e6f4f3;color:var(--teal-d)}
+  #modalWrap{position:fixed;inset:0;background:rgba(18,48,58,.5);z-index:50;display:flex;
+    align-items:flex-end;justify-content:center}
+  @media(min-width:640px){#modalWrap{align-items:center}}
+  .modal{background:#fff;width:100%;max-width:440px;border-radius:22px 22px 0 0;padding:24px 20px 28px}
+  @media(min-width:640px){.modal{border-radius:22px}}
+  .modal h3{font-size:18px;margin-bottom:6px}
+  .modal p{color:var(--muted);font-size:14px;margin-bottom:16px;line-height:1.5}
+  .modal .row{display:flex;gap:10px}
+  .btnGhost{flex:1;padding:15px;border-radius:14px;background:#eef5f4;font-weight:700;font-size:15px}
+  .modal .btnMain{flex:1;width:auto}
+  #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(80px);z-index:60;
+    background:var(--ink);color:#fff;padding:13px 22px;border-radius:99px;font-size:14.5px;font-weight:600;
+    box-shadow:0 10px 28px rgba(0,0,0,.25);transition:transform .3s;max-width:92vw;text-align:center}
+  #toast.show{transform:translateX(-50%) translateY(0)}
+  .loading{text-align:center;color:var(--muted);padding:50px 16px;font-size:15px}
+  .spin{width:38px;height:38px;border:4px solid var(--line);border-top-color:var(--teal);border-radius:50%;
+    margin:0 auto 14px;animation:sp 0.8s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<div id="loginWrap">
+  <div class="loginCard">
+    <div class="lock">🔐</div>
+    <div class="logo">Easy<span>Barber</span></div>
+    <div class="logoSub">Yönetici Paneli</div>
+    <div class="field">
+      <input id="pw" type="password" placeholder="Yönetici şifresi" autocomplete="current-password"
+             onkeydown="if(event.key==='Enter')login()">
+      <button class="eye" onclick="togglePw()" aria-label="Şifreyi göster">👁️</button>
+    </div>
+    <button class="btnMain" id="loginBtn" onclick="login()">Giriş Yap</button>
+    <div class="err" id="loginErr"></div>
+    <div class="hint">Bu panel sadece sana özeldir.</div>
+  </div>
+</div>
+
+<div id="panel" class="hidden">
+  <header>
+    <div class="logo">Easy<span>Barber</span></div>
+    <div class="adminTag">YÖNETİCİ</div>
+    <div class="sp"></div>
+    <button class="iconBtn" onclick="loadData(true)">↻ Yenile</button>
+    <button class="iconBtn" onclick="logout()">Çıkış</button>
+  </header>
+  <main>
+    <div class="stats" id="stats"></div>
+    <div class="tabs">
+      <button class="tab on" id="tab-shops" onclick="setTab('shops')">✂️ Dükkânlar</button>
+      <button class="tab" id="tab-bookings" onclick="setTab('bookings')">📅 Randevular</button>
+      <button class="tab" id="tab-messages" onclick="setTab('messages')">💬 Mesajlar</button>
+    </div>
+    <input class="search" id="search" placeholder="Ara…" oninput="render()">
+    <div id="list"><div class="loading"><div class="spin"></div>Yükleniyor…</div></div>
+  </main>
+</div>
+
+<div id="modalWrap" class="hidden">
+  <div class="modal">
+    <h3>🔑 Şifre Sıfırla</h3>
+    <p id="modalText"></p>
+    <div class="field">
+      <input id="newPw" type="text" placeholder="Yeni şifre" autocomplete="off"
+             onkeydown="if(event.key==='Enter')savePassword()">
+    </div>
+    <div class="row">
+      <button class="btnGhost" onclick="closeModal()">Vazgeç</button>
+      <button class="btnMain" id="savePwBtn" onclick="savePassword()">Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+"use strict";
+var API = (location.protocol === "http:" || location.protocol === "https:")
+  ? "" : "https://easybarber-server.onrender.com";
+var token = sessionStorage.getItem("eb_admin_token") || "";
+var data = { shops: [], bookings: [], messages: [] };
+var tab = "shops";
+var pwShopId = null;
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? "" : s)
+  .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+  .replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
+function nameOf(n){
+  if(!n) return "";
+  if(typeof n === "string") return n;
+  return n.tr || n.en || n.ar || "";
+}
+function shopName(id){
+  var sh = data.shops.find(function(s){ return s.id === id; });
+  return sh ? (nameOf(sh.name) || id) : (id || "—");
+}
+function toast(msg){
+  var t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove("show"); }, 2800);
+}
+function api(path, opts, onSlow){
+  opts = opts || {};
+  var ctrl = new AbortController();
+  var slow = setTimeout(function(){ if(onSlow) onSlow(); }, 3500);
+  var killer = setTimeout(function(){ ctrl.abort(); }, 90000);
+  var headers = { "Content-Type": "application/json" };
+  if(token) headers["Authorization"] = "Bearer " + token;
+  return fetch(API + path, {
+    method: opts.method || "GET",
+    headers: headers,
+    body: opts.body ? JSON.stringify(opts.body) : undefined,
+    signal: ctrl.signal
+  }).then(function(r){
+    clearTimeout(slow); clearTimeout(killer);
+    return r.json().catch(function(){ return {}; }).then(function(j){
+      if(!r.ok){ var e = new Error(j.error || ("http_" + r.status)); e.status = r.status; throw e; }
+      return j;
+    });
+  }).catch(function(e){
+    clearTimeout(slow); clearTimeout(killer);
+    if(e.name === "AbortError") throw new Error("timeout");
+    throw e;
+  });
+}
+function togglePw(){
+  var i = $("pw"); i.type = i.type === "password" ? "text" : "password";
+}
+function login(){
+  var pw = $("pw").value.trim();
+  if(!pw){ $("loginErr").textContent = "Şifreni yaz."; return; }
+  var btn = $("loginBtn");
+  btn.disabled = true; btn.textContent = "Giriş yapılıyor…"; $("loginErr").textContent = "";
+  api("/admin/login", { method: "POST", body: { password: pw } }, function(){
+    btn.textContent = "Sunucu uyanıyor, bekle…";
+  }).then(function(j){
+    token = j.token;
+    sessionStorage.setItem("eb_admin_token", token);
+    $("pw").value = "";
+    showPanel();
+  }).catch(function(e){
+    $("loginErr").textContent = e.status === 401 ? "Şifre yanlış."
+      : "Sunucuya ulaşılamadı, tekrar dene.";
+  }).then(function(){
+    btn.disabled = false; btn.textContent = "Giriş Yap";
+  });
+}
+function logout(){
+  token = ""; sessionStorage.removeItem("eb_admin_token");
+  $("panel").classList.add("hidden");
+  $("loginWrap").classList.remove("hidden");
+}
+function showPanel(){
+  $("loginWrap").classList.add("hidden");
+  $("panel").classList.remove("hidden");
+  loadData(false);
+}
+function loadData(manual){
+  $("list").innerHTML = '<div class="loading"><div class="spin"></div>' +
+    (manual ? "Yenileniyor…" : "Yükleniyor…") + "</div>";
+  api("/admin/overview", {}, function(){
+    $("list").innerHTML = '<div class="loading"><div class="spin"></div>Sunucu uyanıyor, bekle…</div>';
+  }).then(function(j){
+    data.shops = j.shops || [];
+    data.bookings = j.bookings || [];
+    data.messages = j.messages || [];
+    renderStats(); render();
+    if(manual) toast("Güncellendi ✓");
+  }).catch(function(e){
+    if(e.status === 401){ logout(); toast("Oturum bitti, tekrar giriş yap."); return; }
+    $("list").innerHTML = '<div class="empty"><div class="big">⚠️</div>' +
+      "Sunucuya ulaşılamadı.<br><br>" +
+      '<button class="iconBtn" onclick="loadData(true)">Tekrar Dene</button></div>';
+  });
+}
+function todayStr(){
+  var d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" +
+         String(d.getDate()).padStart(2,"0");
+}
+function renderStats(){
+  var active = data.shops.filter(function(s){ return s.status === "active"; }).length;
+  var suspended = data.shops.length - active;
+  var pending = data.bookings.filter(function(b){ return b.status === "pending"; }).length;
+  var today = data.bookings.filter(function(b){ return b.date === todayStr(); }).length;
+  var income = data.bookings
+    .filter(function(b){ return b.status === "confirmed" || b.status === "completed"; })
+    .reduce(function(sum,b){ return sum + (Number(b.price) || 0); }, 0);
+  var cells = [
+    [data.shops.length, "Toplam dükkân", ""],
+    [active, "Aktif dükkân", "good"],
+    [suspended, "Askıdaki dükkân", suspended ? "warn" : ""],
+    [data.bookings.length, "Toplam randevu", ""],
+    [pending, "Bekleyen talep", pending ? "warn" : ""],
+    [today, "Bugünkü randevu", ""],
+    [data.messages.length, "Toplam mesaj", ""],
+    [income.toLocaleString("tr-TR") + "₺", "Onaylı randevu tutarı", "good"]
+  ];
+  $("stats").innerHTML = cells.map(function(c){
+    return '<div class="stat ' + c[2] + '"><div class="n">' + esc(c[0]) +
+           '</div><div class="l">' + esc(c[1]) + "</div></div>";
+  }).join("");
+}
+function setTab(t){
+  tab = t;
+  ["shops","bookings","messages"].forEach(function(k){
+    $("tab-" + k).classList.toggle("on", k === t);
+  });
+  $("search").placeholder = t === "shops" ? "Dükkân ara…" :
+    t === "bookings" ? "Müşteri, telefon veya dükkân ara…" : "Mesaj ara…";
+  render();
+}
+function render(){
+  if(tab === "shops") renderShops();
+  else if(tab === "bookings") renderBookings();
+  else renderMessages();
+}
+function emptyBox(icon, text){
+  return '<div class="empty"><div class="big">' + icon + "</div>" + esc(text) + "</div>";
+}
+function renderShops(){
+  var q = $("search").value.trim().toLowerCase();
+  var list = data.shops.filter(function(s){
+    return !q || (nameOf(s.name) + " " + (s.city||"") + " " + (s.district||"") + " " +
+                  (s.phone||"") + " " + (s.owner||"")).toLowerCase().indexOf(q) > -1;
+  });
+  if(!list.length){ $("list").innerHTML = emptyBox("✂️", "Dükkân yok."); return; }
+  $("list").innerHTML = list.map(function(s){
+    var count = data.bookings.filter(function(b){ return b.shopId === s.id; }).length;
+    var pending = data.bookings.filter(function(b){
+      return b.shopId === s.id && b.status === "pending"; }).length;
+    var place = [s.district, s.city, s.country].filter(Boolean).join(", ");
+    var services = (s.services || []).map(function(sv){
+      return "<div><span>" + esc(nameOf(sv.name)) + (sv.dur ? " · " + esc(sv.dur) + " dk" : "") +
+             "</span><b>" + esc(sv.price) + "₺</b></div>";
+    }).join("");
+    var isActive = s.status === "active";
+    return '<div class="card">' +
+      '<div class="cardTop"><div class="avatar">✂️</div><div>' +
+        "<h3>" + esc(nameOf(s.name) || s.id) + "</h3>" +
+        '<div class="sub">' + esc(place || "Konum yok") +
+          (s.owner ? " · " + esc(s.owner) : "") + "</div></div>" +
+        '<span class="badge ' + (isActive ? "b-active" : "b-suspended") + '">' +
+          (isActive ? "Aktif" : "Askıda") + "</span></div>" +
+      '<div class="meta">' +
+        "<span>📞 " + esc(s.phone || "Telefon yok") + "</span>" +
+        "<span>🕐 " + esc(s.open || "?") + "–" + esc(s.close || "?") + "</span>" +
+        "<span>💺 " + esc(s.chairs != null ? s.chairs : "?") + " koltuk</span>" +
+        "<span>👥 " + esc(s.staff != null ? s.staff : "?") + " çalışan</span>" +
+        "<span>📅 " + count + " randevu" + (pending ? " (" + pending + " bekliyor)" : "") + "</span>" +
+      "</div>" +
+      (services ? '<div class="services">' + services + "</div>" : "") +
+      '<div class="actions">' +
+        (isActive
+          ? '<button class="act a-suspend" onclick="shopAction(\'' + esc(s.id) + '\',\'suspend\',this)">⏸ Askıya Al</button>'
+          : '<button class="act a-approve" onclick="shopAction(\'' + esc(s.id) + '\',\'approve\',this)">✓ Onayla</button>') +
+        '<button class="act a-pass" onclick="openPassword(\'' + esc(s.id) + '\')">🔑 Şifre Sıfırla</button>' +
+      "</div></div>";
+  }).join("");
+}
+var STATUS_TR = { pending:"Onay bekliyor", confirmed:"Onaylandı", rejected:"Reddedildi",
+  cancelled:"İptal edildi", completed:"Tamamlandı", "no-show":"Gelmedi" };
+function renderBookings(){
+  var q = $("search").value.trim().toLowerCase();
+  var list = data.bookings.slice().sort(function(a,b){
+    return String(b.date + " " + b.time).localeCompare(String(a.date + " " + a.time));
+  }).filter(function(b){
+    var cust = b.customerName || b.name || b.customer || "";
+    return !q || (cust + " " + (b.phone||"") + " " + shopName(b.shopId)).toLowerCase().indexOf(q) > -1;
+  });
+  if(!list.length){ $("list").innerHTML = emptyBox("📅", "Randevu yok."); return; }
+  $("list").innerHTML = list.map(function(b){
+    var cust = b.customerName || b.name || b.customer || "Müşteri";
+    var svc = nameOf(b.serviceName) || nameOf(b.service) || "";
+    return '<div class="card"><div class="cardTop"><div class="avatar">📅</div><div>' +
+      "<h3>" + esc(cust) + "</h3>" +
+      '<div class="sub">' + esc(shopName(b.shopId)) + (svc ? " · " + esc(svc) : "") + "</div></div>" +
+      '<span class="badge b-' + esc(b.status || "pending") + '">' +
+        esc(STATUS_TR[b.status] || b.status || "") + "</span></div>" +
+      '<div class="meta"><span>🗓 ' + esc(b.date || "") + "</span><span>🕐 " + esc(b.time || "") + "</span>" +
+      "<span>📞 " + esc(b.phone || "") + "</span>" +
+      (b.price ? "<span>💰 " + esc(b.price) + "₺</span>" : "") + "</div></div>";
+  }).join("");
+}
+function renderMessages(){
+  var q = $("search").value.trim().toLowerCase();
+  var list = data.messages.slice().sort(function(a,b){ return (b.date||0) - (a.date||0); })
+    .filter(function(m){
+      return !q || ((m.text||"") + " " + (m.phone||"") + " " + shopName(m.shopId))
+        .toLowerCase().indexOf(q) > -1;
+    });
+  if(!list.length){ $("list").innerHTML = emptyBox("💬", "Mesaj yok."); return; }
+  $("list").innerHTML = list.map(function(m){
+    var when = m.date ? new Date(m.date).toLocaleString("tr-TR",
+      { day:"2-digit", month:"short", hour:"2-digit", minute:"2-digit" }) : "";
+    var isBarber = m.from === "barber";
+    return '<div class="card"><div class="cardTop"><div>' +
+      '<span class="from ' + (isBarber ? "f-barber" : "f-customer") + '">' +
+        (isBarber ? "Berber" : "Müşteri") + "</span>" +
+      '<div class="sub" style="margin-top:6px">' + esc(shopName(m.shopId)) +
+        (m.phone ? " · 📞 " + esc(m.phone) : "") + (when ? " · " + esc(when) : "") + "</div></div></div>" +
+      '<div class="msgText">' + esc(m.text || "") + "</div></div>";
+  }).join("");
+}
+function shopAction(id, action, btn){
+  var label = action === "approve" ? "onaylansın mı?" : "askıya alınsın mı?";
+  if(!confirm(shopName(id) + " " + label)) return;
+  btn.disabled = true; btn.textContent = "İşleniyor…";
+  api("/admin/shops/" + encodeURIComponent(id) + "/" + action, { method: "POST", body: {} })
+    .then(function(){
+      toast(action === "approve" ? "Dükkân onaylandı ✓" : "Dükkân askıya alındı ⏸");
+      loadData(false);
+    })
+    .catch(function(e){
+      if(e.status === 401){ logout(); toast("Oturum bitti, tekrar giriş yap."); return; }
+      toast("Olmadı, tekrar dene."); render();
+    });
+}
+function openPassword(id){
+  pwShopId = id;
+  $("modalText").textContent = shopName(id) +
+    " için yeni giriş şifresi yaz. Berber yeni şifresiyle giriş yapacak.";
+  $("newPw").value = "";
+  $("modalWrap").classList.remove("hidden");
+  setTimeout(function(){ $("newPw").focus(); }, 60);
+}
+function closeModal(){ $("modalWrap").classList.add("hidden"); pwShopId = null; }
+$("modalWrap").addEventListener("click", function(e){ if(e.target === this) closeModal(); });
+function savePassword(){
+  var pw = $("newPw").value.trim();
+  if(pw.length < 4){ toast("Şifre en az 4 karakter olsun."); return; }
+  var btn = $("savePwBtn");
+  btn.disabled = true; btn.textContent = "Kaydediliyor…";
+  api("/admin/shops/" + encodeURIComponent(pwShopId) + "/password",
+      { method: "POST", body: { password: pw } })
+    .then(function(){ closeModal(); toast("Şifre değişti ✓"); })
+    .catch(function(e){
+      if(e.status === 401){ closeModal(); logout(); toast("Oturum bitti, tekrar giriş yap."); return; }
+      toast("Olmadı, tekrar dene.");
+    })
+    .then(function(){ btn.disabled = false; btn.textContent = "Kaydet"; });
+}
+if(token) showPanel();
+</script>
+</body>
+</html>
