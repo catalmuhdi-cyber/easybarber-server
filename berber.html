@@ -374,6 +374,52 @@ html[lang="ur"] body,button[lang="ur"],.langOpt[lang="ur"]{font-family:"Noto Nas
 html[lang="ur"] body{line-height:2}
 .langOpt[lang="ar"]{font-size:17px;line-height:1.7}
 .langOpt[lang="ur"]{font-size:17px;line-height:2.1}
+
+/* ===== EasyBarber responsive v2027-01-01: phone full-screen + tablet side menu ===== */
+html,body{overflow-x:clip;max-width:100%}
+img,svg,video{max-width:100%}
+#app{width:100%}
+@media(max-width:767px){
+  body{background:var(--cream,#f7f1e5)}
+  #app{max-width:none!important;margin:0!important;border-radius:0!important;min-height:100dvh;box-shadow:none!important}
+  main{padding-inline:16px}
+  .tabbar{max-width:none!important}
+  .sheet{max-width:none}
+}
+@media(min-width:768px){
+  #app{max-width:1180px;margin:0 auto;min-height:100dvh}
+  .topbar{padding:18px 28px;padding-inline-start:132px}
+  main{padding:26px 28px 48px;padding-inline-start:132px}
+  .tabbar{left:auto;right:auto;inset-inline-start:18px;top:50%;bottom:auto;transform:translateY(-50%);width:92px;max-width:92px;flex-direction:column;gap:6px;padding:12px 8px;border-radius:28px}
+  .tabbar .tab{flex:none;width:100%;min-height:64px;justify-content:center;font-size:12px}
+  .tabbar .fabwrap{margin:4px auto}
+  .statgrid{grid-template-columns:repeat(4,1fr)!important}
+  .slots{grid-template-columns:repeat(6,1fr)}
+  .days{grid-template-columns:repeat(7,1fr)}
+  .sheet{max-width:680px;border-radius:28px;margin-bottom:24px}
+  .authinner,.authCard,.loginCard{max-width:620px}
+  .slidewrap,.welnav{max-width:680px}
+  .regBody,.regNav{max-width:820px}
+  .langGrid{grid-template-columns:repeat(3,1fr)}
+  .langchips{grid-template-columns:repeat(4,1fr)}
+  .quickGrid{grid-template-columns:repeat(4,1fr)}
+  .fgrid{grid-template-columns:1fr 1fr}
+  .ebmap,.mapcard,.mapBox{min-height:340px}
+  .thread,.bub{max-width:72%}
+}
+@media(min-width:1100px){
+  #app{max-width:1280px}
+  .tabbar{inset-inline-start:calc(50% - 622px)}
+  .slots{grid-template-columns:repeat(8,1fr)}
+  .langGrid{grid-template-columns:repeat(4,1fr)}
+}
+
+@media(min-width:768px){
+  main{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;align-items:start}
+  main>*{min-width:0}
+  main>.todayHero,main>h2.sec,main>.quickGrid,main>.days,main>.notice,main>.empty,main>.statgrid,main>.chairgrid,main>.thread,main>.searchrow,main>.row,main>.pendingWrap,main>.pendingBanner,main>.mapBox,main>.card.mapcard{grid-column:1/-1}
+  .sheetOverlay{align-items:center}
+}
 </style>
 </head>
 <body>
