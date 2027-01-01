@@ -405,6 +405,32 @@ img,svg,video{max-width:100%}
   .chips{flex-wrap:wrap}
 }
 @media(min-width:1100px){#shopList{grid-template-columns:1fr 1fr}}
+
+/* ===== EasyBarber tablet side-menu fix v2027-01-01b ===== */
+@media(min-width:768px){
+  #app{max-width:1180px!important}
+  .topbar,.apphead,.appHead{padding-inline-start:140px!important}
+  main{padding-inline-start:140px!important}
+  .tabbar,.tabbar.app{
+    position:fixed!important;
+    display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;
+    grid-template-columns:none!important;grid-template-rows:none!important;
+    inset-inline-start:max(16px,calc(50% - 574px))!important;inset-inline-end:auto!important;
+    top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;
+    width:96px!important;max-width:96px!important;min-width:96px!important;
+    max-height:calc(100dvh - 32px);overflow-y:auto;overflow-x:hidden;
+    gap:6px;padding:12px 8px!important;border-radius:28px!important;
+    background:rgba(9,28,48,.97)!important;z-index:60!important;
+  }
+  .tabbar .tab{flex:none!important;width:100%!important;min-width:0;min-height:62px;justify-content:center}
+  .tabbar .tab span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tabbar .fabwrap{flex:none;margin:4px auto!important;width:100%}
+  .tabbar .fab{margin-top:0!important}
+}
+@media(min-width:1100px){
+  #app{max-width:1180px!important}
+  .tabbar,.tabbar.app{inset-inline-start:max(16px,calc(50% - 574px))!important}
+}
 </style>
 </head>
 <body>
