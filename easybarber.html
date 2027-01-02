@@ -39,7 +39,7 @@ a{color:var(--teal);text-decoration:none}
 /* ---------- role pick ---------- */
 #pick{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:76px 20px calc(30px + env(safe-area-inset-bottom));
  background:radial-gradient(800px 500px at 90% -10%,#d8efe9 0,transparent 55%),radial-gradient(700px 500px at -10% 110%,#f7e8c8 0,transparent 55%),linear-gradient(165deg,#eef7f4,#fdf7ea)}
-.langs{position:fixed;top:calc(14px + env(safe-area-inset-top));inset-inline-end:16px;display:flex;gap:6px;z-index:60;background:rgba(255,255,255,.85);backdrop-filter:blur(8px);padding:4px;border-radius:999px;border:1px solid var(--line);box-shadow:var(--sh)}
+.langs{position:fixed;top:calc(14px + env(safe-area-inset-top));right:16px;direction:ltr;display:flex;gap:6px;z-index:60;background:rgba(255,255,255,.85);backdrop-filter:blur(8px);padding:4px;border-radius:999px;border:1px solid var(--line);box-shadow:var(--sh)}
 .langs button{border-radius:999px;padding:7px 14px;font-weight:800;color:var(--navy);font-size:14px}
 .langs button.on{background:var(--navy);color:#fff}
 #pick .badge{width:78px;height:78px;border-radius:25px;display:grid;place-items:center;color:var(--navy);background:linear-gradient(140deg,var(--gold2),var(--gold));box-shadow:0 18px 38px rgba(217,164,65,.45);margin-bottom:14px}
@@ -398,7 +398,7 @@ nav#nav .bdg{position:absolute;top:4px;inset-inline-end:10px;background:#e74c3c;
 }
 @media(min-width:1150px){.grid{grid-template-columns:repeat(3,1fr)}}
 
-/* ===== fix v2027-01-02d: form overflow + clean language pill ===== */
+/* ===== fix v2027-01-02e: form overflow + clean language pill ===== */
 .two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .three{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
 .two>*,.three>*,.field{min-width:0}
@@ -647,16 +647,16 @@ function langPicker(){
   "<button class='langrow' data-lang='"+c+"'>"+esc(n)+(c===lang?icon("check"):"")+"</button>").join(""));
  $$("#sheet [data-lang]").forEach(b=>b.onclick=()=>{setLang(b.dataset.lang);closeModal();rerender()});
 }
-function setLang(l){lang=l;store.set("lang",l);applyLang()}
+function setLang(l){if(!LANGS.some(x=>x[0]===l))return;lang=l;store.set("lang",l);applyLang()}
 function applyLang(){
  document.documentElement.lang=lang;
  document.documentElement.dir=RTL[lang]?"rtl":"ltr";
  $$("#langs button").forEach(b=>b.classList.toggle("on",b.dataset.l===lang));
- $("#splashTag").textContent=t("tag");
- $("#pickTag").textContent=t("tag");$("#pickQ").textContent=t("q");
- $("#custT").textContent=t("custT");$("#custD").textContent=t("custD");
- $("#barbT").textContent=t("barbT");$("#barbD").textContent=t("barbD");
- $("#pickFeats").innerHTML=[["calendar","f1"],["message","f2"],["bell","f3"],["globe","f4"]]
+ const setT=(sel,k)=>{const el=$(sel);if(el)el.textContent=t(k)};
+ setT("#splashTag","tag");setT("#pickTag","tag");setT("#pickQ","q");
+ setT("#custT","custT");setT("#custD","custD");
+ setT("#barbT","barbT");setT("#barbD","barbD");
+ const feats=$("#pickFeats");if(feats)feats.innerHTML=[["calendar","f1"],["message","f2"],["bell","f3"],["globe","f4"]]
   .map(([i,k])=>"<span>"+icon(i,"sm")+esc(t(k))+"</span>").join("");
 }
 $$("#langs button").forEach(b=>b.onclick=()=>{setLang(b.dataset.l);rerender()});
@@ -1604,7 +1604,7 @@ setTimeout(()=>{
  showPick();
 },1400);
 </script>
-<script>/* fix v2027-01-02d fallback: hide fixed language pill inside app shell (top bar has its own language button), so no buttons peek out behind it */
+<script>/* fix v2027-01-02e fallback: hide fixed language pill inside app shell (top bar has its own language button), so no buttons peek out behind it */
 (function(){function f(){var l=document.getElementById('langs');if(l)l.style.display=document.querySelector('#shell.on')?'none':''}new MutationObserver(f).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});f()})();
 </script>
 </body>
