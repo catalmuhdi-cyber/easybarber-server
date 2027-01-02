@@ -498,6 +498,30 @@ function normalizeApiBase(v){
   return u.protocol+"//"+u.host+path;
  }catch(e){return ""}}
 function apiBase(){return EASYBARBER_API_BASE_URL}
+/* single-device sessions v2027-01-02h */
+var DEVICE_ID=(function(){var id="";try{id=localStorage.getItem("eb_device_id")||""}catch(e){}
+ if(!id){id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():
+  "dev-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,12);
+  try{localStorage.setItem("eb_device_id",id)}catch(e){}}return id})();
+function sessionExpired(){
+ if(!S.session&&!S.serverToken)return;
+ S.session=null;S.serverToken=null;save();closeSheet();
+ ui.screen="auth";ui.authTab="login";ui.tab="home";ui.shopId=null;ui.thread=null;ui.loading=false;
+ render();window.scrollTo(0,0);
+ toast(S.lang==="ar"?"تم تسجيل الدخول على جهاز آخر. سجّل الدخول مرة أخرى.":
+  S.lang==="tr"?"Başka cihazda giriş yapıldı. Tekrar giriş yap.":
+  "Signed in on another device. Please log in again.")}
+function claimSession(phone){
+ var path=phone?"/customer/login":"/guest/login";
+ return apiFetch(path,{method:"POST",_retry:false,
+  body:JSON.stringify({phone:phone||"",deviceId:DEVICE_ID})})
+  .then(function(d){S.serverToken=d.token;save();return d})}
+function validateSession(){
+ if(!S.session)return;
+ if(!S.serverToken){sessionExpired();return}
+ apiFetch("/session",{_retry:false,_quiet:true}).catch(function(){})}
+setInterval(function(){if(!document.hidden)validateSession()},15000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)validateSession()});
 function apiOn(){return !!apiBase()}
 /* Free Render servers sleep when idle and take ~50s to wake. A slow request is
    NOT an error: show "server waking" after 2.5s, wait up to 60s, retry once,
@@ -515,7 +539,9 @@ function apiFetchTry(path,opts,attempt){
  serverState.pending++;
  var wake=opts._quiet?null:setTimeout(function(){if(serverState.pending>0)setServerStatus("waking")},2500);
  var o={},k;for(k in opts)if(k!=="_retry"&&k!=="_quiet"&&k!=="_timeout")o[k]=opts[k];
- o.headers=Object.assign({"Content-Type":"application/json"},opts.headers||{});
+ o.headers=Object.assign({"Content-Type":"application/json","X-Device-Id":DEVICE_ID},opts.headers||{});
+ if(typeof S!=="undefined"&&S.serverToken&&!o.headers.Authorization)
+  o.headers.Authorization="Bearer "+S.serverToken;
  try{o.cache="no-store"}catch(e){}
  var ctrl=null,timer=null,doneFlag=false;
  if(window.AbortController){ctrl=new AbortController();o.signal=ctrl.signal}
@@ -526,7 +552,9 @@ function apiFetchTry(path,opts,attempt){
   serverState.pending=Math.max(0,serverState.pending-1);if(wake)clearTimeout(wake);if(timer)clearTimeout(timer)}
  var fetchP=fetch(apiBase()+path,o).then(function(r){
   return r.text().then(function(txt){var d={};try{d=txt?JSON.parse(txt):{}}catch(e){}
-   if(!r.ok){var err=new Error((d&&d.error)||("HTTP "+r.status));err.status=r.status;err.body=d;throw err}
+   if(!r.ok){var err=new Error((d&&d.error)||("HTTP "+r.status));err.status=r.status;err.body=d;
+    if(r.status===401&&d&&d.error==="session_replaced")sessionExpired();
+    throw err}
    setServerStatus("online");try{d._httpStatus=r.status}catch(e){}return d});
  });
  var timeoutP=new Promise(function(_,reject){
@@ -1460,17 +1488,22 @@ function doRegister(){var name=document.getElementById("rgName").value.trim();if
  var loc=readLoc("rg");
  S.accounts.push({name:name,phone:phone,pass:hashPass(pass,phone),country:loc.country,city:loc.city,district:loc.district});
  S.customer={name:name,phone:phone,country:loc.country,city:loc.city,district:loc.district};
- S.session=phone;S.seenWelcome=true;save();showSuccess(t("welcome")+", "+name.split(" ")[0]+"!");enterApp()}
+ S.session=phone;S.seenWelcome=true;save();
+ claimSession(phone).then(function(){showSuccess(t("welcome")+", "+name.split(" ")[0]+"!");enterApp()},
+  function(){authErr(t("serverError"))})}
 function doLogin(){var phone=document.getElementById("liPhone").value;var pass=document.getElementById("liPass").value;
  var acc=findAccount(phone);
  if(!acc){authErr(t("userNotFound"));return}
  if(acc.pass!==hashPass(pass,acc.phone)){authErr(t("wrongPass"));return}
  S.customer={name:acc.name,phone:acc.phone,country:acc.country,city:acc.city,district:acc.district};
- S.session=acc.phone;S.seenWelcome=true;save();showSuccess(t("welcomeBack")+", "+acc.name.split(" ")[0]+"!");enterApp()}
+ S.session=acc.phone;S.seenWelcome=true;save();
+ claimSession(acc.phone).then(function(){showSuccess(t("welcomeBack")+", "+acc.name.split(" ")[0]+"!");enterApp()},
+  function(){authErr(t("serverError"))})}
 function guestEnter(){S.seenWelcome=true;S.session="guest";
  if(S.accounts.length&&S.customer&&findAccount(S.customer.phone))S.customer=null;
- save();enterApp()}
-function doLogout(){S.session=null;save();closeSheet();ui.screen="auth";ui.authTab="login";ui.tab="home";ui.shopId=null;ui.thread=null;ui.loading=false;render();window.scrollTo(0,0)}
+ save();claimSession("").then(function(){enterApp()},function(){enterApp()})}
+function doLogout(){if(S.serverToken)apiFetch("/logout",{method:"POST",_retry:false,body:"{}"}).catch(function(){});
+ S.session=null;S.serverToken=null;save();closeSheet();ui.screen="auth";ui.authTab="login";ui.tab="home";ui.shopId=null;ui.thread=null;ui.loading=false;render();window.scrollTo(0,0)}
 function enterApp(){ui.screen="customer";ui.tab="home";ui.shopId=null;ui.thread=null;ui.loading=true;render();window.scrollTo(0,0);
  apiSync({silent:true});flushPending(true);
  setTimeout(function(){ui.loading=false;if(ui.screen==="customer")render()},650)}
@@ -1786,7 +1819,7 @@ Object.assign(L.tr,{moreLang:"Daha fazla dil",currency:"Para birimi",passAgain:"
 function ebRoleSwitch(){try{parent.postMessage({type:"easybarber-role"},"*")}catch(e){}}
 render();
 setTimeout(splashDone,1500);
-apiSync();flushPending(true);
+validateSession();apiSync();flushPending(true);
 /* pull-to-refresh: waits for the real server sync (incl. wake-up) */
 (function(){var startY=null,pulling=false;
  document.addEventListener("touchstart",function(e){if(ui.screen==="customer"&&window.scrollY<=0)startY=e.touches[0].clientY},{passive:true});

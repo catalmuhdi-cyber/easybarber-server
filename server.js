@@ -53,6 +53,12 @@ let db;
 try { db = JSON.parse(fs.readFileSync(DB_FILE, "utf8")); }
 catch (e) { db = seed(); save(); }
 function save() { fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2)); }
+/* single-device sessions v2027-01-02h: legacy string sessions are reset once */
+if (!db.sessions || typeof db.sessions !== "object" || Array.isArray(db.sessions)) db.sessions = {};
+for (const k of Object.keys(db.sessions)) {
+  const v = db.sessions[k];
+  if (!v || typeof v !== "object" || !v.account || !v.role || !v.deviceId) delete db.sessions[k];
+}
 function publicShop(sh) { const c = Object.assign({}, sh); delete c.passwordHash; delete c.password; return c; }
 function shopById(id) { return db.shops.find(s => s.id === id) || null; }
 function minutes(t) { const p = String(t || "0:0").split(":"); return (+p[0]) * 60 + (+p[1] || 0); }
@@ -74,26 +80,52 @@ function addMessage(m) {
   const msg = Object.assign({ id: uid(), date: Date.now(), readByBarber: false, readByCustomer: false }, m);
   db.messages.push(msg); return msg;
 }
-function shopToken(sh) {
-  const sig = crypto.createHmac("sha256", sh.passwordHash).update(sh.id).digest("hex");
-  return sh.id + "." + sig;
+function deviceIdOf(req, body) {
+  const v = (body && body.deviceId) || req.headers["x-device-id"] || "";
+  return String(v).trim().slice(0, 128);
+}
+function bearer(req) { return (req.headers.authorization || "").replace(/^Bearer\s+/i, ""); }
+/* One active session per account: a login on another device deletes the old one. */
+function issueSession(account, role, deviceId) {
+  for (const k of Object.keys(db.sessions))
+    if (db.sessions[k].account === account) delete db.sessions[k];
+  const token = role + "-" + crypto.randomBytes(32).toString("hex");
+  db.sessions[token] = { account, role, deviceId, createdAt: Date.now() };
+  save();
+  return token;
+}
+function getSession(req, role) {
+  const sess = db.sessions[bearer(req)];
+  if (!sess || (role && sess.role !== role)) return null;
+  if (!deviceIdOf(req) || sess.deviceId !== deviceIdOf(req)) return null;
+  return sess;
 }
 function authShop(req) {
-  const h = req.headers.authorization || "";
-  const token = h.replace(/^Bearer\s+/i, "");
-  const shopId = db.sessions[token];
-  if (shopId) return shopById(shopId);
-  const dot = token.lastIndexOf(".");
-  if (dot > 0) {
-    const sh = shopById(token.slice(0, dot));
-    if (sh && token === shopToken(sh)) return sh;
+  const sess = getSession(req, "barber");
+  return sess ? shopById(sess.account.replace(/^barber:/, "")) : null;
+}
+function normalizePhone(v) { return String(v || "").replace(/\D/g, ""); }
+/* Customer reads/writes: a valid customer (same phone) or guest session on
+   this device passes; a stale token, or no token while the account has an
+   active session elsewhere, is rejected so the old device returns to login. */
+function customerAccess(req, phone) {
+  const account = "customer:" + normalizePhone(phone);
+  const token = bearer(req);
+  if (token) {
+    const sess = getSession(req);
+    if (!sess) return false;
+    return sess.account === account || sess.role === "guest";
   }
-  return null;
+  return !Object.values(db.sessions).some(x => x.account === account);
+}
+function invalidateAccount(account, exceptToken) {
+  for (const k of Object.keys(db.sessions))
+    if (db.sessions[k].account === account && k !== exceptToken) delete db.sessions[k];
 }
 function send(res, code, obj) {
   const body = JSON.stringify(obj);
   res.writeHead(code, { "Content-Type": "application/json; charset=utf-8",
-    "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "Content-Type, Authorization",
+    "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Device-Id",
     "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS" });
   res.end(body);
 }
@@ -140,6 +172,32 @@ const server = http.createServer(async (req, res) => {
     }
     if (p === "/health") return send(res, 200, { ok: true, shops: db.shops.length, bookings: db.bookings.length });
 
+    /* ---- oturumlar: hesap başına tek cihaz ---- */
+    if (req.method === "POST" && p === "/customer/login") {
+      const body = await readBody(req);
+      const phone = normalizePhone(body.phone), deviceId = deviceIdOf(req, body);
+      if (phone.length < 10) return send(res, 400, { error: "phone_required" });
+      if (!deviceId) return send(res, 400, { error: "device_required" });
+      const token = issueSession("customer:" + phone, "customer", deviceId);
+      return send(res, 200, { token, phone });
+    }
+    if (req.method === "POST" && p === "/guest/login") {
+      const body = await readBody(req);
+      const deviceId = deviceIdOf(req, body);
+      if (!deviceId) return send(res, 400, { error: "device_required" });
+      const token = issueSession("guest:" + deviceId, "guest", deviceId);
+      return send(res, 200, { token });
+    }
+    if (req.method === "GET" && p === "/session") {
+      const sess = getSession(req);
+      if (!sess) return send(res, 401, { error: "session_replaced" });
+      return send(res, 200, { ok: true, role: sess.role, account: sess.account });
+    }
+    if (req.method === "POST" && p === "/logout") {
+      if (getSession(req)) { delete db.sessions[bearer(req)]; save(); }
+      return send(res, 200, { ok: true });
+    }
+
     /* ---- müşteri ---- */
     if (req.method === "GET" && p === "/shops")
       return send(res, 200, { shops: db.shops.filter(s => s.status === "active").map(publicShop),
@@ -149,6 +207,8 @@ const server = http.createServer(async (req, res) => {
       const booking = Object.assign({}, b.booking || b);
       if (!booking.shopId || !booking.date || !booking.time || !booking.phone)
         return send(res, 400, { error: "missing_fields" });
+      if (!customerAccess(req, booking.phone))
+        return send(res, 401, { error: "session_replaced" });
       booking.id = booking.id || uid();
       booking.status = booking.status || "pending";
       booking.created = booking.created || Date.now();
@@ -160,12 +220,14 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === "GET" && p === "/customers/me/bookings") {
       const phone = url.searchParams.get("phone") || "";
+      if (!customerAccess(req, phone)) return send(res, 401, { error: "session_replaced" });
       return send(res, 200, { bookings: db.bookings.filter(b => b.phone === phone) });
     }
     const cancelMatch = p.match(/^\/bookings\/([^/]+)\/cancel$/);
     if (req.method === "POST" && cancelMatch) {
       const b = db.bookings.find(x => x.id === decodeURIComponent(cancelMatch[1]));
       if (!b) return send(res, 404, { error: "not_found" });
+      if (!customerAccess(req, b.phone)) return send(res, 401, { error: "session_replaced" });
       b.status = "cancelled";
       addMessage({ bookingId: b.id, shopId: b.shopId, from: "customer", phone: b.phone,
         text: "Randevu iptal edildi: " + b.date + " " + b.time });
@@ -177,6 +239,7 @@ const server = http.createServer(async (req, res) => {
       const sh = authShop(req);
       if (sh) return send(res, 200, { messages: db.messages.filter(m => m.shopId === sh.id) });
       const phone = url.searchParams.get("phone") || "";
+      if (!customerAccess(req, phone)) return send(res, 401, { error: "session_replaced" });
       const mine = new Set(db.bookings.filter(b => b.phone === phone).map(b => b.id));
       return send(res, 200, { messages: db.messages.filter(m => mine.has(m.bookingId) || m.phone === phone) });
     }
@@ -184,6 +247,8 @@ const server = http.createServer(async (req, res) => {
       const m = await readBody(req);
       const sh = authShop(req);
       const booking = db.bookings.find(b => b.id === m.bookingId);
+      if (!sh && !customerAccess(req, m.phone || (booking && booking.phone) || ""))
+        return send(res, 401, { error: "session_replaced" });
       const msg = addMessage({ bookingId: m.bookingId || "", shopId: m.shopId || (booking && booking.shopId) || (sh && sh.id) || "",
         from: sh ? "barber" : (m.from || "customer"), phone: m.phone || (booking && booking.phone) || "",
         text: String(m.text || "") });
@@ -192,12 +257,14 @@ const server = http.createServer(async (req, res) => {
 
     /* ---- berber ---- */
     if (req.method === "POST" && p === "/barber/login") {
-      const { shopId, password } = await readBody(req);
+      const body = await readBody(req);
+      const { shopId, password } = body;
       const sh = shopById(shopId);
       if (!sh || !checkPassword(password, sh.passwordHash))
         return send(res, 401, { error: "wrong_password" });
-      const token = shopToken(sh);
-      db.sessions[token] = sh.id; save();
+      const deviceId = deviceIdOf(req, body);
+      if (!deviceId) return send(res, 400, { error: "device_required" });
+      const token = issueSession("barber:" + sh.id, "barber", deviceId);
       return send(res, 200, { token, shop: publicShop(sh) });
     }
     if (req.method === "POST" && p === "/barber/register") {
@@ -211,8 +278,9 @@ const server = http.createServer(async (req, res) => {
       sh.passwordHash = hashPassword(sh.password || "0000");
       delete sh.password;
       db.shops.push(sh);
-      const token = shopToken(sh);
-      db.sessions[token] = sh.id; save();
+      const deviceId = deviceIdOf(req, body);
+      if (!deviceId) return send(res, 400, { error: "device_required" });
+      const token = issueSession("barber:" + sh.id, "barber", deviceId);
       return send(res, 201, { token, shop: publicShop(sh) });
     }
     if (p.startsWith("/barber/")) {
@@ -250,7 +318,8 @@ const server = http.createServer(async (req, res) => {
         Object.keys(upd).forEach(k => {
           if (k !== "id" && k !== "passwordHash" && k !== "password") sh[k] = upd[k];
         });
-        if (upd.password) sh.passwordHash = hashPassword(upd.password);
+        if (upd.password) { sh.passwordHash = hashPassword(upd.password);
+          invalidateAccount("barber:" + sh.id, bearer(req)); }
         save(); return send(res, 200, { shop: publicShop(sh) });
       }
     }
@@ -271,15 +340,15 @@ const server = http.createServer(async (req, res) => {
 
     /* ---- yönetici ---- */
     if (req.method === "POST" && p === "/admin/login") {
-      const { password } = await readBody(req);
-      if (String(password) !== ADMIN_PASSWORD) return send(res, 401, { error: "wrong_password" });
-      const token = "admin-" + crypto.randomBytes(24).toString("hex");
-      db.sessions[token] = "__admin__"; save();
+      const body = await readBody(req);
+      if (String(body.password) !== ADMIN_PASSWORD) return send(res, 401, { error: "wrong_password" });
+      const deviceId = deviceIdOf(req, body);
+      if (!deviceId) return send(res, 400, { error: "device_required" });
+      const token = issueSession("admin", "admin", deviceId);
       return send(res, 200, { token });
     }
     if (p.startsWith("/admin/")) {
-      const token = (req.headers.authorization || "").replace(/^Bearer\s+/i, "");
-      if (db.sessions[token] !== "__admin__") return send(res, 401, { error: "login_required" });
+      if (!getSession(req, "admin")) return send(res, 401, { error: "session_replaced" });
       if (req.method === "GET" && p === "/admin/overview")
         return send(res, 200, { shops: db.shops.map(publicShop), bookings: db.bookings,
           messages: db.messages, reviews: db.reviews, complaints: db.complaints });
@@ -291,6 +360,7 @@ const server = http.createServer(async (req, res) => {
           const body = await readBody(req);
           if (!body.password) return send(res, 400, { error: "password_required" });
           sh.passwordHash = hashPassword(body.password);
+          invalidateAccount("barber:" + sh.id);
         } else sh.status = st[2] === "approve" ? "active" : "suspended";
         save(); return send(res, 200, { shop: publicShop(sh) });
       }

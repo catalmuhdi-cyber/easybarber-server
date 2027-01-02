@@ -159,6 +159,11 @@
 var API = (location.protocol === "http:" || location.protocol === "https:")
   ? "" : "https://easybarber-server.onrender.com";
 var token = sessionStorage.getItem("eb_admin_token") || "";
+/* single-device sessions v2027-01-02h */
+var DEVICE_ID = (function(){ var id = ""; try { id = localStorage.getItem("eb_device_id") || ""; } catch(e){}
+  if(!id){ id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+    : "dev-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,12);
+    try { localStorage.setItem("eb_device_id", id); } catch(e){} } return id; })();
 var data = { shops: [], bookings: [], messages: [] };
 var tab = "shops";
 var pwShopId = null;
@@ -185,7 +190,7 @@ function api(path, opts, onSlow){
   var ctrl = new AbortController();
   var slow = setTimeout(function(){ if(onSlow) onSlow(); }, 3500);
   var killer = setTimeout(function(){ ctrl.abort(); }, 90000);
-  var headers = { "Content-Type": "application/json" };
+  var headers = { "Content-Type": "application/json", "X-Device-Id": DEVICE_ID };
   if(token) headers["Authorization"] = "Bearer " + token;
   return fetch(API + path, {
     method: opts.method || "GET",
@@ -195,7 +200,13 @@ function api(path, opts, onSlow){
   }).then(function(r){
     clearTimeout(slow); clearTimeout(killer);
     return r.json().catch(function(){ return {}; }).then(function(j){
-      if(!r.ok){ var e = new Error(j.error || ("http_" + r.status)); e.status = r.status; throw e; }
+      if(!r.ok){ var e = new Error(j.error || ("http_" + r.status)); e.status = r.status;
+        if(r.status === 401 && j.error === "session_replaced" && token){
+          token = ""; sessionStorage.removeItem("eb_admin_token");
+          $("panel").classList.add("hidden"); $("loginWrap").classList.remove("hidden");
+          $("loginErr").textContent = "Başka cihazda giriş yapıldı. Tekrar giriş yap.";
+        }
+        throw e; }
       return j;
     });
   }).catch(function(e){
@@ -212,7 +223,7 @@ function login(){
   if(!pw){ $("loginErr").textContent = "Şifreni yaz."; return; }
   var btn = $("loginBtn");
   btn.disabled = true; btn.textContent = "Giriş yapılıyor…"; $("loginErr").textContent = "";
-  api("/admin/login", { method: "POST", body: { password: pw } }, function(){
+  api("/admin/login", { method: "POST", body: { password: pw, deviceId: DEVICE_ID } }, function(){
     btn.textContent = "Sunucu uyanıyor, bekle…";
   }).then(function(j){
     token = j.token;
@@ -231,6 +242,7 @@ function logout(){
   $("panel").classList.add("hidden");
   $("loginWrap").classList.remove("hidden");
 }
+setInterval(function(){ if(token && !document.hidden) api("/session", {}).catch(function(){}); }, 15000);
 function showPanel(){
   $("loginWrap").classList.add("hidden");
   $("panel").classList.remove("hidden");

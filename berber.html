@@ -525,7 +525,7 @@ tr:{tag:"Dükkanın, cebinde.",q:"Berber misin, müşteri misin?",
  noShowDone:"Gelmedi olarak işaretlendi",walkinAdded:"Kapı müşterisi eklendi",cancelledOk:"İsteğin iptal edildi",
  reviews:"yorum",noReviews:"Henüz yorum yok",km:"km",away:"uzakta",
  favEmpty:"Favorin yok",favEmptyD:"Berber kartındaki kalbe dokunarak favorilerine ekleyebilirsin.",
- seeAll:"Tümünü gör",profileShop:"Dükkanım",moreLang:"Daha fazla dil",country:"Ülke",passAgain:"Şifreyi tekrar yaz",passMismatch:"Şifreler uyuşmuyor, tekrar yaz.",currency:"Para birimi",or:"veya",guestGo:"Misafir olarak devam et"},
+ seeAll:"Tümünü gör",profileShop:"Dükkanım",moreLang:"Daha fazla dil",country:"Ülke",passAgain:"Şifreyi tekrar yaz",passMismatch:"Şifreler uyuşmuyor, tekrar yaz.",currency:"Para birimi",or:"veya",guestGo:"Misafir olarak devam et",sessionReset:"Başka cihazda giriş yapıldı. Tekrar giriş yap."},
 en:{tag:"Your shop, in your pocket.",q:"Are you a barber or a customer?",
  custT:"I'm a customer",custD:"See nearby barbers, pick a service and send your booking request.",
  barbT:"I'm a barber",barbD:"Manage your shop, approve requests and message your customers.",
@@ -581,7 +581,7 @@ en:{tag:"Your shop, in your pocket.",q:"Are you a barber or a customer?",
  noShowDone:"Marked as no-show",walkinAdded:"Walk-in customer added",cancelledOk:"Your request was cancelled",
  reviews:"reviews",noReviews:"No reviews yet",km:"km",away:"away",
  favEmpty:"No favorites yet",favEmptyD:"Tap the heart on a barber card to add favorites.",
- seeAll:"See all",profileShop:"My shop",moreLang:"More languages",country:"Country",passAgain:"Repeat password",passMismatch:"Passwords do not match.",currency:"Currency",or:"or",guestGo:"Continue as guest"},
+ seeAll:"See all",profileShop:"My shop",moreLang:"More languages",country:"Country",passAgain:"Repeat password",passMismatch:"Passwords do not match.",currency:"Currency",or:"or",guestGo:"Continue as guest",sessionReset:"Signed in on another device. Please log in again."},
 ar:{tag:"موعدك في جيبك.",q:"هل أنت حلاق أم زبون؟",
  custT:"أنا زبون",custD:"شاهد الحلاقين القريبين، اختر الخدمة وأرسل طلب الحجز.",
  barbT:"أنا حلاق",barbD:"أدر محلك، وافق على الطلبات وراسل زبائنك.",
@@ -637,7 +637,7 @@ ar:{tag:"موعدك في جيبك.",q:"هل أنت حلاق أم زبون؟",
  noShowDone:"تم التعليم كلم يحضر",walkinAdded:"تمت إضافة الزبون",cancelledOk:"تم إلغاء طلبك",
  reviews:"تقييم",noReviews:"لا تقييمات بعد",km:"كم",away:"بعيد",
  favEmpty:"لا مفضلة بعد",favEmptyD:"اضغط القلب على بطاقة الحلاق لإضافته إلى المفضلة.",
- seeAll:"عرض الكل",profileShop:"محلي",moreLang:"المزيد من اللغات",country:"الدولة",passAgain:"أعد كتابة كلمة السر",passMismatch:"كلمتا السر غير متطابقتين.",currency:"العملة",or:"أو",guestGo:"المتابعة كضيف"}
+ seeAll:"عرض الكل",profileShop:"محلي",moreLang:"المزيد من اللغات",country:"الدولة",passAgain:"أعد كتابة كلمة السر",passMismatch:"كلمتا السر غير متطابقتين.",currency:"العملة",or:"أو",guestGo:"المتابعة كضيف",sessionReset:"تم تسجيل الدخول على جهاز آخر. سجّل الدخول مرة أخرى."}
 };
 /* Diğer diller: ana etiketler çevrili, kalanı İngilizce yedek */
 const PARTIAL={
@@ -775,20 +775,45 @@ function bindLoc(prefix,loc,rerenderFn){
 }
 
 
+/* single-device sessions v2027-01-02h */
+const DEVICE_ID=(()=>{let id=store.get("deviceId","");
+ if(!id){id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():
+  "dev-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,12);
+  store.set("deviceId",id)}return id})();
 const S={role:null,shops:[],reviews:[],filter:"all",query:"",geo:null,
- cust:store.get("cust",null),favs:store.get("favs",[]),notif:store.get("notif",true),
+ cust:store.get("cust",null),custToken:store.get("custToken",""),favs:store.get("favs",[]),notif:store.get("notif",true),
  token:store.get("token",""),myShop:store.get("myShop",null),
  detail:null,selSvc:null,selDate:null,selTime:null,
  myBookings:[],msgs:[],convKey:null,barberBookings:[],calDate:null,msgTimer:null,view:"home"};
 
 async function api(path,opt){
- opt=opt||{};const h={"Content-Type":"application/json"};
+ opt=opt||{};const h={"Content-Type":"application/json","X-Device-Id":DEVICE_ID};
  if(opt.auth&&S.token)h.Authorization="Bearer "+S.token;
+ if(opt.custAuth&&S.custToken)h.Authorization="Bearer "+S.custToken;
  const r=await fetch(API+path,{method:opt.method||"GET",headers:h,body:opt.body?JSON.stringify(opt.body):undefined});
  let d={};try{d=await r.json()}catch(e){}
- if(!r.ok){const e=new Error(d.error||("http_"+r.status));e.status=r.status;e.data=d;throw e}
+ if(!r.ok){const e=new Error(d.error||("http_"+r.status));e.status=r.status;e.data=d;
+  if(r.status===401&&(opt.auth||opt.custAuth)&&d.error!=="wrong_password")
+   sessionExpired(opt.auth?"barber":"customer");
+  throw e}
  return d;
 }
+let _sessToastAt=0;
+function sessionExpired(role){
+ if(role==="barber"){if(!S.token)return;S.token="";S.myShop=null;
+  store.del("token");store.del("myShop");
+  if(S.role==="barber"){toast(t("sessionReset"));showBarberAuth()}}
+ else{if(!S.custToken&&!S.cust)return;S.cust=null;S.custToken="";
+  store.del("cust");store.del("custToken");
+  if(S.role==="customer"){toast(t("sessionReset"));authTab="login";showAuth()}}
+}
+async function validateSessions(){
+ if(S.token)try{await api("/session",{auth:true})}catch(e){}
+ if(S.custToken)try{await api("/session",{custAuth:true})}catch(e){}
+ else if(S.cust&&S.role==="customer")sessionExpired("customer");
+}
+setInterval(()=>{if(!document.hidden)validateSessions()},15000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)validateSessions()});
 let toastT=null;
 function toast(msg){const el=$("#toast");el.textContent=msg;el.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("on"),2600)}
 function modal(html){$("#sheet").innerHTML='<div class="grip"></div>'+html;$("#modal").classList.add("on")}
@@ -860,7 +885,7 @@ async function loadShops(){const d=await api("/shops");S.shops=d.shops||[];S.rev
 function showPick(){stopMsgPoll();hidePick();S.role="barber";applyLang();if(S.token&&S.myShop)showBarber();else showBarberAuth()}
 function hidePick(){$("#pick").classList.add("hide")}
 $("#roleCust").onclick=()=>{hidePick();S.role="customer";
- if(!S.cust)showAuth();
+ if(!S.cust||!S.custToken)showAuth();
  else showCustomer()};
 $("#roleBarb").onclick=()=>{hidePick();S.role="barber";
  if(S.token&&S.myShop)showBarber();else showBarberAuth()};
@@ -926,13 +951,18 @@ function showAuth(){
  const _ag=$("#auGuest"); if(_ag)_ag.onclick=()=>{authTab="guest";showAuth()};
  const _al=$("#auLogin"); if(_al)_al.onclick=()=>{authTab="login";showAuth()};
  $$("#stage [data-tab]").forEach(b=>b.onclick=()=>{authTab=b.dataset.tab;showAuth()});
- $("#auGo").onclick=()=>{
+ $("#auGo").onclick=async()=>{
   const phone=cleanPhone($("#auPhone").value);
   if(!validPhone(phone)){toast(t("phoneReq"));$("#auPhone").focus();return}
   const nameEl=$("#auName");
   const name=nameEl?nameEl.value.trim():(S.cust&&S.cust.phone===phone?S.cust.name:"");
-  S.cust={name:name||"",phone,guest:authTab==="guest"};
-  store.set("cust",S.cust);showCustomer("home");
+  const btn=$("#auGo");btn.disabled=true;
+  try{
+   const d=await api("/customer/login",{method:"POST",body:{phone,name,deviceId:DEVICE_ID}});
+   S.custToken=d.token;store.set("custToken",S.custToken);
+   S.cust={name:name||"",phone,guest:authTab==="guest"};
+   store.set("cust",S.cust);showCustomer("home");
+  }catch(e){btn.disabled=false;toast(t("connErr"))}
  };
 }
 
@@ -971,11 +1001,11 @@ function showCustomer(view){
 }
 async function refreshCustBadges(){
  if(!S.cust)return;
- try{const d=await api("/customers/me/bookings?phone="+encodeURIComponent(S.cust.phone));
+ try{const d=await api("/customers/me/bookings?phone="+encodeURIComponent(S.cust.phone),{custAuth:true});
   S.myBookings=d.bookings||[];
   setBadge("requests",S.myBookings.filter(b=>b.status==="pending").length);
  }catch(e){}
- try{const d=await api("/messages?phone="+encodeURIComponent(S.cust.phone));
+ try{const d=await api("/messages?phone="+encodeURIComponent(S.cust.phone),{custAuth:true});
   S.msgs=d.messages||[];
   const seen=store.get("seenMsgs",0);
   setBadge("messages",S.msgs.filter(m=>m.from==="barber"&&(m.created||0)>seen).length);
@@ -1204,7 +1234,10 @@ async function sendBooking(){
  if(!validPhone(phone)){toast(t("phoneReq"));$("#bkPhone").focus();return}
  const btn=$("#bkSend");btn.disabled=true;
  try{
-  await api("/bookings",{method:"POST",body:{
+  if(!S.cust||S.cust.phone!==phone){
+   const d=await api("/customer/login",{method:"POST",body:{phone,name,deviceId:DEVICE_ID}});
+   S.custToken=d.token;store.set("custToken",S.custToken)}
+  await api("/bookings",{method:"POST",custAuth:true,body:{
    shopId:sh.id,serviceId:S.selSvc.id,serviceName:locName(S.selSvc.name),
    price:+S.selSvc.price||0,dur:+S.selSvc.dur||30,
    date:S.selDate,time:S.selTime,name:name||(S.cust?S.cust.name:""),phone}});
@@ -1227,7 +1260,7 @@ async function custRequests(){
   "<div id='reqBody'><div class='skel'></div><div class='skel'></div></div>";
  try{
   if(!S.shops.length)await loadShops();
-  const d=await api("/customers/me/bookings?phone="+encodeURIComponent(S.cust.phone));
+  const d=await api("/customers/me/bookings?phone="+encodeURIComponent(S.cust.phone),{custAuth:true});
   S.myBookings=(d.bookings||[]).slice().sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
  }catch(e){$("#reqBody").innerHTML=errCard("custRequests()");return}
  const body=$("#reqBody");if(!body)return;
@@ -1255,7 +1288,7 @@ async function custRequests(){
  }).join("");
  $$("#reqBody [data-cancel]").forEach(b=>b.onclick=()=>
   confirmBox(t("cancelReq"),t("cancelConfirm"),t("yesCancel"),async()=>{
-   try{await api("/bookings/"+encodeURIComponent(b.dataset.cancel)+"/cancel",{method:"POST",body:{}});
+   try{await api("/bookings/"+encodeURIComponent(b.dataset.cancel)+"/cancel",{method:"POST",custAuth:true,body:{}});
     toast(t("cancelledOk"));custRequests();refreshCustBadges();
    }catch(e){toast(t("connErr"))}
   },true));
@@ -1302,8 +1335,8 @@ async function custMessages(){
   try{
    if(!S.shops.length)await loadShops();
    const[md,bd]=await Promise.all([
-    api("/messages?phone="+encodeURIComponent(S.cust.phone)),
-    api("/customers/me/bookings?phone="+encodeURIComponent(S.cust.phone))]);
+    api("/messages?phone="+encodeURIComponent(S.cust.phone),{custAuth:true}),
+    api("/customers/me/bookings?phone="+encodeURIComponent(S.cust.phone),{custAuth:true})]);
    S.msgs=md.messages||[];S.myBookings=bd.bookings||[];
   }catch(e){const b=$("#msgBody");if(b)b.innerHTML=errCard("custMessages()");return}
   store.set("seenMsgs",Date.now());setBadge("messages",0);
@@ -1351,7 +1384,7 @@ function renderThread(body,g,isBarber){
   const inp=$("#msgInp"),text=inp.value.trim();if(!text)return;
   inp.value="";
   try{
-   const d=await api("/messages",{method:"POST",auth:isBarber,body:{
+   const d=await api("/messages",{method:"POST",auth:isBarber,custAuth:!isBarber,body:{
     bookingId:g.bookingId,shopId:g.shopId,
     phone:isBarber?(g.phone||""):S.cust.phone,
     from:isBarber?"barber":"customer",text}});
@@ -1393,9 +1426,11 @@ function custProfile(){
   else if(a==="switch")switchRole();
   else if(a==="favs"){S.filter="favs";custView("home")}
   else if(a==="delete")confirmBox(t("deleteData"),t("deleteConfirm"),t("deleteYes"),()=>{
-    ["cust","favs","seenMsgs"].forEach(k=>store.del(k));
-    S.cust=null;S.favs=[];showPick()},true);
-  else if(a==="logout"){S.cust=null;store.del("cust");showPick()}
+    api("/logout",{method:"POST",custAuth:true,body:{}}).catch(()=>{});
+    ["cust","custToken","favs","seenMsgs"].forEach(k=>store.del(k));
+    S.cust=null;S.custToken="";S.favs=[];showPick()},true);
+  else if(a==="logout"){api("/logout",{method:"POST",custAuth:true,body:{}}).catch(()=>{});
+    S.cust=null;S.custToken="";store.del("cust");store.del("custToken");showPick()}
  });
 }
 function mrow(ic,label,sub,act,danger){
@@ -1496,7 +1531,8 @@ async function refreshBarberBadges(){
   setBadge("messages",S.msgs.filter(m=>m.from==="customer"&&(m.created||0)>seen).length);
  }catch(e){}
 }
-function barberLogout(){S.token="";S.myShop=null;store.del("token");store.del("myShop");showPick()}
+function barberLogout(){if(S.token)api("/logout",{method:"POST",auth:true,body:{}}).catch(()=>{});
+ S.token="";S.myShop=null;store.del("token");store.del("myShop");showPick()}
 function barberView(v){
  setNav(v);S.convKey=null;
  if(v==="panel")barberPanel();
@@ -1788,7 +1824,7 @@ function barberProfile(){
 }
 
 /* ---------- başlat ---------- */
-applyLang();
+applyLang();validateSessions();
 setTimeout(()=>{
  $("#splash").classList.add("off");
  setTimeout(()=>$("#splash").remove(),500);
