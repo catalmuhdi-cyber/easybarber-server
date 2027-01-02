@@ -152,6 +152,23 @@ nav#nav .bdg{position:absolute;top:4px;inset-inline-end:10px;background:#e74c3c;
 .tabs button.on{background:#fff;color:var(--navy);box-shadow:0 4px 12px rgba(11,34,57,.10)}
 .backlink{display:inline-flex;align-items:center;gap:6px;font-weight:800;color:var(--navy);margin-bottom:16px;font-size:14.5px}
 [dir=rtl] .backlink .ic{transform:scaleX(-1)}
+
+/* intro v2027-01-02f: mixed customer+barber scenes before role pick */
+.ob-art.a4{background:linear-gradient(140deg,#123a5c,#0e7c86)}
+.ob-art.a5{background:linear-gradient(140deg,#0a4a52,#12909b)}
+.ob-chip{position:absolute;top:16px;inset-inline-start:16px;z-index:2;background:rgba(255,255,255,.94);color:var(--navy);font-weight:850;font-size:13px;border-radius:999px;padding:7px 13px;display:flex;gap:6px;align-items:center}
+.ob-chip .ic{width:16px;height:16px}
+.ob-mini{position:absolute;z-index:2;width:52px;height:52px;border-radius:17px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);display:grid;place-items:center;color:#fff}
+.ob-mini .ic{width:26px;height:26px}
+.ob-mini.m1{bottom:20px;inset-inline-start:20px}.ob-mini.m2{bottom:20px;inset-inline-end:20px}
+.dots button{width:10px;height:10px;border-radius:99px;background:#cfdfdb;transition:.25s;padding:0}
+.dots button.on{width:30px;background:var(--teal)}
+.ob-card{animation:obIn .4s ease both}
+@keyframes obIn{from{opacity:0;transform:translateX(34px)}to{opacity:1;transform:none}}
+[dir=rtl] .ob-card{animation-name:obInR}
+@keyframes obInR{from{opacity:0;transform:translateX(-34px)}to{opacity:1;transform:none}}
+@media(min-width:768px){.ob-card{max-width:720px}.ob-art{height:330px}.ob-art .ic{width:128px;height:128px}.ob-card h2{font-size:32px}.ob-card p{font-size:17px;max-width:560px;margin:0 auto}}
+@media(prefers-reduced-motion:reduce){.ob-card{animation:none}}
 </style>
 </head>
 <body>
@@ -398,7 +415,7 @@ nav#nav .bdg{position:absolute;top:4px;inset-inline-end:10px;background:#e74c3c;
 }
 @media(min-width:1150px){.grid{grid-template-columns:repeat(3,1fr)}}
 
-/* ===== fix v2027-01-02e: form overflow + clean language pill ===== */
+/* ===== fix v2027-01-02f: form overflow + clean language pill ===== */
 .two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .three{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
 .two>*,.three>*,.field{min-width:0}
@@ -433,9 +450,9 @@ tr:{tag:"Randevun, cebinde.",q:"Berber misin, müşteri misin?",
  barbT:"Berberim",barbD:"Dükkanını yönet, talepleri onayla, müşterilerinle mesajlaş.",
  f1:"Kolay randevu",f2:"Uygulama içi mesaj",f3:"Onay bildirimi",f4:"13 dil",
  skip:"Atla",next:"İleri",start:"Başla",
- ob1t:"Berberini bul",ob1d:"Yakınındaki berberleri haritada ve listede gör; puanına, fiyatına ve açık olmasına göre sırala.",
- ob2t:"Saatini seç",ob2d:"Hizmetini, gününü ve saatini seç. İsteğin berbere anında ulaşır, onay cevabı uygulamada gelir.",
- ob3t:"Mesajlaş, takip et",ob3d:"Berberinle uygulama içinden mesajlaş, taleplerinin durumunu tek ekrandan izle.",
+ ob1t:"Yakındaki berberi bul",ob1d:"Müşteriysen haritada ve listede yakındaki berberleri gör; puanına, fiyatına ve açık olmasına göre seç.",
+ ob2t:"Koltuğa göre boş saat",ob2d:"Dolu saatler kapalı görünür. Hizmeti, günü ve boş saati seç; çift randevu olmaz.",
+ ob3t:"Yeni talebi tek dokunuşla onayla",ob3d:"Berbersen yeni talep paneline anında düşer. Onayla ya da reddet, cevap müşteriye mesaj olarak gider.", ob4t:"Telefon ve tablette panel",ob4d:"Dükkanın cebinde: bugünün randevuları, takvim, hizmetler ve gelir telefonda da tablette de düzenli.",ob5t:"13 dilde EasyBarber",ob5d:"Türkçe, İngilizce, Arapça ve 10 dil daha. Herkes kendi dilinde randevu alır, mesajlaşır.",
  welcome:"Hoş geldin",authD:"Telefon numaranla devam et; randevu taleplerin ve mesajların bu numaraya bağlanır.",
  login:"Giriş yap",register:"Kayıt ol",guest:"Misafir",name:"Adın",phone:"Telefon numaran",cont:"Devam et",
  namePh:"Adını yaz",phonePh:"05xx xxx xx xx",phoneReq:"Telefon numarası zorunludur, geçerli bir numara yaz.",
@@ -489,9 +506,9 @@ en:{tag:"Your appointment, in your pocket.",q:"Are you a barber or a customer?",
  barbT:"I'm a barber",barbD:"Manage your shop, approve requests and message your customers.",
  f1:"Easy booking",f2:"In-app messages",f3:"Approval alerts",f4:"13 languages",
  skip:"Skip",next:"Next",start:"Start",
- ob1t:"Find your barber",ob1d:"See nearby barbers on the map and in the list; sort by rating, price or who is open now.",
- ob2t:"Pick your time",ob2d:"Choose a service, day and time. Your request reaches the barber instantly and the answer comes in the app.",
- ob3t:"Message and track",ob3d:"Message your barber inside the app and follow every request from one screen.",
+ ob1t:"Find a barber near you",ob1d:"As a customer, see nearby barbers on the map and in the list; choose by rating, price and who is open.",
+ ob2t:"Free times by chair",ob2d:"Full times appear closed. Pick a service, day and free time — no double bookings.",
+ ob3t:"Approve new requests in one tap",ob3d:"As a barber, new requests land in your panel instantly. Approve or reject and the customer gets a message.", ob4t:"Panel on phone and tablet",ob4d:"Your shop in your pocket: today's bookings, calendar, services and revenue, tidy on phone and tablet.",ob5t:"EasyBarber in 13 languages",ob5d:"Turkish, English, Arabic and 10 more languages. Everyone books and messages in their own language.",
  welcome:"Welcome",authD:"Continue with your phone number; your requests and messages are tied to it.",
  login:"Log in",register:"Sign up",guest:"Guest",name:"Your name",phone:"Phone number",cont:"Continue",
  namePh:"Type your name",phonePh:"+90 5xx xxx xx xx",phoneReq:"A valid phone number is required.",
@@ -545,9 +562,9 @@ ar:{tag:"موعدك في جيبك.",q:"هل أنت حلاق أم زبون؟",
  barbT:"أنا حلاق",barbD:"أدر محلك، وافق على الطلبات وراسل زبائنك.",
  f1:"حجز سهل",f2:"رسائل داخل التطبيق",f3:"تنبيه الموافقة",f4:"13 لغة",
  skip:"تخطي",next:"التالي",start:"ابدأ",
- ob1t:"ابحث عن حلاقك",ob1d:"شاهد الحلاقين القريبين على الخريطة وفي القائمة، ورتّب حسب التقييم أو السعر أو المفتوح الآن.",
- ob2t:"اختر وقتك",ob2d:"اختر الخدمة واليوم والوقت. يصل طلبك إلى الحلاق فوراً ويأتيك الرد داخل التطبيق.",
- ob3t:"راسل وتابع",ob3d:"راسل حلاقك داخل التطبيق وتابع حالة طلباتك من شاشة واحدة.",
+ ob1t:"ابحث عن حلاق قريب",ob1d:"كزبون، شاهد الحلاقين القريبين على الخريطة وفي القائمة، واختر حسب التقييم والسعر والمفتوح الآن.",
+ ob2t:"أوقات فارغة حسب الكرسي",ob2d:"الأوقات الممتلئة تظهر مغلقة. اختر الخدمة واليوم والوقت الفارغ، دون حجوزات مزدوجة.",
+ ob3t:"وافق على الطلب الجديد بلمسة",ob3d:"كحلاق، يصل الطلب الجديد إلى لوحتك فوراً. وافق أو ارفض ويصل الرد إلى الزبون كرسالة.", ob4t:"اللوحة على الهاتف والتابلت",ob4d:"محلك في جيبك: حجوزات اليوم والتقويم والخدمات والدخل، مرتبة على الهاتف والتابلت.",ob5t:"EasyBarber بـ13 لغة",ob5d:"التركية والإنجليزية والعربية و10 لغات أخرى. كل شخص يحجز ويراسل بلغته.",
  welcome:"مرحباً بك",authD:"تابع برقم هاتفك؛ طلباتك ورسائلك مرتبطة بهذا الرقم.",
  login:"تسجيل الدخول",register:"إنشاء حساب",guest:"ضيف",name:"اسمك",phone:"رقم هاتفك",cont:"متابعة",
  namePh:"اكتب اسمك",phonePh:"05xx xxx xx xx",phoneReq:"رقم الهاتف إلزامي، اكتب رقماً صحيحاً.",
@@ -693,35 +710,46 @@ async function loadShops(){const d=await api("/shops");S.shops=d.shops||[];S.rev
 function showPick(){stopMsgPoll();S.role=null;$("#stage").innerHTML="";$("#pick").classList.remove("hide");applyLang()}
 function hidePick(){$("#pick").classList.add("hide")}
 $("#roleCust").onclick=()=>{hidePick();S.role="customer";
- if(!store.get("onboarded",false))showOnboarding();
- else if(!S.cust)showAuth();
+ if(!S.cust)showAuth();
  else showCustomer()};
 $("#roleBarb").onclick=()=>{hidePick();S.role="barber";
  if(S.token&&S.myShop)showBarber();else showBarberAuth()};
 function switchRole(){showPick()}
 function rerender(){applyLang();
- if(S.role==="customer"&&S.cust)showCustomer(S.view);
+ if(introActive)showOnboarding();
+ else if(S.role==="customer"&&S.cust)showCustomer(S.view);
  else if(S.role==="barber"&&S.token)showBarber(S.view);
- else if(S.role==="customer"&&!store.get("onboarded",false))showOnboarding();
  else if(S.role==="customer")showAuth();
  else if(S.role==="barber")showBarberAuth();
  else showPick()}
 
-/* ---------- tanıtım (3 ekran) ---------- */
-let obStep=0;
+/* ---------- tanıtım: uygulama açılmadan önce, müşteri+berber karışık 5 sahne ---------- */
+let obStep=0,introActive=false,introNext=null;
+function showIntro(done){introActive=true;introNext=done||showPick;obStep=0;hidePick();showOnboarding()}
 function showOnboarding(){
- const slides=[["a1","pin","ob1t","ob1d"],["a2","calendar","ob2t","ob2d"],["a3","message","ob3t","ob3d"]];
- const [cls,ic,tk,dk]=slides[obStep];
- $("#stage").innerHTML="<div class='center-wrap'><div class='ob-card'>"+
-  "<div class='ob-art "+cls+"'>"+icon(ic)+"</div>"+
+ const slides=[["a1","pin","ob1t","ob1d","custT","star","nav"],["a2","chair","ob2t","ob2d","custT","clock","calendar"],
+  ["a3","bell","ob3t","ob3d","barbT","check","message"],["a4","chart","ob4t","ob4d","barbT","calendar","wallet"],
+  ["a5","globe","ob5t","ob5d","f4","message","users"]];
+ if(obStep<0)obStep=0; if(obStep>slides.length-1)obStep=slides.length-1;
+ const [cls,ic,tk,dk,chip,m1,m2]=slides[obStep];
+ $("#stage").innerHTML="<div class='center-wrap'><div class='ob-card' id='obCard'>"+
+  "<div class='ob-art "+cls+"'><span class='ob-chip'>"+icon(ic,"sm")+esc(t(chip))+"</span>"+icon(ic)+
+  "<span class='ob-mini m1'>"+icon(m1)+"</span><span class='ob-mini m2'>"+icon(m2)+"</span></div>"+
   "<h2>"+esc(t(tk))+"</h2><p>"+esc(t(dk))+"</p>"+
-  "<div class='dots'>"+slides.map((_,i)=>"<i class='"+(i===obStep?"on":"")+"'></i>").join("")+"</div>"+
+  "<div class='dots'>"+slides.map((_,i)=>"<button data-ob='"+i+"' class='"+(i===obStep?"on":"")+"' aria-label='"+(i+1)+"'></button>").join("")+"</div>"+
   "<div class='ob-btns'><button class='btn ghost' id='obSkip'>"+esc(t("skip"))+"</button>"+
-  "<button class='btn pri' id='obNext'>"+esc(obStep===2?t("start"):t("next"))+icon("chev","sm")+"</button></div>"+
+  "<button class='btn pri' id='obNext'>"+esc(obStep===slides.length-1?t("start"):t("next"))+icon("chev","sm")+"</button></div>"+
   "</div></div>";
- const done=()=>{store.set("onboarded",true);obStep=0;if(S.cust)showCustomer();else showAuth()};
+ const done=()=>{store.set("onboarded",true);introActive=false;const n=introNext||showPick;introNext=null;obStep=0;n()};
  $("#obSkip").onclick=done;
- $("#obNext").onclick=()=>{if(obStep<2){obStep++;showOnboarding()}else done()};
+ $("#obNext").onclick=()=>{if(obStep<slides.length-1){obStep++;showOnboarding()}else done()};
+ $$("#stage [data-ob]").forEach(b=>b.onclick=()=>{obStep=+b.dataset.ob;showOnboarding()});
+ let tx=null;const card=$("#obCard");
+ card.addEventListener("touchstart",e=>{tx=e.touches[0].clientX},{passive:true});
+ card.addEventListener("touchend",e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;
+  const rtl=document.documentElement.dir==="rtl";
+  if((dx<-45&&!rtl)||(dx>45&&rtl)){if(obStep<slides.length-1){obStep++;showOnboarding()}}
+  else if((dx>45&&!rtl)||(dx<-45&&rtl)){if(obStep>0){obStep--;showOnboarding()}}},{passive:true});
 }
 
 /* ---------- müşteri giriş/kayıt/misafir ---------- */
@@ -1601,10 +1629,10 @@ applyLang();
 setTimeout(()=>{
  $("#splash").classList.add("off");
  setTimeout(()=>$("#splash").remove(),500);
- showPick();
+ showIntro(showPick);
 },1400);
 </script>
-<script>/* fix v2027-01-02e fallback: hide fixed language pill inside app shell (top bar has its own language button), so no buttons peek out behind it */
+<script>/* fix v2027-01-02f fallback: hide fixed language pill inside app shell (top bar has its own language button), so no buttons peek out behind it */
 (function(){function f(){var l=document.getElementById('langs');if(l)l.style.display=document.querySelector('#shell.on')?'none':''}new MutationObserver(f).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});f()})();
 </script>
 </body>
