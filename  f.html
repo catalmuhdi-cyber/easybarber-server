@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b2239">
+<title>EasyBarber</title>
+<!-- EasyBarber birleşik uygulama v2027-01-02b: tek sayfa gerçek uygulama. Berber misin, müşteri misin? -->
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+ --navy:#0b2239;--navy2:#123a5c;--teal:#0e7c86;--teal2:#0a5f67;--gold:#d9a441;--gold2:#f2cd7e;
+ --ink:#122b36;--mut:#637985;--line:#e3edeb;--bg:#f4f8f7;--card:#fff;
+ --ok:#12805c;--okbg:#e2f4ec;--warn:#b97a0c;--warnbg:#fdf0d7;--bad:#c0392b;--badbg:#fdecea;--infobg:#e6f2f7;
+ --sh:0 10px 30px rgba(11,34,57,.10);--sh2:0 18px 44px rgba(11,34,57,.16);--r:20px;
+}
+html,body{height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg);overscroll-behavior-y:none}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select,textarea{font-family:inherit;font-size:16px;color:var(--ink)}
+a{color:var(--teal);text-decoration:none}
+.ic{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.ic.sm{width:16px;height:16px}.ic.lg{width:30px;height:30px}.ic.xl{width:44px;height:44px}
+.ic.fill{fill:currentColor;stroke:none}
+.logo{font-weight:900;letter-spacing:-.5px;color:var(--navy)}.logo span{color:var(--teal)}
+.hide{display:none!important}
+/* ---------- splash ---------- */
+#splash{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+ background:radial-gradient(900px 600px at 80% -10%,#17517e 0,transparent 60%),linear-gradient(160deg,#0b2239,#0a3a4a 70%,#0e7c86);color:#fff;transition:opacity .45s}
+#splash.off{opacity:0;pointer-events:none}
+#splash .badge{width:96px;height:96px;border-radius:30px;display:grid;place-items:center;color:var(--navy);
+ background:linear-gradient(140deg,var(--gold2),var(--gold));box-shadow:0 24px 50px rgba(0,0,0,.35);animation:pop .6s cubic-bezier(.2,1.4,.4,1)}
+#splash .logo{font-size:46px;color:#fff}#splash .logo span{color:var(--gold2)}
+#splash p{color:#bcd6de;font-weight:600}
+#splash .bar{width:150px;height:5px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden;margin-top:10px}
+#splash .bar i{display:block;height:100%;width:40%;border-radius:99px;background:var(--gold2);animation:load 1.1s ease-in-out infinite}
+@keyframes load{0%{transform:translateX(-110%)}100%{transform:translateX(390%)}}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+/* ---------- role pick ---------- */
+#pick{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:76px 20px calc(30px + env(safe-area-inset-bottom));
+ background:radial-gradient(800px 500px at 90% -10%,#d8efe9 0,transparent 55%),radial-gradient(700px 500px at -10% 110%,#f7e8c8 0,transparent 55%),linear-gradient(165deg,#eef7f4,#fdf7ea)}
+.langs{position:fixed;top:calc(14px + env(safe-area-inset-top));inset-inline-end:16px;display:flex;gap:6px;z-index:60;background:rgba(255,255,255,.85);backdrop-filter:blur(8px);padding:4px;border-radius:999px;border:1px solid var(--line);box-shadow:var(--sh)}
+.langs button{border-radius:999px;padding:7px 14px;font-weight:800;color:var(--navy);font-size:14px}
+.langs button.on{background:var(--navy);color:#fff}
+#pick .badge{width:78px;height:78px;border-radius:25px;display:grid;place-items:center;color:var(--navy);background:linear-gradient(140deg,var(--gold2),var(--gold));box-shadow:0 18px 38px rgba(217,164,65,.45);margin-bottom:14px}
+#pick .logo{font-size:46px}
+#pick .tag{color:var(--mut);font-weight:650;margin-top:6px;text-align:center}
+#pick h1{font-size:27px;color:var(--navy);margin:22px 0 20px;text-align:center}
+.roles{display:grid;gap:16px;width:100%;max-width:470px}
+.role{display:flex;gap:16px;align-items:center;text-align:start;background:var(--card);border:2px solid transparent;border-radius:26px;padding:22px;box-shadow:var(--sh);transition:transform .15s,border-color .15s,box-shadow .15s;width:100%}
+.role:hover{border-color:var(--gold);box-shadow:var(--sh2);transform:translateY(-2px)}
+.role:active{transform:scale(.985)}
+.role .ric{width:64px;height:64px;flex:none;border-radius:20px;display:grid;place-items:center;color:#fff}
+.role.cust .ric{background:linear-gradient(140deg,#14a3ad,var(--teal2))}
+.role.barb .ric{background:linear-gradient(140deg,var(--navy2),var(--navy));color:var(--gold2)}
+.role b{font-size:21px;color:var(--navy);display:block}
+.role small{color:var(--mut);font-size:14px;line-height:1.45;display:block;margin-top:3px}
+.role .chev{margin-inline-start:auto;color:var(--gold)}
+[dir=rtl] .role .chev{transform:scaleX(-1)}
+.feats{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:26px;max-width:600px}
+.feats span{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.88);border:1px solid var(--line);border-radius:999px;padding:8px 13px;font-size:13px;font-weight:700;color:var(--navy)}
+.feats .ic{color:var(--teal)}
+/* ---------- app shell ---------- */
+#shell{display:none;min-height:100dvh}
+#shell.on{display:block}
+.topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 18px 10px;background:rgba(244,248,247,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar .logo{font-size:22px}
+.topbar .rolelbl{background:var(--infobg);color:var(--teal2);font-weight:800;font-size:12.5px;border-radius:999px;padding:5px 11px}
+.topbar .sp{flex:1}
+.iconbtn{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);color:var(--navy);position:relative;box-shadow:0 4px 14px rgba(11,34,57,.06)}
+.iconbtn .dot{position:absolute;top:8px;inset-inline-end:9px;width:9px;height:9px;border-radius:50%;background:var(--gold);border:2px solid #fff}
+main{max-width:1060px;margin:0 auto;padding:18px 16px 120px}
+.view{display:none;animation:fade .25s ease}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h2.page{font-size:24px;color:var(--navy);margin:4px 2px 4px}
+p.sub{color:var(--mut);margin:0 2px 16px;font-size:14.5px}
+/* bottom floating nav (phone) */
+nav#nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:50;display:flex;gap:2px;
+ background:rgba(11,34,57,.96);border-radius:24px;padding:7px;box-shadow:0 20px 44px rgba(11,34,57,.35);max-width:calc(100vw - 24px)}
+nav#nav button{display:flex;flex-direction:column;align-items:center;gap:3px;color:#9fb8c4;font-size:11px;font-weight:700;padding:8px 13px;border-radius:17px;position:relative;min-width:62px}
+nav#nav button.on{background:linear-gradient(140deg,var(--gold2),var(--gold));color:var(--navy)}
+nav#nav .bdg{position:absolute;top:4px;inset-inline-end:10px;background:#e74c3c;color:#fff;font-size:10px;font-weight:800;min-width:17px;height:17px;border-radius:99px;display:grid;place-items:center;padding:0 4px}
+/* ---------- generic ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:16px;padding:14px 20px;font-weight:800;font-size:15.5px;transition:transform .12s,opacity .12s}
+.btn:active{transform:scale(.98)}
+.btn.pri{background:linear-gradient(140deg,#12909b,var(--teal2));color:#fff;box-shadow:0 12px 26px rgba(14,124,134,.32)}
+.btn.gold{background:linear-gradient(140deg,var(--gold2),var(--gold));color:var(--navy);box-shadow:0 12px 26px rgba(217,164,65,.35)}
+.btn.navy{background:var(--navy);color:#fff}
+.btn.ghost{background:var(--card);border:1.5px solid var(--line);color:var(--navy)}
+.btn.danger{background:var(--badbg);color:var(--bad)}
+.btn.okb{background:var(--okbg);color:var(--ok)}
+.btn.block{width:100%}
+.btn.sm{padding:9px 14px;font-size:13.5px;border-radius:12px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:13px;font-weight:800;color:var(--navy);margin:0 2px 7px}
+.inp{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:0 14px;transition:border-color .15s}
+.inp:focus-within{border-color:var(--teal)}
+.inp .ic{color:var(--mut)}
+.inp input,.inp select{flex:1;border:0;outline:0;background:none;padding:15px 0;min-width:0}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:inline-flex;align-items:center;gap:7px;background:var(--card);border:1.5px solid var(--line);color:var(--navy);font-weight:750;font-size:14px;border-radius:999px;padding:10px 16px}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.chip.on .ic{color:var(--gold2)}
+.badge-st{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:800;border-radius:999px;padding:5px 11px}
+.st-pending{background:var(--warnbg);color:var(--warn)}
+.st-confirmed{background:var(--okbg);color:var(--ok)}
+.st-rejected,.st-cancelled,.st-no-show{background:var(--badbg);color:var(--bad)}
+.st-completed{background:var(--infobg);color:var(--teal2)}
+.empty{text-align:center;padding:44px 22px;color:var(--mut)}
+.empty .eic{width:74px;height:74px;margin:0 auto 14px;border-radius:24px;background:var(--infobg);color:var(--teal);display:grid;place-items:center}
+.empty b{color:var(--navy);font-size:17px;display:block;margin-bottom:5px}
+.skel{border-radius:var(--r);background:linear-gradient(100deg,#e8f0ee 40%,#f6faf9 50%,#e8f0ee 60%);background-size:200% 100%;animation:sk 1.2s infinite;height:128px;margin-bottom:14px}
+@keyframes sk{to{background-position:-200% 0}}
+#toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translate(-50%,16px);z-index:120;background:var(--navy);color:#fff;font-weight:700;font-size:14.5px;border-radius:16px;padding:14px 20px;box-shadow:var(--sh2);opacity:0;pointer-events:none;transition:.3s;max-width:calc(100vw - 40px);text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.modal{position:fixed;inset:0;z-index:110;background:rgba(8,26,40,.55);backdrop-filter:blur(3px);display:none;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}
+.sheet{background:#fff;width:100%;max-width:560px;max-height:88dvh;overflow-y:auto;border-radius:28px 28px 0 0;padding:14px 22px calc(24px + env(safe-area-inset-bottom));animation:up .3s cubic-bezier(.2,1,.3,1)}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.sheet .grip{width:46px;height:5px;border-radius:99px;background:var(--line);margin:2px auto 16px}
+.sheet h3{font-size:20px;color:var(--navy);margin-bottom:8px}
+.sheet p{color:var(--mut);line-height:1.6;font-size:14.5px;white-space:pre-line}
+.langrow{display:flex;align-items:center;gap:12px;width:100%;text-align:start;padding:14px 6px;border-bottom:1px solid var(--line);font-weight:700;color:var(--navy);font-size:15.5px}
+.langrow:last-child{border-bottom:0}
+.langrow .ic{margin-inline-start:auto;color:var(--teal)}
+/* ---------- onboarding / auth ---------- */
+.center-wrap{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:70px 20px calc(28px + env(safe-area-inset-bottom));
+ background:radial-gradient(800px 500px at 90% -10%,#d8efe9 0,transparent 55%),linear-gradient(165deg,#eef7f4,#fdf7ea)}
+.ob-card{width:100%;max-width:470px;text-align:center}
+.ob-art{height:250px;border-radius:32px;margin-bottom:26px;display:grid;place-items:center;color:#fff;position:relative;overflow:hidden;box-shadow:var(--sh2)}
+.ob-art::after{content:"";position:absolute;width:340px;height:340px;border-radius:50%;background:rgba(255,255,255,.14);top:-150px;inset-inline-end:-90px}
+.ob-art.a1{background:linear-gradient(140deg,#12909b,var(--navy))}
+.ob-art.a2{background:linear-gradient(140deg,var(--navy2),#0a3a4a)}
+.ob-art.a3{background:linear-gradient(140deg,var(--gold),#b97a0c)}
+.ob-art .ic{width:104px;height:104px;stroke-width:1.2;position:relative;z-index:1}
+.ob-card h2{font-size:26px;color:var(--navy);margin-bottom:10px}
+.ob-card p{color:var(--mut);line-height:1.6;min-height:52px}
+.dots{display:flex;gap:7px;justify-content:center;margin:20px 0 24px}
+.dots i{width:8px;height:8px;border-radius:99px;background:#cfdfdb;transition:.25s}
+.dots i.on{width:28px;background:var(--teal)}
+.ob-btns{display:flex;gap:12px}.ob-btns .btn{flex:1}
+.auth-card{width:100%;max-width:470px;background:var(--card);border:1px solid var(--line);border-radius:30px;box-shadow:var(--sh2);padding:30px 26px}
+.auth-card .badge{width:66px;height:66px;border-radius:21px;display:grid;place-items:center;color:var(--navy);background:linear-gradient(140deg,var(--gold2),var(--gold));margin-bottom:14px}
+.auth-card h2{font-size:24px;color:var(--navy)}
+.auth-card .sub2{color:var(--mut);font-size:14.5px;margin:6px 0 20px;line-height:1.55}
+.tabs{display:flex;background:#eef4f2;border-radius:16px;padding:4px;margin-bottom:20px}
+.tabs button{flex:1;padding:11px 4px;border-radius:12px;font-weight:800;font-size:14px;color:var(--mut)}
+.tabs button.on{background:#fff;color:var(--navy);box-shadow:0 4px 12px rgba(11,34,57,.10)}
+.backlink{display:inline-flex;align-items:center;gap:6px;font-weight:800;color:var(--navy);margin-bottom:16px;font-size:14.5px}
+[dir=rtl] .backlink .ic{transform:scaleX(-1)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-scissors" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.6 8.4 20 20M8.6 15.6 20 4"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+<symbol id="i-message" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 10.5h7M8.5 13.5h4"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.4-3.8 4.6-5.7 8-5.7s6.6 1.9 8 5.7"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5S3.5 15.2 3.5 9.4A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.5 3.2c0 5.8-8.5 11.1-8.5 11.1z"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21.5s-7.5-6.2-7.5-11.3a7.5 7.5 0 0 1 15 0C19.5 15.3 12 21.5 12 21.5z"/><circle cx="12" cy="10" r="2.7"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5 16.7 16.7"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.6 3.2H4.4z"/><path d="M10 21.5a2.3 2.3 0 0 0 4 0"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.4 2"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.8l2.9 5.9 6.5.9-4.7 4.6 1.1 6.4L12 17.5l-5.8 3.1 1.1-6.4L2.6 9.6l6.5-.9z"/></symbol>
+<symbol id="i-chair" viewBox="0 0 24 24"><path d="M8 2.8h7.5V11H8z"/><path d="M5.5 13.5h13"/><path d="M7 13.5V17M17 13.5V17"/><path d="M12 17v2.6M7.5 21.5h9"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><circle cx="16.6" cy="14.6" r="1.3"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.8 19 5.6v6.2c0 4.6-3 7.7-7 9.4-4-1.7-7-4.8-7-9.4V5.6z"/><path d="M8.8 11.8l2.2 2.2 4.2-4.4"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4A2.5 2.5 0 1 1 12 12.1V14"/><circle cx="12" cy="17.2" r=".7" fill="currentColor"/></symbol>
+<symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5.5A2.5 2.5 0 0 1 3 18.5v-13A2.5 2.5 0 0 1 5.5 3H9"/><path d="M16 16.5 21 12l-5-4.5M21 12H9.5"/></symbol>
+<symbol id="i-switch" viewBox="0 0 24 24"><path d="M7 3.8 3.2 7.6 7 11.4"/><path d="M3.5 7.6H16"/><path d="M17 12.6l3.8 3.8-3.8 3.8"/><path d="M20.5 16.4H8"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.6l5.2 5.2L20 6.6"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M21.2 2.8 10.4 13.6"/><path d="M21.2 2.8 14.4 21l-4-7.4-7.4-4z"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><path d="M5.2 3.8h3.6l1.7 4.4-2.3 1.7a12.6 12.6 0 0 0 5.9 5.9l1.7-2.3 4.4 1.7v3.6a2 2 0 0 1-2.1 2A17.4 17.4 0 0 1 3.2 5.9a2 2 0 0 1 2-2.1z"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.2a4 4 0 0 1 8 0v3.3"/><circle cx="12" cy="15.4" r="1.4"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><path d="M6.5 20.5v-6M11.5 20.5V6M16.5 20.5v-9.5M21 20.5V9.5"/></symbol>
+<symbol id="i-tag" viewBox="0 0 24 24"><path d="M3.5 12.2V4.6A1.1 1.1 0 0 1 4.6 3.5h7.6l8.3 8.3-8.3 8.3z"/><circle cx="8" cy="8" r="1.5"/></symbol>
+<symbol id="i-nav" viewBox="0 0 24 24"><path d="M21 3 10.8 21l-2.4-7.6L.8 11z"/><path d="M21 3 8.4 13.4"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-shop" viewBox="0 0 24 24"><path d="M4.2 9.5 5.8 4h12.4l1.6 5.5"/><path d="M4.2 9.5a2.6 2.6 0 0 0 5.2 0 2.6 2.6 0 0 0 5.2 0 2.6 2.6 0 0 0 5.2 0"/><path d="M5.2 12.2V20.5h13.6v-8.3"/><path d="M9.7 20.5v-5.6h4.6v5.6"/></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h9M17.5 7H20M4 17h3.5M12 17h8"/><circle cx="15.2" cy="7" r="2.2"/><circle cx="9.7" cy="17" r="2.2"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4.2h5V7"/><path d="M6.2 7l1 13.3h9.6l1-13.3"/><path d="M10 11.2v5.6M14 11.2v5.6"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.8 20c1-3.3 3.4-5 6.2-5s5.2 1.7 6.2 5"/><path d="M15.8 5.4a3.5 3.5 0 0 1 0 6.2M17.6 15.3c1.8.7 3.1 2.2 3.7 4.7"/></symbol>
+</defs></svg>
+
+<div id="splash">
+ <div class="badge"><svg class="ic xl"><use href="#i-scissors"/></svg></div>
+ <div class="logo">Easy<span>Barber</span></div>
+ <p id="splashTag">Randevun, cebinde.</p>
+ <div class="bar"><i></i></div>
+</div>
+
+<div class="langs" id="langs">
+ <button data-l="tr">TR</button><button data-l="en">EN</button><button data-l="ar">AR</button>
+</div>
+
+<section id="pick" class="hide">
+ <div class="badge"><svg class="ic xl"><use href="#i-scissors"/></svg></div>
+ <div class="logo">Easy<span>Barber</span></div>
+ <p class="tag" id="pickTag"></p>
+ <h1 id="pickQ"></h1>
+ <div class="roles">
+  <button class="role cust" id="roleCust">
+   <span class="ric"><svg class="ic lg"><use href="#i-user"/></svg></span>
+   <span><b id="custT"></b><small id="custD"></small></span>
+   <svg class="ic chev"><use href="#i-chev"/></svg>
+  </button>
+  <button class="role barb" id="roleBarb">
+   <span class="ric"><svg class="ic lg"><use href="#i-scissors"/></svg></span>
+   <span><b id="barbT"></b><small id="barbD"></small></span>
+   <svg class="ic chev"><use href="#i-chev"/></svg>
+  </button>
+ </div>
+ <div class="feats" id="pickFeats"></div>
+</section>
+
+<div id="stage"></div>
+<div id="toast"></div>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<style>
+/* ---------- customer home ---------- */
+.hero{border-radius:28px;padding:24px 22px;color:#fff;position:relative;overflow:hidden;margin-bottom:16px;
+ background:radial-gradient(500px 300px at 95% -30%,rgba(242,205,126,.5) 0,transparent 55%),linear-gradient(135deg,#0b2239,#0a3a4a 60%,#0e7c86);box-shadow:var(--sh2)}
+.hero h2{font-size:24px;line-height:1.25;max-width:420px}
+.hero p{color:#bcd6de;margin-top:7px;font-size:14.5px;max-width:440px;line-height:1.55}
+.hero .hic{position:absolute;inset-inline-end:14px;bottom:-16px;width:118px;height:118px;color:rgba(255,255,255,.16);stroke-width:1}
+.searchbar{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:0 16px;box-shadow:var(--sh);margin-bottom:6px}
+.searchbar .ic{color:var(--teal)}
+.searchbar input{flex:1;border:0;outline:0;background:none;padding:16px 0;min-width:0}
+#mapWrap{border-radius:26px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--sh);margin:6px 0 18px;position:relative;background:#dcebe6}
+#map{height:300px;position:relative;overflow:hidden;cursor:grab;touch-action:none}
+#map:active{cursor:grabbing}
+#map .tile{position:absolute;width:256px;height:256px;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.pin{position:absolute;transform:translate(-50%,-100%);z-index:3;display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 6px 10px rgba(11,34,57,.35))}
+.pin .pb{width:34px;height:34px;border-radius:50% 50% 50% 6px;transform:rotate(-45deg);background:linear-gradient(140deg,#12909b,var(--teal2));border:2.5px solid #fff;display:grid;place-items:center}
+.pin .pb b{transform:rotate(45deg);color:#fff;font-size:14px}
+.pin.closed .pb{background:linear-gradient(140deg,#8aa3ad,#5d7681)}
+.mapnote{position:absolute;inset-inline-start:12px;bottom:12px;z-index:4;background:rgba(255,255,255,.94);border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:750;color:var(--navy);display:flex;gap:6px;align-items:center;box-shadow:var(--sh)}
+.mapnote .ic{color:var(--teal)}
+.grid{display:grid;gap:14px}
+.shopcard{background:var(--card);border:1px solid var(--line);border-radius:26px;box-shadow:var(--sh);overflow:hidden;text-align:start;width:100%;padding:0;transition:transform .15s,box-shadow .15s}
+.shopcard:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
+.shopcard .cover{height:104px;position:relative;display:flex;align-items:flex-end;padding:14px;color:#fff;
+ background:radial-gradient(320px 180px at 90% -40%,rgba(242,205,126,.55) 0,transparent 55%),linear-gradient(130deg,#123a5c,#0e7c86)}
+.shopcard:nth-child(3n+2) .cover{background:radial-gradient(320px 180px at 90% -40%,rgba(242,205,126,.5) 0,transparent 55%),linear-gradient(130deg,#0a3a4a,#12805c)}
+.shopcard:nth-child(3n) .cover{background:radial-gradient(320px 180px at 90% -40%,rgba(255,255,255,.35) 0,transparent 55%),linear-gradient(130deg,#3a2c10,#b97a0c)}
+.shopcard .cover .num{position:absolute;top:12px;inset-inline-start:12px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.95);color:var(--navy);font-weight:900;display:grid;place-items:center;font-size:14px}
+.shopcard .cover .cic{position:absolute;inset-inline-end:12px;top:8px;width:64px;height:64px;color:rgba(255,255,255,.22);stroke-width:1.1}
+.shopcard .cover h3{font-size:20px;text-shadow:0 2px 10px rgba(0,0,0,.3)}
+.favbtn{position:absolute;top:10px;inset-inline-end:10px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.95);display:grid;place-items:center;color:#9db4bd;z-index:2;box-shadow:var(--sh)}
+.favbtn.on{color:#e0393e}
+.favbtn.on .ic{fill:#e0393e}
+.shopcard .body{padding:15px 17px 17px}
+.meta{display:flex;flex-wrap:wrap;gap:7px 14px;color:var(--mut);font-size:13.5px;font-weight:650}
+.meta span{display:inline-flex;align-items:center;gap:5px}
+.meta .ic{width:16px;height:16px;color:var(--teal)}
+.meta .rate{color:var(--navy);font-weight:850}.meta .rate .ic{color:var(--gold);fill:var(--gold)}
+.openlbl{color:var(--ok);font-weight:850}.closedlbl{color:var(--bad);font-weight:850}
+.dotsep{width:7px;height:7px;border-radius:50%;background:var(--ok);display:inline-block}
+.dotsep.off{background:var(--bad)}
+.svcprev{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.svcprev span{background:#f0f6f4;border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:700;color:var(--navy)}
+.cardfoot{display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding-top:13px;border-top:1px dashed var(--line)}
+.fromprice{color:var(--mut);font-size:13px;font-weight:650}.fromprice b{color:var(--navy);font-size:18px}
+.go{display:inline-flex;align-items:center;gap:5px;font-weight:850;color:var(--teal2);font-size:14.5px}
+[dir=rtl] .go .ic{transform:scaleX(-1)}
+/* ---------- detail / booking ---------- */
+.detailhead{border-radius:28px;padding:26px 22px;color:#fff;position:relative;overflow:hidden;margin-bottom:16px;box-shadow:var(--sh2);
+ background:radial-gradient(520px 300px at 95% -30%,rgba(242,205,126,.5) 0,transparent 55%),linear-gradient(135deg,#0b2239,#0a3a4a 60%,#0e7c86)}
+.detailhead h2{font-size:27px;margin-bottom:8px}
+.detailhead .meta{color:#cfe3e8}.detailhead .meta .ic{color:var(--gold2)}
+.detailhead .hic{position:absolute;inset-inline-end:10px;bottom:-20px;width:130px;height:130px;color:rgba(255,255,255,.15);stroke-width:1}
+.sec{margin:20px 2px 12px;font-size:17px;color:var(--navy);display:flex;align-items:center;gap:8px}
+.sec .ic{color:var(--teal)}
+.svclist{display:grid;gap:10px}
+.svc{display:flex;align-items:center;gap:13px;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px;text-align:start;width:100%;transition:border-color .15s}
+.svc.on{border-color:var(--teal);background:#f2faf8}
+.svc .sic{width:48px;height:48px;flex:none;border-radius:15px;background:var(--infobg);color:var(--teal2);display:grid;place-items:center}
+.svc.on .sic{background:var(--teal);color:#fff}
+.svc b{color:var(--navy);display:block;font-size:15.5px}
+.svc small{color:var(--mut);display:flex;align-items:center;gap:4px;margin-top:2px;font-weight:650}
+.svc .pr{margin-inline-start:auto;font-weight:900;color:var(--navy);font-size:17px;white-space:nowrap}
+.svc .radio{width:24px;height:24px;flex:none;border-radius:50%;border:2px solid #c8d8d3;display:grid;place-items:center;color:#fff}
+.svc.on .radio{background:var(--teal);border-color:var(--teal)}
+.days{display:flex;gap:9px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}
+.days::-webkit-scrollbar{display:none}
+.day{flex:none;width:66px;padding:12px 0 10px;border-radius:18px;background:var(--card);border:2px solid var(--line);text-align:center}
+.day small{display:block;color:var(--mut);font-weight:750;font-size:12px;text-transform:capitalize}
+.day b{display:block;font-size:19px;color:var(--navy);margin:2px 0}
+.day span{display:block;color:var(--mut);font-size:11.5px;font-weight:650;text-transform:capitalize}
+.day.on{background:var(--navy);border-color:var(--navy)}
+.day.on b{color:#fff}.day.on small{color:var(--gold2)}.day.on span{color:#bcd6de}
+.times{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:9px}
+.time{padding:13px 0;border-radius:15px;background:var(--card);border:2px solid var(--line);font-weight:800;color:var(--navy);font-size:15px}
+.time.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.time[disabled]{opacity:.35;text-decoration:line-through;pointer-events:none}
+.summary{position:sticky;bottom:calc(96px + env(safe-area-inset-bottom));margin-top:22px;background:var(--navy);color:#fff;border-radius:22px;padding:16px 18px;display:flex;align-items:center;gap:14px;box-shadow:var(--sh2);z-index:5}
+.summary small{color:#9fb8c4;display:block;font-weight:650}
+.summary b{font-size:17px}
+.summary .btn{margin-inline-start:auto;flex:none}
+/* ---------- lists: requests / bookings ---------- */
+.reqcard{background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--sh);padding:18px;margin-bottom:13px}
+.reqcard .top{display:flex;align-items:flex-start;gap:12px}
+.reqcard .ric{width:50px;height:50px;flex:none;border-radius:16px;background:linear-gradient(140deg,#e6f2f7,#d8efe9);color:var(--teal2);display:grid;place-items:center}
+.reqcard h3{color:var(--navy);font-size:16.5px}
+.reqcard .top .badge-st{margin-inline-start:auto;flex:none}
+.reqmeta{display:flex;flex-wrap:wrap;gap:7px 16px;margin-top:13px;color:var(--mut);font-size:13.5px;font-weight:650}
+.reqmeta span{display:inline-flex;gap:6px;align-items:center}.reqmeta .ic{width:16px;height:16px;color:var(--teal)}
+.reqacts{display:flex;gap:9px;margin-top:15px;flex-wrap:wrap}
+.reqacts .btn{flex:1;min-width:110px}
+/* ---------- messages ---------- */
+.conv{display:flex;align-items:center;gap:13px;width:100%;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:15px 16px;margin-bottom:11px;box-shadow:var(--sh)}
+.conv .ava{width:52px;height:52px;flex:none;border-radius:17px;background:linear-gradient(140deg,var(--navy2),var(--teal));color:#fff;display:grid;place-items:center;font-weight:900;font-size:19px}
+.conv b{color:var(--navy);display:block}
+.conv small{color:var(--mut);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52vw;margin-top:2px}
+.conv .when{margin-inline-start:auto;color:var(--mut);font-size:12px;font-weight:700;flex:none}
+.thread{display:flex;flex-direction:column;gap:9px;padding:6px 0 14px}
+.bub{max-width:80%;padding:12px 15px;border-radius:20px;font-size:15px;line-height:1.5;box-shadow:0 4px 14px rgba(11,34,57,.07)}
+.bub small{display:block;font-size:11px;opacity:.65;margin-top:5px;font-weight:700}
+.bub.me{align-self:flex-end;background:linear-gradient(140deg,#12909b,var(--teal2));color:#fff;border-end-end-radius:6px}
+.bub.them{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-end-start-radius:6px}
+[dir=rtl] .bub.me{align-self:flex-start;border-radius:20px;border-end-start-radius:6px}
+[dir=rtl] .bub.them{align-self:flex-end;border-radius:20px;border-end-end-radius:6px}
+.composer{position:sticky;bottom:calc(96px + env(safe-area-inset-bottom));display:flex;gap:10px;background:rgba(244,248,247,.94);backdrop-filter:blur(8px);padding:8px 0}
+.composer .inp{flex:1;border-radius:999px}
+.composer .sendbtn{width:54px;height:54px;flex:none;border-radius:50%;background:linear-gradient(140deg,var(--gold2),var(--gold));color:var(--navy);display:grid;place-items:center;box-shadow:0 12px 26px rgba(217,164,65,.4)}
+[dir=rtl] .composer .sendbtn .ic{transform:scaleX(-1)}
+/* ---------- profile ---------- */
+.profhead{display:flex;align-items:center;gap:16px;padding:22px;margin-bottom:16px;color:#fff;border-radius:28px;position:relative;overflow:hidden;box-shadow:var(--sh2);
+ background:radial-gradient(460px 260px at 95% -30%,rgba(242,205,126,.5) 0,transparent 55%),linear-gradient(135deg,#0b2239,#0a3a4a 65%,#0e7c86)}
+.profhead .ava{width:68px;height:68px;flex:none;border-radius:22px;background:linear-gradient(140deg,var(--gold2),var(--gold));color:var(--navy);display:grid;place-items:center;font-size:27px;font-weight:900}
+.profhead h2{font-size:21px}.profhead p{color:#bcd6de;font-size:14px;margin-top:3px;font-weight:650}
+.menu{background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--sh);overflow:hidden;margin-bottom:16px}
+.mrow{display:flex;align-items:center;gap:14px;width:100%;text-align:start;padding:17px 18px;border-bottom:1px solid var(--line);font-weight:750;color:var(--navy);font-size:15.5px}
+.mrow:last-child{border-bottom:0}
+.mrow .mic{width:42px;height:42px;flex:none;border-radius:14px;background:#f0f6f4;color:var(--teal2);display:grid;place-items:center}
+.mrow small{display:block;color:var(--mut);font-weight:650;font-size:13px;margin-top:1px}
+.mrow .end{margin-inline-start:auto;color:var(--mut);display:flex;align-items:center;gap:6px;font-weight:750;font-size:14px}
+[dir=rtl] .mrow .end .ic.chev{transform:scaleX(-1)}
+.mrow.danger{color:var(--bad)}.mrow.danger .mic{background:var(--badbg);color:var(--bad)}
+.switch{width:52px;height:30px;flex:none;border-radius:999px;background:#d5e2de;position:relative;transition:.2s}
+.switch::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.2);transition:.2s}
+.switch.on{background:var(--teal)}
+.switch.on::after{transform:translateX(22px)}
+[dir=rtl] .switch.on::after{transform:translateX(-22px)}
+/* ---------- barber ---------- */
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:20px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh);padding:17px}
+.stat .sic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;margin-bottom:10px}
+.stat b{font-size:24px;color:var(--navy);display:block}
+.stat small{color:var(--mut);font-weight:700;font-size:13px}
+.stat.s1 .sic{background:var(--warnbg);color:var(--warn)}
+.stat.s2 .sic{background:var(--infobg);color:var(--teal2)}
+.stat.s3 .sic{background:var(--okbg);color:var(--ok)}
+.stat.s4 .sic{background:#fdf0d7;color:var(--gold)}
+.fab{position:fixed;inset-inline-end:18px;bottom:calc(100px + env(safe-area-inset-bottom));z-index:45;display:inline-flex;align-items:center;gap:8px;
+ background:linear-gradient(140deg,var(--gold2),var(--gold));color:var(--navy);font-weight:850;border-radius:999px;padding:15px 20px;box-shadow:0 18px 38px rgba(217,164,65,.5)}
+.editrow{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 16px;margin-bottom:11px;box-shadow:var(--sh)}
+.editrow .grow{flex:1;min-width:0}
+.editrow b{color:var(--navy);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.editrow small{color:var(--mut);font-weight:650}
+.num{width:86px;flex:none}
+.num .inp{border-radius:13px;padding:0 10px}
+.num input{padding:11px 0;text-align:center;font-weight:800}
+.num label{font-size:11px;font-weight:800;color:var(--mut);display:block;text-align:center;margin-bottom:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.panelcard{padding:20px;margin-bottom:16px}
+.panelcard h3{color:var(--navy);font-size:17px;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.panelcard h3 .ic{color:var(--teal)}
+/* ---------- tablet / desktop ---------- */
+@media(min-width:768px){
+ .roles{max-width:780px;grid-template-columns:1fr 1fr}
+ .role{flex-direction:column;text-align:center;padding:38px 26px}
+ .role .chev{display:none}
+ #pick .logo{font-size:56px}#pick h1{font-size:32px}
+ nav#nav{left:auto;transform:none;inset-inline-start:18px;top:50%;bottom:auto;translate:0 -50%;flex-direction:column;border-radius:28px;padding:10px}
+ nav#nav button{min-width:78px;padding:13px 10px;font-size:12px}
+ #shell main{padding-inline-start:128px;padding-bottom:48px}
+ .topbar{padding-inline-start:128px}
+ .grid{grid-template-columns:1fr 1fr}
+ .svclist{grid-template-columns:1fr 1fr}
+ .stats{grid-template-columns:repeat(4,1fr)}
+ #map{height:360px}
+ .summary,.composer{bottom:22px}
+ .fab{bottom:26px}
+ .modal{align-items:center}
+ .sheet{border-radius:30px;margin:20px}
+ #toast{bottom:34px}
+ .ob-art{height:300px}
+}
+@media(min-width:1150px){.grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+<script>
+"use strict";
+/* ================= EasyBarber birleşik uygulama ================= */
+const API=(location.protocol==="http:"||location.protocol==="https:")?location.origin:"https://easybarber-server.onrender.com";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const icon=(n,cls)=>'<svg class="ic '+(cls||"")+'"><use href="#i-'+n+'"/></svg>';
+const store={get(k,d){try{const v=localStorage.getItem("eb2_"+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+ set(k,v){try{localStorage.setItem("eb2_"+k,JSON.stringify(v))}catch(e){}},
+ del(k){try{localStorage.removeItem("eb2_"+k)}catch(e){}}};
+
+const LANGS=[["tr","Türkçe"],["en","English"],["ar","العربية"],["es","Español"],["fr","Français"],["de","Deutsch"],
+ ["it","Italiano"],["pt","Português"],["ru","Русский"],["nl","Nederlands"],["pl","Polski"],["hi","हिन्दी"],["ur","اردو"]];
+const RTL={ar:1,ur:1};
+
+const T={
+tr:{tag:"Randevun, cebinde.",q:"Berber misin, müşteri misin?",
+ custT:"Müşteriyim",custD:"Yakındaki berberleri gör, hizmetini seç, randevu isteğini gönder.",
+ barbT:"Berberim",barbD:"Dükkanını yönet, talepleri onayla, müşterilerinle mesajlaş.",
+ f1:"Kolay randevu",f2:"Uygulama içi mesaj",f3:"Onay bildirimi",f4:"13 dil",
+ skip:"Atla",next:"İleri",start:"Başla",
+ ob1t:"Berberini bul",ob1d:"Yakınındaki berberleri haritada ve listede gör; puanına, fiyatına ve açık olmasına göre sırala.",
+ ob2t:"Saatini seç",ob2d:"Hizmetini, gününü ve saatini seç. İsteğin berbere anında ulaşır, onay cevabı uygulamada gelir.",
+ ob3t:"Mesajlaş, takip et",ob3d:"Berberinle uygulama içinden mesajlaş, taleplerinin durumunu tek ekrandan izle.",
+ welcome:"Hoş geldin",authD:"Telefon numaranla devam et; randevu taleplerin ve mesajların bu numaraya bağlanır.",
+ login:"Giriş yap",register:"Kayıt ol",guest:"Misafir",name:"Adın",phone:"Telefon numaran",cont:"Devam et",
+ namePh:"Adını yaz",phonePh:"05xx xxx xx xx",phoneReq:"Telefon numarası zorunludur, geçerli bir numara yaz.",
+ guestD:"Misafir olarak da telefon numaran zorunludur; berber sana bu numaradan ulaşır.",
+ home:"Ana Sayfa",requests:"Taleplerim",messages:"Mesajlar",profile:"Profil",
+ panel:"Panel",calendar:"Takvim",services:"Hizmetler",
+ heroT:"Bugün kendine iyi bak.",heroD:"Yakındaki berberlerden birini seç, saatini ayırt, sıranı beklemeden git.",
+ searchPh:"Berber, semt veya şehir ara",
+ all:"Tümü",near:"Yakınlık",rating:"Puan",price:"Fiyat",openNow:"Şimdi açık",favs:"Favoriler",
+ open:"Açık",closed:"Kapalı",closesAt:"kapanış",opensAt:"açılış",min:"dk",from:"başlayan",newShop:"Yeni",
+ mapNote:"Haritayı sürükle, numaraya dokun",
+ noShops:"Sonuç bulunamadı",noShopsD:"Aramanı değiştir veya filtreyi kaldırıp tekrar dene.",
+ chooseService:"Hizmet seç",chooseDay:"Gün seç",chooseTime:"Saat seç",
+ yourName:"Adın",yourPhone:"Telefonun",sendReq:"Randevu isteği gönder",total:"Toplam",
+ reqSent:"İsteğin gönderildi",reqSentD:"Berber onayladığında durum Taleplerim ekranında güncellenir ve mesaj gelir.",
+ ok:"Tamam",back:"Geri",pickAll:"Hizmet, gün ve saat seçmelisin.",
+ st_pending:"Onay bekliyor",st_confirmed:"Onaylandı",st_rejected:"Reddedildi",st_cancelled:"İptal edildi",
+ st_completed:"Tamamlandı",st_noShow:"Gelmedi",
+ cancelReq:"İptal et",cancelConfirm:"Bu randevu isteğini iptal etmek istiyor musun?",yesCancel:"Evet, iptal et",keep:"Vazgeç",
+ noRequests:"Henüz talebin yok",noRequestsD:"Ana sayfadan bir berber seçip ilk randevu isteğini gönder.",
+ msgPh:"Mesajını yaz...",noMessages:"Henüz mesajın yok",noMessagesD:"Randevu isteği gönderdiğinde berberle buradan mesajlaşabilirsin.",
+ language:"Dil",notifications:"Bildirimler",notifD:"Onay ve mesaj bildirimleri",
+ favorites:"Favorilerim",help:"Yardım",privacy:"Gizlilik",switchRole:"Rol değiştir",
+ deleteData:"Verilerimi sil",deleteConfirm:"Bu cihazdaki bilgilerin (ad, telefon, favoriler) silinsin mi?",
+ deleteYes:"Evet, sil",logout:"Çıkış yap",guestUser:"Misafir kullanıcı",customer:"Müşteri",barber:"Berber",
+ helpT:"Yardım",helpBody:"Randevu isteği nasıl gönderilir?\nAna sayfadan bir berber seç, hizmeti, günü ve saati işaretle, adını ve telefonunu yazıp isteği gönder.\n\nOnay ne zaman gelir?\nBerber isteğini onayladığında durum Taleplerim ekranında değişir ve Mesajlar bölümüne bilgi düşer.\n\nİptal edebilir miyim?\nEvet. Taleplerim ekranından isteğini iptal edebilirsin.\n\nBerberle nasıl konuşurum?\nMesajlar bölümünden berberine uygulama içinden yazabilirsin.",
+ privacyT:"Gizlilik",privacyBody:"Adın ve telefon numaran yalnızca randevu isteğini iletmek ve berberin sana ulaşabilmesi için kullanılır.\n\nBilgilerin bu cihazda saklanır; Profil bölümünden istediğin zaman silebilirsin.\n\nKonumun yalnızca Yakınlık sıralamasında, cihazında kullanılır ve paylaşılmaz.",
+ barberLogin:"Berber paneli",barberLoginD:"Dükkanını seç ve dükkan şifrenle giriş yap.",
+ chooseShop:"Dükkanın",shopPassword:"Dükkan şifresi",enterPanel:"Panele gir",createShopTab:"Yeni dükkan",
+ newShopT:"Yeni dükkan oluştur",newShopD:"Bilgilerini yaz, dükkanın hemen listede görünsün.",
+ shopName:"Dükkan adı",city:"Şehir",district:"İlçe / Semt",createShop:"Dükkanı oluştur",
+ wrongPass:"Şifre yanlış. Tekrar dene.",fillAll:"Zorunlu alanları doldur.",
+ today:"Bugünkü randevu",pendingReq:"Bekleyen talep",weekRev:"Son 7 gün kazanç",ratingLbl:"Puanın",
+ newRequests:"Yeni talepler",todayList:"Bugünün randevuları",approve:"Onayla",reject:"Reddet",
+ complete:"Tamamla",noShow:"Gelmedi",walkin:"Kapı müşterisi ekle",customerName:"Müşteri adı",
+ save:"Kaydet",noPending:"Bekleyen talep yok",noToday:"Bugün randevu yok",allBookings:"Tüm randevular",
+ pickDay:"Gün seç",svcName:"Hizmet adı",priceLbl:"Fiyat (₺)",durLbl:"Süre (dk)",addService:"Hizmet ekle",
+ workingHours:"Çalışma saatleri",openT:"Açılış",closeT:"Kapanış",slotLbl:"Aralık (dk)",
+ chairs:"Koltuk sayısı",staff:"Çalışan sayısı",changePass:"Şifre değiştir",newPass:"Yeni şifre",
+ shopInfo:"Dükkan bilgileri",saved:"Kaydedildi",del:"Sil",service:"Hizmet",date:"Tarih",time:"Saat",
+ loading:"Yükleniyor...",retry:"Tekrar dene",connErr:"Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.",
+ slotFull:"Bu saat dolu. Başka bir saat seç.",call:"Ara",chairsLbl:"koltuk",staffLbl:"çalışan",
+ favAdded:"Favorilere eklendi",favRemoved:"Favorilerden çıkarıldı",msgSent:"Mesaj gönderildi",
+ approved:"Randevu onaylandı",rejected:"Randevu reddedildi",completed:"Tamamlandı olarak işaretlendi",
+ noShowDone:"Gelmedi olarak işaretlendi",walkinAdded:"Kapı müşterisi eklendi",cancelledOk:"İsteğin iptal edildi",
+ reviews:"yorum",noReviews:"Henüz yorum yok",km:"km",away:"uzakta",
+ favEmpty:"Favorin yok",favEmptyD:"Berber kartındaki kalbe dokunarak favorilerine ekleyebilirsin.",
+ seeAll:"Tümünü gör",profileShop:"Dükkanım"},
+en:{tag:"Your appointment, in your pocket.",q:"Are you a barber or a customer?",
+ custT:"I'm a customer",custD:"See nearby barbers, pick a service and send your booking request.",
+ barbT:"I'm a barber",barbD:"Manage your shop, approve requests and message your customers.",
+ f1:"Easy booking",f2:"In-app messages",f3:"Approval alerts",f4:"13 languages",
+ skip:"Skip",next:"Next",start:"Start",
+ ob1t:"Find your barber",ob1d:"See nearby barbers on the map and in the list; sort by rating, price or who is open now.",
+ ob2t:"Pick your time",ob2d:"Choose a service, day and time. Your request reaches the barber instantly and the answer comes in the app.",
+ ob3t:"Message and track",ob3d:"Message your barber inside the app and follow every request from one screen.",
+ welcome:"Welcome",authD:"Continue with your phone number; your requests and messages are tied to it.",
+ login:"Log in",register:"Sign up",guest:"Guest",name:"Your name",phone:"Phone number",cont:"Continue",
+ namePh:"Type your name",phonePh:"+90 5xx xxx xx xx",phoneReq:"A valid phone number is required.",
+ guestD:"Even as a guest your phone number is required; the barber reaches you on it.",
+ home:"Home",requests:"My requests",messages:"Messages",profile:"Profile",
+ panel:"Panel",calendar:"Calendar",services:"Services",
+ heroT:"Take care of yourself today.",heroD:"Pick a nearby barber, reserve your time and skip the queue.",
+ searchPh:"Search barber, district or city",
+ all:"All",near:"Nearest",rating:"Rating",price:"Price",openNow:"Open now",favs:"Favorites",
+ open:"Open",closed:"Closed",closesAt:"closes",opensAt:"opens",min:"min",from:"from",newShop:"New",
+ mapNote:"Drag the map, tap a number",
+ noShops:"No results",noShopsD:"Change your search or clear the filter and try again.",
+ chooseService:"Choose a service",chooseDay:"Choose a day",chooseTime:"Choose a time",
+ yourName:"Your name",yourPhone:"Your phone",sendReq:"Send booking request",total:"Total",
+ reqSent:"Request sent",reqSentD:"When the barber approves, the status updates in My requests and a message arrives.",
+ ok:"OK",back:"Back",pickAll:"Please choose a service, day and time.",
+ st_pending:"Awaiting approval",st_confirmed:"Approved",st_rejected:"Rejected",st_cancelled:"Cancelled",
+ st_completed:"Completed",st_noShow:"No-show",
+ cancelReq:"Cancel",cancelConfirm:"Do you want to cancel this booking request?",yesCancel:"Yes, cancel it",keep:"Keep it",
+ noRequests:"No requests yet",noRequestsD:"Pick a barber on the home screen and send your first request.",
+ msgPh:"Type your message...",noMessages:"No messages yet",noMessagesD:"After sending a booking request you can message the barber here.",
+ language:"Language",notifications:"Notifications",notifD:"Approval and message alerts",
+ favorites:"My favorites",help:"Help",privacy:"Privacy",switchRole:"Switch role",
+ deleteData:"Delete my data",deleteConfirm:"Delete your info on this device (name, phone, favorites)?",
+ deleteYes:"Yes, delete",logout:"Log out",guestUser:"Guest user",customer:"Customer",barber:"Barber",
+ helpT:"Help",helpBody:"How do I send a booking request?\nPick a barber on the home screen, choose service, day and time, add your name and phone, then send.\n\nWhen does approval come?\nWhen the barber approves, the status changes in My requests and a message arrives.\n\nCan I cancel?\nYes, from the My requests screen.\n\nHow do I talk to the barber?\nUse the Messages section to write inside the app.",
+ privacyT:"Privacy",privacyBody:"Your name and phone are used only to deliver your booking request and let the barber reach you.\n\nYour info is stored on this device; you can delete it anytime from Profile.\n\nYour location is used only on your device for the Nearest sorting and is never shared.",
+ barberLogin:"Barber panel",barberLoginD:"Choose your shop and log in with your shop password.",
+ chooseShop:"Your shop",shopPassword:"Shop password",enterPanel:"Enter panel",createShopTab:"New shop",
+ newShopT:"Create a new shop",newShopD:"Fill in your details and your shop appears in the list right away.",
+ shopName:"Shop name",city:"City",district:"District",createShop:"Create shop",
+ wrongPass:"Wrong password. Try again.",fillAll:"Please fill in the required fields.",
+ today:"Today's bookings",pendingReq:"Pending requests",weekRev:"Last 7 days revenue",ratingLbl:"Your rating",
+ newRequests:"New requests",todayList:"Today's appointments",approve:"Approve",reject:"Reject",
+ complete:"Complete",noShow:"No-show",walkin:"Add walk-in customer",customerName:"Customer name",
+ save:"Save",noPending:"No pending requests",noToday:"No appointments today",allBookings:"All appointments",
+ pickDay:"Pick a day",svcName:"Service name",priceLbl:"Price (₺)",durLbl:"Duration (min)",addService:"Add service",
+ workingHours:"Working hours",openT:"Opens",closeT:"Closes",slotLbl:"Interval (min)",
+ chairs:"Number of chairs",staff:"Number of staff",changePass:"Change password",newPass:"New password",
+ shopInfo:"Shop details",saved:"Saved",del:"Delete",service:"Service",date:"Date",time:"Time",
+ loading:"Loading...",retry:"Try again",connErr:"Could not connect. Check your internet and try again.",
+ slotFull:"That time is full. Pick another time.",call:"Call",chairsLbl:"chairs",staffLbl:"staff",
+ favAdded:"Added to favorites",favRemoved:"Removed from favorites",msgSent:"Message sent",
+ approved:"Booking approved",rejected:"Booking rejected",completed:"Marked as completed",
+ noShowDone:"Marked as no-show",walkinAdded:"Walk-in customer added",cancelledOk:"Your request was cancelled",
+ reviews:"reviews",noReviews:"No reviews yet",km:"km",away:"away",
+ favEmpty:"No favorites yet",favEmptyD:"Tap the heart on a barber card to add favorites.",
+ seeAll:"See all",profileShop:"My shop"},
+ar:{tag:"موعدك في جيبك.",q:"هل أنت حلاق أم زبون؟",
+ custT:"أنا زبون",custD:"شاهد الحلاقين القريبين، اختر الخدمة وأرسل طلب الحجز.",
+ barbT:"أنا حلاق",barbD:"أدر محلك، وافق على الطلبات وراسل زبائنك.",
+ f1:"حجز سهل",f2:"رسائل داخل التطبيق",f3:"تنبيه الموافقة",f4:"13 لغة",
+ skip:"تخطي",next:"التالي",start:"ابدأ",
+ ob1t:"ابحث عن حلاقك",ob1d:"شاهد الحلاقين القريبين على الخريطة وفي القائمة، ورتّب حسب التقييم أو السعر أو المفتوح الآن.",
+ ob2t:"اختر وقتك",ob2d:"اختر الخدمة واليوم والوقت. يصل طلبك إلى الحلاق فوراً ويأتيك الرد داخل التطبيق.",
+ ob3t:"راسل وتابع",ob3d:"راسل حلاقك داخل التطبيق وتابع حالة طلباتك من شاشة واحدة.",
+ welcome:"مرحباً بك",authD:"تابع برقم هاتفك؛ طلباتك ورسائلك مرتبطة بهذا الرقم.",
+ login:"تسجيل الدخول",register:"إنشاء حساب",guest:"ضيف",name:"اسمك",phone:"رقم هاتفك",cont:"متابعة",
+ namePh:"اكتب اسمك",phonePh:"05xx xxx xx xx",phoneReq:"رقم الهاتف إلزامي، اكتب رقماً صحيحاً.",
+ guestD:"حتى كضيف رقم هاتفك إلزامي؛ الحلاق يتواصل معك عليه.",
+ home:"الرئيسية",requests:"طلباتي",messages:"الرسائل",profile:"الملف الشخصي",
+ panel:"اللوحة",calendar:"التقويم",services:"الخدمات",
+ heroT:"اعتنِ بنفسك اليوم.",heroD:"اختر حلاقاً قريباً، احجز وقتك وتجاوز الانتظار.",
+ searchPh:"ابحث عن حلاق أو حي أو مدينة",
+ all:"الكل",near:"الأقرب",rating:"التقييم",price:"السعر",openNow:"مفتوح الآن",favs:"المفضلة",
+ open:"مفتوح",closed:"مغلق",closesAt:"يغلق",opensAt:"يفتح",min:"دقيقة",from:"ابتداءً من",newShop:"جديد",
+ mapNote:"اسحب الخريطة واضغط على الرقم",
+ noShops:"لا توجد نتائج",noShopsD:"غيّر البحث أو أزل الفلتر وحاول مجدداً.",
+ chooseService:"اختر الخدمة",chooseDay:"اختر اليوم",chooseTime:"اختر الوقت",
+ yourName:"اسمك",yourPhone:"هاتفك",sendReq:"إرسال طلب الحجز",total:"المجموع",
+ reqSent:"تم إرسال طلبك",reqSentD:"عند موافقة الحلاق تتحدث الحالة في طلباتي وتصلك رسالة.",
+ ok:"حسناً",back:"رجوع",pickAll:"اختر الخدمة واليوم والوقت.",
+ st_pending:"بانتظار الموافقة",st_confirmed:"تمت الموافقة",st_rejected:"تم الرفض",st_cancelled:"تم الإلغاء",
+ st_completed:"اكتمل",st_noShow:"لم يحضر",
+ cancelReq:"إلغاء",cancelConfirm:"هل تريد إلغاء طلب الحجز هذا؟",yesCancel:"نعم، إلغاء",keep:"تراجع",
+ noRequests:"لا طلبات بعد",noRequestsD:"اختر حلاقاً من الرئيسية وأرسل أول طلب حجز.",
+ msgPh:"اكتب رسالتك...",noMessages:"لا رسائل بعد",noMessagesD:"بعد إرسال طلب الحجز يمكنك مراسلة الحلاق من هنا.",
+ language:"اللغة",notifications:"التنبيهات",notifD:"تنبيهات الموافقة والرسائل",
+ favorites:"مفضلتي",help:"المساعدة",privacy:"الخصوصية",switchRole:"تبديل الدور",
+ deleteData:"حذف بياناتي",deleteConfirm:"هل تُحذف معلوماتك على هذا الجهاز (الاسم، الهاتف، المفضلة)؟",
+ deleteYes:"نعم، احذف",logout:"تسجيل الخروج",guestUser:"مستخدم ضيف",customer:"زبون",barber:"حلاق",
+ helpT:"المساعدة",helpBody:"كيف أرسل طلب حجز؟\nاختر حلاقاً من الرئيسية، حدد الخدمة واليوم والوقت، اكتب اسمك وهاتفك ثم أرسل.\n\nمتى تأتي الموافقة؟\nعند موافقة الحلاق تتغير الحالة في طلباتي وتصلك رسالة.\n\nهل يمكنني الإلغاء؟\nنعم، من شاشة طلباتي.\n\nكيف أكلم الحلاق؟\nمن قسم الرسائل داخل التطبيق.",
+ privacyT:"الخصوصية",privacyBody:"يُستخدم اسمك ورقم هاتفك فقط لإيصال طلب الحجز وتمكين الحلاق من التواصل معك.\n\nمعلوماتك محفوظة على هذا الجهاز ويمكنك حذفها من الملف الشخصي في أي وقت.\n\nموقعك يُستخدم على جهازك فقط لترتيب الأقرب ولا يُشارك أبداً.",
+ barberLogin:"لوحة الحلاق",barberLoginD:"اختر محلك وسجّل الدخول بكلمة سر المحل.",
+ chooseShop:"محلك",shopPassword:"كلمة سر المحل",enterPanel:"دخول اللوحة",createShopTab:"محل جديد",
+ newShopT:"إنشاء محل جديد",newShopD:"اكتب معلوماتك وسيظهر محلك في القائمة فوراً.",
+ shopName:"اسم المحل",city:"المدينة",district:"الحي / المنطقة",createShop:"إنشاء المحل",
+ wrongPass:"كلمة السر خاطئة. حاول مجدداً.",fillAll:"املأ الحقول الإلزامية.",
+ today:"حجوزات اليوم",pendingReq:"طلبات معلقة",weekRev:"دخل آخر 7 أيام",ratingLbl:"تقييمك",
+ newRequests:"طلبات جديدة",todayList:"مواعيد اليوم",approve:"موافقة",reject:"رفض",
+ complete:"إكمال",noShow:"لم يحضر",walkin:"إضافة زبون مباشر",customerName:"اسم الزبون",
+ save:"حفظ",noPending:"لا طلبات معلقة",noToday:"لا مواعيد اليوم",allBookings:"كل المواعيد",
+ pickDay:"اختر يوماً",svcName:"اسم الخدمة",priceLbl:"السعر (₺)",durLbl:"المدة (دقيقة)",addService:"إضافة خدمة",
+ workingHours:"ساعات العمل",openT:"الفتح",closeT:"الإغلاق",slotLbl:"الفاصل (دقيقة)",
+ chairs:"عدد الكراسي",staff:"عدد العاملين",changePass:"تغيير كلمة السر",newPass:"كلمة سر جديدة",
+ shopInfo:"معلومات المحل",saved:"تم الحفظ",del:"حذف",service:"الخدمة",date:"التاريخ",time:"الوقت",
+ loading:"جارٍ التحميل...",retry:"حاول مجدداً",connErr:"تعذر الاتصال. تحقق من الإنترنت وحاول مجدداً.",
+ slotFull:"هذا الوقت ممتلئ. اختر وقتاً آخر.",call:"اتصال",chairsLbl:"كرسي",staffLbl:"عامل",
+ favAdded:"أُضيف إلى المفضلة",favRemoved:"أُزيل من المفضلة",msgSent:"تم إرسال الرسالة",
+ approved:"تمت الموافقة على الحجز",rejected:"تم رفض الحجز",completed:"تم التعليم كمكتمل",
+ noShowDone:"تم التعليم كلم يحضر",walkinAdded:"تمت إضافة الزبون",cancelledOk:"تم إلغاء طلبك",
+ reviews:"تقييم",noReviews:"لا تقييمات بعد",km:"كم",away:"بعيد",
+ favEmpty:"لا مفضلة بعد",favEmptyD:"اضغط القلب على بطاقة الحلاق لإضافته إلى المفضلة.",
+ seeAll:"عرض الكل",profileShop:"محلي"}
+};
+/* Diğer diller: ana etiketler çevrili, kalanı İngilizce yedek */
+const PARTIAL={
+es:{home:"Inicio",requests:"Mis solicitudes",messages:"Mensajes",profile:"Perfil",panel:"Panel",calendar:"Calendario",services:"Servicios",searchPh:"Buscar barbero, barrio o ciudad",all:"Todo",near:"Cercanos",rating:"Valoración",price:"Precio",openNow:"Abierto ahora",favs:"Favoritos",open:"Abierto",closed:"Cerrado",language:"Idioma",help:"Ayuda",privacy:"Privacidad",logout:"Cerrar sesión",switchRole:"Cambiar rol",save:"Guardar",approve:"Aprobar",reject:"Rechazar",complete:"Completar",sendReq:"Enviar solicitud",login:"Iniciar sesión",register:"Registrarse",guest:"Invitado",phone:"Teléfono",name:"Tu nombre",skip:"Saltar",next:"Siguiente",start:"Empezar",back:"Atrás",favorites:"Mis favoritos",notifications:"Notificaciones",cancelReq:"Cancelar"},
+fr:{home:"Accueil",requests:"Mes demandes",messages:"Messages",profile:"Profil",panel:"Panneau",calendar:"Calendrier",services:"Services",searchPh:"Rechercher barbier, quartier ou ville",all:"Tout",near:"Proches",rating:"Note",price:"Prix",openNow:"Ouvert",favs:"Favoris",open:"Ouvert",closed:"Fermé",language:"Langue",help:"Aide",privacy:"Confidentialité",logout:"Se déconnecter",switchRole:"Changer de rôle",save:"Enregistrer",approve:"Approuver",reject:"Refuser",complete:"Terminer",sendReq:"Envoyer la demande",login:"Se connecter",register:"S'inscrire",guest:"Invité",phone:"Téléphone",name:"Votre nom",skip:"Passer",next:"Suivant",start:"Commencer",back:"Retour",favorites:"Mes favoris",notifications:"Notifications",cancelReq:"Annuler"},
+de:{home:"Start",requests:"Meine Anfragen",messages:"Nachrichten",profile:"Profil",panel:"Panel",calendar:"Kalender",services:"Leistungen",searchPh:"Barbier, Stadtteil oder Stadt suchen",all:"Alle",near:"In der Nähe",rating:"Bewertung",price:"Preis",openNow:"Jetzt offen",favs:"Favoriten",open:"Offen",closed:"Geschlossen",language:"Sprache",help:"Hilfe",privacy:"Datenschutz",logout:"Abmelden",switchRole:"Rolle wechseln",save:"Speichern",approve:"Bestätigen",reject:"Ablehnen",complete:"Abschließen",sendReq:"Anfrage senden",login:"Anmelden",register:"Registrieren",guest:"Gast",phone:"Telefon",name:"Ihr Name",skip:"Überspringen",next:"Weiter",start:"Starten",back:"Zurück",favorites:"Meine Favoriten",notifications:"Benachrichtigungen",cancelReq:"Stornieren"},
+it:{home:"Home",requests:"Le mie richieste",messages:"Messaggi",profile:"Profilo",panel:"Pannello",calendar:"Calendario",services:"Servizi",searchPh:"Cerca barbiere, quartiere o città",all:"Tutti",near:"Vicini",rating:"Valutazione",price:"Prezzo",openNow:"Aperto ora",favs:"Preferiti",open:"Aperto",closed:"Chiuso",language:"Lingua",help:"Aiuto",privacy:"Privacy",logout:"Esci",switchRole:"Cambia ruolo",save:"Salva",approve:"Approva",reject:"Rifiuta",complete:"Completa",sendReq:"Invia richiesta",login:"Accedi",register:"Registrati",guest:"Ospite",phone:"Telefono",name:"Il tuo nome",skip:"Salta",next:"Avanti",start:"Inizia",back:"Indietro",favorites:"I miei preferiti",notifications:"Notifiche",cancelReq:"Annulla"},
+pt:{home:"Início",requests:"Meus pedidos",messages:"Mensagens",profile:"Perfil",panel:"Painel",calendar:"Calendário",services:"Serviços",searchPh:"Procurar barbeiro, bairro ou cidade",all:"Todos",near:"Perto",rating:"Avaliação",price:"Preço",openNow:"Aberto agora",favs:"Favoritos",open:"Aberto",closed:"Fechado",language:"Idioma",help:"Ajuda",privacy:"Privacidade",logout:"Sair",switchRole:"Trocar função",save:"Salvar",approve:"Aprovar",reject:"Recusar",complete:"Concluir",sendReq:"Enviar pedido",login:"Entrar",register:"Cadastrar",guest:"Convidado",phone:"Telefone",name:"Seu nome",skip:"Pular",next:"Seguinte",start:"Começar",back:"Voltar",favorites:"Meus favoritos",notifications:"Notificações",cancelReq:"Cancelar"},
+ru:{home:"Главная",requests:"Мои заявки",messages:"Сообщения",profile:"Профиль",panel:"Панель",calendar:"Календарь",services:"Услуги",searchPh:"Поиск барбера, района или города",all:"Все",near:"Рядом",rating:"Рейтинг",price:"Цена",openNow:"Открыто",favs:"Избранное",open:"Открыто",closed:"Закрыто",language:"Язык",help:"Помощь",privacy:"Конфиденциальность",logout:"Выйти",switchRole:"Сменить роль",save:"Сохранить",approve:"Подтвердить",reject:"Отклонить",complete:"Завершить",sendReq:"Отправить заявку",login:"Войти",register:"Регистрация",guest:"Гость",phone:"Телефон",name:"Ваше имя",skip:"Пропустить",next:"Далее",start:"Начать",back:"Назад",favorites:"Моё избранное",notifications:"Уведомления",cancelReq:"Отменить"},
+nl:{home:"Home",requests:"Mijn aanvragen",messages:"Berichten",profile:"Profiel",panel:"Paneel",calendar:"Kalender",services:"Diensten",searchPh:"Zoek kapper, wijk of stad",all:"Alles",near:"Dichtbij",rating:"Beoordeling",price:"Prijs",openNow:"Nu open",favs:"Favorieten",open:"Open",closed:"Gesloten",language:"Taal",help:"Help",privacy:"Privacy",logout:"Uitloggen",switchRole:"Rol wisselen",save:"Opslaan",approve:"Goedkeuren",reject:"Afwijzen",complete:"Voltooien",sendReq:"Aanvraag versturen",login:"Inloggen",register:"Registreren",guest:"Gast",phone:"Telefoon",name:"Uw naam",skip:"Overslaan",next:"Volgende",start:"Start",back:"Terug",favorites:"Mijn favorieten",notifications:"Meldingen",cancelReq:"Annuleren"},
+pl:{home:"Start",requests:"Moje zgłoszenia",messages:"Wiadomości",profile:"Profil",panel:"Panel",calendar:"Kalendarz",services:"Usługi",searchPh:"Szukaj barbera, dzielnicy lub miasta",all:"Wszystkie",near:"W pobliżu",rating:"Ocena",price:"Cena",openNow:"Otwarte",favs:"Ulubione",open:"Otwarte",closed:"Zamknięte",language:"Język",help:"Pomoc",privacy:"Prywatność",logout:"Wyloguj",switchRole:"Zmień rolę",save:"Zapisz",approve:"Zatwierdź",reject:"Odrzuć",complete:"Zakończ",sendReq:"Wyślij zgłoszenie",login:"Zaloguj",register:"Zarejestruj",guest:"Gość",phone:"Telefon",name:"Twoje imię",skip:"Pomiń",next:"Dalej",start:"Start",back:"Wstecz",favorites:"Moje ulubione",notifications:"Powiadomienia",cancelReq:"Anuluj"},
+hi:{home:"होम",requests:"मेरे अनुरोध",messages:"संदेश",profile:"प्रोफ़ाइल",panel:"पैनल",calendar:"कैलेंडर",services:"सेवाएँ",searchPh:"नाई, क्षेत्र या शहर खोजें",all:"सभी",near:"पास के",rating:"रेटिंग",price:"कीमत",openNow:"अभी खुला",favs:"पसंदीदा",open:"खुला",closed:"बंद",language:"भाषा",help:"सहायता",privacy:"गोपनीयता",logout:"लॉग आउट",switchRole:"भूमिका बदलें",save:"सहेजें",approve:"स्वीकार करें",reject:"अस्वीकार करें",complete:"पूरा करें",sendReq:"अनुरोध भेजें",login:"लॉग इन",register:"पंजीकरण",guest:"अतिथि",phone:"फ़ोन",name:"आपका नाम",skip:"छोड़ें",next:"आगे",start:"शुरू करें",back:"वापस",favorites:"मेरे पसंदीदा",notifications:"सूचनाएँ",cancelReq:"रद्द करें"},
+ur:{home:"ہوم",requests:"میری درخواستیں",messages:"پیغامات",profile:"پروفائل",panel:"پینل",calendar:"کیلنڈر",services:"خدمات",searchPh:"حجام، علاقہ یا شہر تلاش کریں",all:"سب",near:"قریب",rating:"درجہ بندی",price:"قیمت",openNow:"ابھی کھلا",favs:"پسندیدہ",open:"کھلا",closed:"بند",language:"زبان",help:"مدد",privacy:"رازداری",logout:"لاگ آؤٹ",switchRole:"کردار بدلیں",save:"محفوظ کریں",approve:"منظور کریں",reject:"مسترد کریں",complete:"مکمل کریں",sendReq:"درخواست بھیجیں",login:"لاگ ان",register:"رجسٹر کریں",guest:"مہمان",phone:"فون",name:"آپ کا نام",skip:"چھوڑیں",next:"اگلا",start:"شروع کریں",back:"واپس",favorites:"میری پسندیدہ",notifications:"اطلاعات",cancelReq:"منسوخ کریں"}
+};
+let lang=store.get("lang","tr"); if(!LANGS.some(l=>l[0]===lang)) lang="tr";
+const t=k=>(T[lang]&&T[lang][k])||(PARTIAL[lang]&&PARTIAL[lang][k])||T.en[k]||k;
+const locName=o=>{if(!o)return"";if(typeof o==="string")return o;return o[lang]||o.tr||o.en||o.ar||Object.values(o)[0]||""};
+const langName=c=>(LANGS.find(l=>l[0]===c)||[])[1]||c;
+
+const S={role:null,shops:[],reviews:[],filter:"all",query:"",geo:null,
+ cust:store.get("cust",null),favs:store.get("favs",[]),notif:store.get("notif",true),
+ token:store.get("token",""),myShop:store.get("myShop",null),
+ detail:null,selSvc:null,selDate:null,selTime:null,
+ myBookings:[],msgs:[],convKey:null,barberBookings:[],calDate:null,msgTimer:null,view:"home"};
+
+async function api(path,opt){
+ opt=opt||{};const h={"Content-Type":"application/json"};
+ if(opt.auth&&S.token)h.Authorization="Bearer "+S.token;
+ const r=await fetch(API+path,{method:opt.method||"GET",headers:h,body:opt.body?JSON.stringify(opt.body):undefined});
+ let d={};try{d=await r.json()}catch(e){}
+ if(!r.ok){const e=new Error(d.error||("http_"+r.status));e.status=r.status;e.data=d;throw e}
+ return d;
+}
+let toastT=null;
+function toast(msg){const el=$("#toast");el.textContent=msg;el.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("on"),2600)}
+function modal(html){$("#sheet").innerHTML='<div class="grip"></div>'+html;$("#modal").classList.add("on")}
+function closeModal(){$("#modal").classList.remove("on")}
+$("#modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
+function confirmBox(title,body,yesLabel,onYes,danger){
+ modal("<h3>"+esc(title)+"</h3><p>"+esc(body)+"</p><div style='display:flex;gap:10px;margin-top:20px'>"+
+ "<button class='btn ghost' style='flex:1' id='cfNo'>"+esc(t("keep"))+"</button>"+
+ "<button class='btn "+(danger?"danger":"pri")+"' style='flex:1' id='cfYes'>"+esc(yesLabel)+"</button></div>");
+ $("#cfNo").onclick=closeModal;
+ $("#cfYes").onclick=()=>{closeModal();onYes()};
+}
+function infoBox(title,body){modal("<h3>"+esc(title)+"</h3><p>"+esc(body)+"</p><button class='btn pri block' style='margin-top:20px' onclick='closeModal()'>"+esc(t("ok"))+"</button>")}
+function langPicker(){
+ modal("<h3>"+esc(t("language"))+"</h3>"+LANGS.map(([c,n])=>
+  "<button class='langrow' data-lang='"+c+"'>"+esc(n)+(c===lang?icon("check"):"")+"</button>").join(""));
+ $$("#sheet [data-lang]").forEach(b=>b.onclick=()=>{setLang(b.dataset.lang);closeModal();rerender()});
+}
+function setLang(l){lang=l;store.set("lang",l);applyLang()}
+function applyLang(){
+ document.documentElement.lang=lang;
+ document.documentElement.dir=RTL[lang]?"rtl":"ltr";
+ $$("#langs button").forEach(b=>b.classList.toggle("on",b.dataset.l===lang));
+ $("#splashTag").textContent=t("tag");
+ $("#pickTag").textContent=t("tag");$("#pickQ").textContent=t("q");
+ $("#custT").textContent=t("custT");$("#custD").textContent=t("custD");
+ $("#barbT").textContent=t("barbT");$("#barbD").textContent=t("barbD");
+ $("#pickFeats").innerHTML=[["calendar","f1"],["message","f2"],["bell","f3"],["globe","f4"]]
+  .map(([i,k])=>"<span>"+icon(i,"sm")+esc(t(k))+"</span>").join("");
+}
+$$("#langs button").forEach(b=>b.onclick=()=>{setLang(b.dataset.l);rerender()});
+
+/* ---------- yardımcılar ---------- */
+const pad=n=>String(n).padStart(2,"0");
+const dstr=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const todayStr=()=>dstr(new Date());
+function fmtDate(ds){try{return new Date(ds+"T12:00:00").toLocaleDateString(lang,{weekday:"short",day:"numeric",month:"short"})}catch(e){return ds}}
+function fmtWhen(ts){const d=new Date(ts);const now=new Date();
+ if(dstr(d)===dstr(now))return pad(d.getHours())+":"+pad(d.getMinutes());
+ return d.toLocaleDateString(lang,{day:"numeric",month:"short"})+" "+pad(d.getHours())+":"+pad(d.getMinutes())}
+const mins=tm=>{const p=String(tm||"0:0").split(":");return(+p[0])*60+(+p[1]||0)};
+function isOpen(sh){const n=new Date();const cur=n.getHours()*60+n.getMinutes();
+ const o=mins(sh.open||"09:00"),c=mins(sh.close||"20:00");
+ return c>o?(cur>=o&&cur<c):(cur>=o||cur<c)}
+function shopRating(id){const rs=S.reviews.filter(r=>r.shopId===id);
+ if(!rs.length)return null;
+ const v=rs.reduce((a,r)=>a+(+r.rating||+r.stars||+r.score||0),0)/rs.length;
+ return{avg:Math.round(v*10)/10,count:rs.length}}
+function minPrice(sh){const ps=(sh.services||[]).map(s=>+s.price||0).filter(p=>p>0);return ps.length?Math.min(...ps):0}
+function distKm(a,b,c,d){const R=6371,rad=x=>x*Math.PI/180;
+ const h=Math.sin(rad(c-a)/2)**2+Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(rad(d-b)/2)**2;
+ return 2*R*Math.asin(Math.sqrt(h))}
+function shopDist(sh){if(!S.geo||sh.lat==null||sh.lng==null)return null;
+ return distKm(S.geo.lat,S.geo.lng,+sh.lat,+sh.lng)}
+const stKey=s=>"st_"+(s==="no-show"?"noShow":s);
+const stBadge=s=>"<span class='badge-st st-"+esc(s)+"'>"+esc(t(stKey(s)))+"</span>";
+const validPhone=p=>String(p||"").replace(/\D/g,"").length>=10;
+const cleanPhone=p=>String(p||"").replace(/[^\d+]/g,"");
+async function loadShops(){const d=await api("/shops");S.shops=d.shops||[];S.reviews=d.reviews||[];return S.shops}
+
+/* ---------- ekran akışı ---------- */
+function showPick(){stopMsgPoll();S.role=null;$("#stage").innerHTML="";$("#pick").classList.remove("hide");applyLang()}
+function hidePick(){$("#pick").classList.add("hide")}
+$("#roleCust").onclick=()=>{hidePick();S.role="customer";
+ if(!store.get("onboarded",false))showOnboarding();
+ else if(!S.cust)showAuth();
+ else showCustomer()};
+$("#roleBarb").onclick=()=>{hidePick();S.role="barber";
+ if(S.token&&S.myShop)showBarber();else showBarberAuth()};
+function switchRole(){showPick()}
+function rerender(){applyLang();
+ if(S.role==="customer"&&S.cust)showCustomer(S.view);
+ else if(S.role==="barber"&&S.token)showBarber(S.view);
+ else if(S.role==="customer"&&!store.get("onboarded",false))showOnboarding();
+ else if(S.role==="customer")showAuth();
+ else if(S.role==="barber")showBarberAuth();
+ else showPick()}
+
+/* ---------- tanıtım (3 ekran) ---------- */
+let obStep=0;
+function showOnboarding(){
+ const slides=[["a1","pin","ob1t","ob1d"],["a2","calendar","ob2t","ob2d"],["a3","message","ob3t","ob3d"]];
+ const [cls,ic,tk,dk]=slides[obStep];
+ $("#stage").innerHTML="<div class='center-wrap'><div class='ob-card'>"+
+  "<div class='ob-art "+cls+"'>"+icon(ic)+"</div>"+
+  "<h2>"+esc(t(tk))+"</h2><p>"+esc(t(dk))+"</p>"+
+  "<div class='dots'>"+slides.map((_,i)=>"<i class='"+(i===obStep?"on":"")+"'></i>").join("")+"</div>"+
+  "<div class='ob-btns'><button class='btn ghost' id='obSkip'>"+esc(t("skip"))+"</button>"+
+  "<button class='btn pri' id='obNext'>"+esc(obStep===2?t("start"):t("next"))+icon("chev","sm")+"</button></div>"+
+  "</div></div>";
+ const done=()=>{store.set("onboarded",true);obStep=0;if(S.cust)showCustomer();else showAuth()};
+ $("#obSkip").onclick=done;
+ $("#obNext").onclick=()=>{if(obStep<2){obStep++;showOnboarding()}else done()};
+}
+
+/* ---------- müşteri giriş/kayıt/misafir ---------- */
+let authTab="login";
+function showAuth(){
+ $("#stage").innerHTML="<div class='center-wrap'><div style='width:100%;max-width:470px'>"+
+  "<button class='backlink' id='authBack'>"+icon("chev","sm")+esc(t("back"))+"</button>"+
+  "<div class='auth-card'><div class='badge'>"+icon("scissors","lg")+"</div>"+
+  "<h2>"+esc(t("welcome"))+"</h2><p class='sub2'>"+esc(t("authD"))+"</p>"+
+  "<div class='tabs'>"+["login","register","guest"].map(k=>
+    "<button data-tab='"+k+"' class='"+(authTab===k?"on":"")+"'>"+esc(t(k))+"</button>").join("")+"</div>"+
+  (authTab!=="login"?"<div class='field'><label>"+esc(t("name"))+"</label><div class='inp'>"+icon("user")+
+    "<input id='auName' placeholder='"+esc(t("namePh"))+"' autocomplete='name'></div></div>":"")+
+  "<div class='field'><label>"+esc(t("phone"))+" *</label><div class='inp'>"+icon("phone")+
+  "<input id='auPhone' type='tel' inputmode='tel' placeholder='"+esc(t("phonePh"))+"' autocomplete='tel'></div></div>"+
+  (authTab==="guest"?"<p class='sub2'>"+esc(t("guestD"))+"</p>":"")+
+  "<button class='btn pri block' id='auGo'>"+esc(t("cont"))+"</button>"+
+  "</div></div></div>";
+ $("#authBack").onclick=showPick;
+ $$("#stage [data-tab]").forEach(b=>b.onclick=()=>{authTab=b.dataset.tab;showAuth()});
+ $("#auGo").onclick=()=>{
+  const phone=cleanPhone($("#auPhone").value);
+  if(!validPhone(phone)){toast(t("phoneReq"));$("#auPhone").focus();return}
+  const nameEl=$("#auName");
+  const name=nameEl?nameEl.value.trim():(S.cust&&S.cust.phone===phone?S.cust.name:"");
+  S.cust={name:name||"",phone,guest:authTab==="guest"};
+  store.set("cust",S.cust);showCustomer("home");
+ };
+}
+
+/* ---------- kabuk (üst bar + menü) ---------- */
+function shellHTML(roleLabel,navItems){
+ return "<div id='shell' class='on'>"+
+ "<header class='topbar'><span class='logo'>Easy<span>Barber</span></span>"+
+ "<span class='rolelbl'>"+esc(roleLabel)+"</span><span class='sp'></span>"+
+ "<button class='iconbtn' id='topBell' aria-label='"+esc(t("notifications"))+"'>"+icon("bell")+"<span class='dot hide' id='bellDot'></span></button>"+
+ "<button class='iconbtn' id='topLang' aria-label='"+esc(t("language"))+"'>"+icon("globe")+"</button></header>"+
+ "<main id='main'></main>"+
+ "<nav id='nav'>"+navItems.map(([v,ic,lb])=>
+   "<button data-view='"+v+"'>"+icon(ic)+"<span>"+esc(t(lb))+"</span><span class='bdg hide' data-bdg='"+v+"'></span></button>").join("")+
+ "</nav></div>";
+}
+function bindShell(onNav){
+ $$("#nav button").forEach(b=>b.onclick=()=>onNav(b.dataset.view));
+ $("#topLang").onclick=langPicker;
+ $("#topBell").onclick=()=>onNav("messages");
+}
+function setNav(view){S.view=view;$$("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.view===view))}
+function setBadge(view,n){const el=document.querySelector("[data-bdg='"+view+"']");
+ if(!el)return;el.textContent=n>9?"9+":n;el.classList.toggle("hide",!n);
+ const dot=$("#bellDot");if(dot&&view==="messages")dot.classList.toggle("hide",!n)}
+function stopMsgPoll(){if(S.msgTimer){clearInterval(S.msgTimer);S.msgTimer=null}}
+function startMsgPoll(fn){stopMsgPoll();S.msgTimer=setInterval(()=>{if(S.view==="messages")fn()},15000)}
+
+/* ================= MÜŞTERİ ================= */
+function showCustomer(view){
+ view=view||"home";
+ $("#stage").innerHTML=shellHTML(t("customer"),
+  [["home","home","home"],["requests","calendar","requests"],["messages","message","messages"],["profile","user","profile"]]);
+ bindShell(v=>custView(v));
+ custView(view);
+ refreshCustBadges();
+}
+async function refreshCustBadges(){
+ if(!S.cust)return;
+ try{const d=await api("/customers/me/bookings?phone="+encodeURIComponent(S.cust.phone));
+  S.myBookings=d.bookings||[];
+  setBadge("requests",S.myBookings.filter(b=>b.status==="pending").length);
+ }catch(e){}
+ try{const d=await api("/messages?phone="+encodeURIComponent(S.cust.phone));
+  S.msgs=d.messages||[];
+  const seen=store.get("seenMsgs",0);
+  setBadge("messages",S.msgs.filter(m=>m.from==="barber"&&(m.created||0)>seen).length);
+ }catch(e){}
+}
+function custView(v){
+ setNav(v);S.convKey=null;
+ if(v==="home")custHome();
+ else if(v==="requests")custRequests();
+ else if(v==="messages")custMessages();
+ else if(v==="profile")custProfile();
+ window.scrollTo(0,0);
+}
+
+/* ---------- ana sayfa ---------- */
+function filteredShops(){
+ let list=S.shops.slice();
+ const q=S.query.trim().toLowerCase();
+ if(q)list=list.filter(sh=>[locName(sh.name),sh.city,sh.district].join(" ").toLowerCase().includes(q));
+ if(S.filter==="openNow")list=list.filter(isOpen);
+ if(S.filter==="favs")list=list.filter(sh=>S.favs.includes(sh.id));
+ if(S.filter==="near")list.sort((a,b)=>(shopDist(a)??1e9)-(shopDist(b)??1e9));
+ if(S.filter==="rating")list.sort((a,b)=>((shopRating(b.id)||{}).avg||0)-((shopRating(a.id)||{}).avg||0));
+ if(S.filter==="price")list.sort((a,b)=>(minPrice(a)||1e9)-(minPrice(b)||1e9));
+ return list;
+}
+async function custHome(){
+ const m=$("#main");
+ m.innerHTML="<div class='hero'><h2>"+esc(t("heroT"))+"</h2><p>"+esc(t("heroD"))+"</p>"+icon("scissors","hic")+"</div>"+
+  "<div class='searchbar'>"+icon("search")+"<input id='q' placeholder='"+esc(t("searchPh"))+"' value='"+esc(S.query)+"'>"+
+  (S.query?"<button id='qClear' aria-label='x'>"+icon("x","sm")+"</button>":"")+"</div>"+
+  "<div class='chips' id='chips'>"+[["all","home"],["near","nav"],["rating","star"],["price","tag"],["openNow","clock"],["favs","heart"]]
+   .map(([k,ic])=>"<button class='chip "+(S.filter===k?"on":"")+"' data-f='"+k+"'>"+icon(ic,"sm")+esc(t(k))+"</button>").join("")+"</div>"+
+  "<div id='homeBody'><div class='skel'></div><div class='skel'></div></div>";
+ $("#q").addEventListener("input",e=>{S.query=e.target.value;renderShopList()});
+ const qc=$("#qClear");if(qc)qc.onclick=()=>{S.query="";custHome()};
+ $$("#chips .chip").forEach(c=>c.onclick=()=>{
+  S.filter=c.dataset.f;
+  $$("#chips .chip").forEach(x=>x.classList.toggle("on",x===c));
+  if(S.filter==="near"&&!S.geo&&navigator.geolocation){
+   navigator.geolocation.getCurrentPosition(p=>{S.geo={lat:p.coords.latitude,lng:p.coords.longitude};renderShopList()},
+    ()=>renderShopList(),{timeout:4000});
+  }
+  renderShopList();
+ });
+ try{await loadShops()}catch(e){
+  $("#homeBody").innerHTML="<div class='card empty'><div class='eic'>"+icon("help","lg")+"</div><b>"+esc(t("connErr"))+"</b>"+
+   "<button class='btn pri' style='margin-top:14px' onclick='custHome()'>"+esc(t("retry"))+"</button></div>";return}
+ renderShopList();
+}
+function shopCard(sh,i){
+ const r=shopRating(sh.id),op=isOpen(sh),d=shopDist(sh),fav=S.favs.includes(sh.id);
+ return "<div class='shopcard' data-shop='"+esc(sh.id)+"' role='button' tabindex='0'>"+
+  "<div class='cover'><span class='num'>"+(i+1)+"</span>"+icon("scissors","cic")+
+  "<button class='favbtn "+(fav?"on":"")+"' data-fav='"+esc(sh.id)+"' aria-label='"+esc(t("favs"))+"'>"+icon("heart")+"</button>"+
+  "<h3>"+esc(locName(sh.name))+"</h3></div>"+
+  "<div class='body'><div class='meta'>"+
+  (r?"<span class='rate'>"+icon("star","sm")+r.avg+" ("+r.count+")</span>"
+    :"<span class='rate'>"+icon("star","sm")+esc(t("newShop"))+"</span>")+
+  "<span>"+icon("pin","sm")+esc([sh.district,sh.city].filter(Boolean).join(", "))+"</span>"+
+  (d!==null?"<span>"+icon("nav","sm")+d.toFixed(1)+" "+esc(t("km"))+"</span>":"")+
+  "<span class='"+(op?"openlbl":"closedlbl")+"'><i class='dotsep "+(op?"":"off")+"'></i> "+
+   esc(op?t("open")+" · "+t("closesAt")+" "+(sh.close||""):t("closed")+" · "+t("opensAt")+" "+(sh.open||""))+"</span>"+
+  "<span>"+icon("chair","sm")+(sh.chairs||1)+" "+esc(t("chairsLbl"))+"</span>"+
+  "</div>"+
+  "<div class='svcprev'>"+(sh.services||[]).slice(0,3).map(s=>"<span>"+esc(locName(s.name))+" · ₺"+esc(s.price)+"</span>").join("")+"</div>"+
+  "<div class='cardfoot'><span class='fromprice'><b>₺"+minPrice(sh)+"</b> "+esc(t("from"))+"</span>"+
+  "<span class='go'>"+esc(t("chooseService"))+icon("chev","sm")+"</span></div>"+
+  "</div></div>";
+}
+function renderShopList(){
+ const body=$("#homeBody");if(!body)return;
+ const list=filteredShops();
+ const showMap=S.filter==="all"&&!S.query.trim();
+ if(!list.length){
+  body.innerHTML=(showMap?"<div id='mapWrap'><div id='map'></div><div class='mapnote'>"+icon("pin","sm")+esc(t("mapNote"))+"</div></div>":"")+
+   "<div class='card empty'><div class='eic'>"+icon(S.filter==="favs"?"heart":"search","lg")+"</div>"+
+   "<b>"+esc(S.filter==="favs"?t("favEmpty"):t("noShops"))+"</b><p>"+esc(S.filter==="favs"?t("favEmptyD"):t("noShopsD"))+"</p></div>";
+  if(showMap)initMap(list);
+  return;
+ }
+ body.innerHTML=(showMap?"<div id='mapWrap'><div id='map'></div><div class='mapnote'>"+icon("pin","sm")+esc(t("mapNote"))+"</div></div>":"")+
+  "<div class='grid'>"+list.map(shopCard).join("")+"</div>";
+ if(showMap)initMap(list);
+ $$("#homeBody [data-shop]").forEach(c=>c.onclick=e=>{
+  if(e.target.closest("[data-fav]"))return;
+  openDetail(c.dataset.shop)});
+ $$("#homeBody [data-fav]").forEach(b=>b.onclick=e=>{e.stopPropagation();toggleFav(b.dataset.fav);renderShopList()});
+}
+function toggleFav(id){
+ if(S.favs.includes(id)){S.favs=S.favs.filter(x=>x!==id);toast(t("favRemoved"))}
+ else{S.favs.push(id);toast(t("favAdded"))}
+ store.set("favs",S.favs);
+}
+
+/* ---------- harita (sadece ana sayfa) ---------- */
+function initMap(list){
+ const el=$("#map");if(!el)return;
+ const pts=list.filter(s=>s.lat!=null&&s.lng!=null);
+ const center=S.geo||(pts.length?{lat:+pts[0].lat,lng:+pts[0].lng}:{lat:41.0082,lng:28.9784});
+ const st={lat:center.lat,lng:center.lng,z:13};
+ const proj=(lat,lng,z)=>{const n=2**z;const x=(lng+180)/360*n*256;
+  const s=Math.sin(lat*Math.PI/180);const y=(0.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n*256;return[x,y]};
+ function draw(){
+  const w=el.clientWidth,h=el.clientHeight;if(!w)return;
+  const[cx,cy]=proj(st.lat,st.lng,st.z);
+  const x0=cx-w/2,y0=cy-h/2;let html="";
+  const tx0=Math.floor(x0/256),tx1=Math.floor((x0+w)/256),ty0=Math.floor(y0/256),ty1=Math.floor((y0+h)/256);
+  const max=2**st.z;
+  for(let tx=tx0;tx<=tx1;tx++)for(let ty=ty0;ty<=ty1;ty++){
+   if(ty<0||ty>=max)continue;
+   const wx=((tx%max)+max)%max;
+   html+="<img class='tile' alt='' draggable='false' src='"+API+"/tiles/"+st.z+"/"+wx+"/"+ty+".png' style='left:"+(tx*256-x0)+"px;top:"+(ty*256-y0)+"px'>";
+  }
+  list.forEach((sh,i)=>{
+   if(sh.lat==null||sh.lng==null)return;
+   const[px,py]=proj(+sh.lat,+sh.lng,st.z);
+   html+="<button class='pin "+(isOpen(sh)?"":"closed")+"' data-pin='"+esc(sh.id)+"' style='left:"+(px-x0)+"px;top:"+(py-y0)+"px'>"+
+    "<span class='pb'><b>"+(i+1)+"</b></span></button>";
+  });
+  el.innerHTML=html;
+  $$("#map [data-pin]").forEach(p=>p.onclick=e=>{e.stopPropagation();openDetail(p.dataset.pin)});
+ }
+ draw();
+ let drag=null;
+ el.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,lat:st.lat,lng:st.lng,moved:false};el.setPointerCapture(e.pointerId)});
+ el.addEventListener("pointermove",e=>{
+  if(!drag)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(Math.abs(dx)+Math.abs(dy)>4)drag.moved=true;
+  const[cx,cy]=proj(drag.lat,drag.lng,st.z);
+  const n=2**st.z;
+  st.lng=(cx-dx)/(n*256)*360-180;
+  const yy=(cy-dy)/(n*256);
+  st.lat=Math.atan(Math.sinh(Math.PI*(1-2*yy)))*180/Math.PI;
+  draw();
+ });
+ el.addEventListener("pointerup",()=>{drag=null});
+ el.addEventListener("wheel",e=>{e.preventDefault();
+  st.z=Math.max(11,Math.min(17,st.z+(e.deltaY<0?1:-1)));draw()},{passive:false});
+ el.addEventListener("dblclick",()=>{st.z=Math.min(17,st.z+1);draw()});
+}
+
+/* ---------- berber detay + randevu (harita yok) ---------- */
+function openDetail(id){
+ const sh=S.shops.find(s=>s.id===id);if(!sh)return;
+ S.detail=sh;S.selSvc=(sh.services||[])[0]||null;S.selDate=todayStr();S.selTime=null;
+ setNav("home");
+ const r=shopRating(sh.id),op=isOpen(sh);
+ $("#main").innerHTML=
+  "<button class='backlink' id='dBack'>"+icon("chev","sm")+esc(t("back"))+"</button>"+
+  "<div class='detailhead'>"+icon("scissors","hic")+"<h2>"+esc(locName(sh.name))+"</h2><div class='meta'>"+
+  (r?"<span>"+icon("star","sm")+r.avg+" · "+r.count+" "+esc(t("reviews"))+"</span>"
+    :"<span>"+icon("star","sm")+esc(t("noReviews"))+"</span>")+
+  "<span>"+icon("pin","sm")+esc([sh.district,sh.city].filter(Boolean).join(", "))+"</span>"+
+  "<span>"+icon("clock","sm")+esc(sh.open||"")+" – "+esc(sh.close||"")+" · "+
+   esc(op?t("open"):t("closed"))+"</span>"+
+  "<span>"+icon("chair","sm")+(sh.chairs||1)+" "+esc(t("chairsLbl"))+"</span>"+
+  "<span>"+icon("users","sm")+(sh.staff||1)+" "+esc(t("staffLbl"))+"</span>"+
+  (sh.phone?"<span>"+icon("phone","sm")+"<a href='tel:"+esc(sh.phone)+"' style='color:#fff'>"+esc(sh.phone)+"</a></span>":"")+
+  "</div></div>"+
+  "<h3 class='sec'>"+icon("scissors")+esc(t("chooseService"))+"</h3>"+
+  "<div class='svclist' id='svcList'>"+(sh.services||[]).map(s=>
+   "<button class='svc "+(S.selSvc&&S.selSvc.id===s.id?"on":"")+"' data-svc='"+esc(s.id)+"'>"+
+   "<span class='sic'>"+icon("scissors")+"</span><span><b>"+esc(locName(s.name))+"</b>"+
+   "<small>"+icon("clock","sm")+esc(s.dur)+" "+esc(t("min"))+"</small></span>"+
+   "<span class='pr'>₺"+esc(s.price)+"</span><span class='radio'>"+icon("check","sm")+"</span></button>").join("")+"</div>"+
+  "<h3 class='sec'>"+icon("calendar")+esc(t("chooseDay"))+"</h3><div class='days' id='dayList'></div>"+
+  "<h3 class='sec'>"+icon("clock")+esc(t("chooseTime"))+"</h3><div class='times' id='timeList'></div>"+
+  "<h3 class='sec'>"+icon("user")+esc(t("yourName"))+" / "+esc(t("yourPhone"))+"</h3>"+
+  "<div class='two'><div class='field'><label>"+esc(t("yourName"))+"</label><div class='inp'>"+icon("user")+
+  "<input id='bkName' value='"+esc(S.cust?S.cust.name:"")+"' placeholder='"+esc(t("namePh"))+"'></div></div>"+
+  "<div class='field'><label>"+esc(t("yourPhone"))+" *</label><div class='inp'>"+icon("phone")+
+  "<input id='bkPhone' type='tel' inputmode='tel' value='"+esc(S.cust?S.cust.phone:"")+"'></div></div></div>"+
+  "<div class='summary'><div><small id='sumTxt'></small><b id='sumPrice'></b></div>"+
+  "<button class='btn gold' id='bkSend'>"+icon("send","sm")+esc(t("sendReq"))+"</button></div>";
+ window.scrollTo(0,0);
+ $("#dBack").onclick=()=>custView("home");
+ $$("#svcList .svc").forEach(b=>b.onclick=()=>{
+  S.selSvc=(sh.services||[]).find(s=>s.id===b.dataset.svc);
+  $$("#svcList .svc").forEach(x=>x.classList.toggle("on",x===b));updSummary()});
+ renderDays();renderTimes();updSummary();
+ $("#bkSend").onclick=sendBooking;
+}
+function renderDays(){
+ const el=$("#dayList");if(!el)return;let html="";
+ for(let i=0;i<14;i++){
+  const d=new Date();d.setDate(d.getDate()+i);const ds=dstr(d);
+  html+="<button class='day "+(S.selDate===ds?"on":"")+"' data-day='"+ds+"'>"+
+   "<small>"+esc(d.toLocaleDateString(lang,{weekday:"short"}))+"</small><b>"+d.getDate()+"</b>"+
+   "<span>"+esc(d.toLocaleDateString(lang,{month:"short"}))+"</span></button>";
+ }
+ el.innerHTML=html;
+ $$("#dayList .day").forEach(b=>b.onclick=()=>{
+  S.selDate=b.dataset.day;S.selTime=null;
+  $$("#dayList .day").forEach(x=>x.classList.toggle("on",x===b));
+  renderTimes();updSummary()});
+}
+function renderTimes(){
+ const el=$("#timeList");if(!el||!S.detail)return;
+ const sh=S.detail,step=Math.max(10,+sh.slot||30);
+ const o=mins(sh.open||"09:00");let c=mins(sh.close||"20:00");if(c<=o)c+=1440;
+ const now=new Date(),nowM=now.getHours()*60+now.getMinutes();
+ const isToday=S.selDate===todayStr();
+ const blocked=sh.blocked||[];let html="";
+ for(let m=o;m<c;m+=step){
+  const tm=pad(Math.floor(m/60)%24)+":"+pad(m%60);
+  const past=isToday&&m<=nowM;
+  const blk=blocked.includes(S.selDate+" "+tm)||blocked.includes(tm);
+  html+="<button class='time "+(S.selTime===tm?"on":"")+"' data-time='"+tm+"' "+(past||blk?"disabled":"")+">"+tm+"</button>";
+ }
+ el.innerHTML=html||"<p class='sub'>—</p>";
+ $$("#timeList .time:not([disabled])").forEach(b=>b.onclick=()=>{
+  S.selTime=b.dataset.time;
+  $$("#timeList .time").forEach(x=>x.classList.toggle("on",x===b));updSummary()});
+}
+function updSummary(){
+ const a=$("#sumTxt"),b=$("#sumPrice");if(!a)return;
+ a.textContent=[S.selSvc?locName(S.selSvc.name):"",fmtDate(S.selDate),S.selTime||""].filter(Boolean).join(" · ");
+ b.textContent=S.selSvc?"₺"+S.selSvc.price:"";
+}
+async function sendBooking(){
+ const sh=S.detail;if(!sh)return;
+ const name=$("#bkName").value.trim(),phone=cleanPhone($("#bkPhone").value);
+ if(!S.selSvc||!S.selDate||!S.selTime){toast(t("pickAll"));return}
+ if(!validPhone(phone)){toast(t("phoneReq"));$("#bkPhone").focus();return}
+ const btn=$("#bkSend");btn.disabled=true;
+ try{
+  await api("/bookings",{method:"POST",body:{
+   shopId:sh.id,serviceId:S.selSvc.id,serviceName:locName(S.selSvc.name),
+   price:+S.selSvc.price||0,dur:+S.selSvc.dur||30,
+   date:S.selDate,time:S.selTime,name:name||(S.cust?S.cust.name:""),phone}});
+  S.cust=Object.assign({},S.cust,{name:name||(S.cust?S.cust.name:""),phone});
+  store.set("cust",S.cust);
+  modal("<div style='text-align:center;padding:10px 0'><div class='eic' style='width:80px;height:80px;margin:0 auto 16px;border-radius:26px;background:var(--okbg);color:var(--ok);display:grid;place-items:center'>"+icon("check","xl")+"</div>"+
+   "<h3>"+esc(t("reqSent"))+"</h3><p>"+esc(t("reqSentD"))+"</p>"+
+   "<button class='btn pri block' style='margin-top:20px' id='sentOk'>"+esc(t("ok"))+"</button></div>");
+  $("#sentOk").onclick=()=>{closeModal();custView("requests");refreshCustBadges()};
+ }catch(e){
+  btn.disabled=false;
+  toast(e.status===409?t("slotFull"):t("connErr"));
+ }
+}
+
+/* ---------- taleplerim ---------- */
+async function custRequests(){
+ const m=$("#main");
+ m.innerHTML="<h2 class='page'>"+esc(t("requests"))+"</h2><p class='sub'>"+esc(S.cust?S.cust.phone:"")+"</p>"+
+  "<div id='reqBody'><div class='skel'></div><div class='skel'></div></div>";
+ try{
+  if(!S.shops.length)await loadShops();
+  const d=await api("/customers/me/bookings?phone="+encodeURIComponent(S.cust.phone));
+  S.myBookings=(d.bookings||[]).slice().sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+ }catch(e){$("#reqBody").innerHTML=errCard("custRequests()");return}
+ const body=$("#reqBody");if(!body)return;
+ if(!S.myBookings.length){
+  body.innerHTML="<div class='card empty'><div class='eic'>"+icon("calendar","lg")+"</div>"+
+   "<b>"+esc(t("noRequests"))+"</b><p>"+esc(t("noRequestsD"))+"</p>"+
+   "<button class='btn pri' style='margin-top:16px' onclick=\"custView('home')\">"+esc(t("home"))+"</button></div>";
+  return;
+ }
+ body.innerHTML=S.myBookings.map(b=>{
+  const sh=S.shops.find(s=>s.id===b.shopId);
+  const canCancel=b.status==="pending"||b.status==="confirmed";
+  return "<div class='reqcard'><div class='top'><span class='ric'>"+icon("scissors")+"</span>"+
+   "<div><h3>"+esc(sh?locName(sh.name):t("barber"))+"</h3>"+
+   "<small style='color:var(--mut);font-weight:650'>"+esc(b.serviceName||"")+"</small></div>"+
+   stBadge(b.status)+"</div>"+
+   "<div class='reqmeta'><span>"+icon("calendar","sm")+esc(fmtDate(b.date))+"</span>"+
+   "<span>"+icon("clock","sm")+esc(b.time)+"</span>"+
+   (b.price?"<span>"+icon("wallet","sm")+"₺"+esc(b.price)+"</span>":"")+
+   (sh?"<span>"+icon("pin","sm")+esc([sh.district,sh.city].filter(Boolean).join(", "))+"</span>":"")+"</div>"+
+   "<div class='reqacts'>"+
+   "<button class='btn ghost sm' data-msg='"+esc(b.id)+"' data-shop='"+esc(b.shopId)+"'>"+icon("message","sm")+esc(t("messages"))+"</button>"+
+   (canCancel?"<button class='btn danger sm' data-cancel='"+esc(b.id)+"'>"+icon("x","sm")+esc(t("cancelReq"))+"</button>":"")+
+   "</div></div>";
+ }).join("");
+ $$("#reqBody [data-cancel]").forEach(b=>b.onclick=()=>
+  confirmBox(t("cancelReq"),t("cancelConfirm"),t("yesCancel"),async()=>{
+   try{await api("/bookings/"+encodeURIComponent(b.dataset.cancel)+"/cancel",{method:"POST",body:{}});
+    toast(t("cancelledOk"));custRequests();refreshCustBadges();
+   }catch(e){toast(t("connErr"))}
+  },true));
+ $$("#reqBody [data-msg]").forEach(b=>b.onclick=()=>{custView("messages");
+  setTimeout(()=>openConv(b.dataset.msg,b.dataset.shop),60)});
+ refreshCustBadges();
+}
+function errCard(retryFn){
+ return "<div class='card empty'><div class='eic'>"+icon("help","lg")+"</div><b>"+esc(t("connErr"))+"</b>"+
+  "<button class='btn pri' style='margin-top:14px' onclick='"+retryFn+"'>"+esc(t("retry"))+"</button></div>";
+}
+
+/* ---------- mesajlar (ortak) ---------- */
+function convGroups(msgs,bookings,isBarber){
+ const map=new Map();
+ msgs.forEach(m=>{
+  const key=m.bookingId||("shop:"+m.shopId+":"+m.phone);
+  if(!map.has(key))map.set(key,{key,bookingId:m.bookingId||"",shopId:m.shopId,phone:m.phone,msgs:[]});
+  map.get(key).msgs.push(m);
+ });
+ bookings.forEach(b=>{
+  if(![...map.values()].some(g=>g.bookingId===b.id))
+   map.set(b.id,{key:b.id,bookingId:b.id,shopId:b.shopId,phone:b.phone,msgs:[]});
+ });
+ const arr=[...map.values()];
+ arr.forEach(g=>{
+  g.msgs.sort((a,b)=>(a.created||0)-(b.created||0));
+  g.last=g.msgs[g.msgs.length-1];
+  g.booking=bookings.find(b=>b.id===g.bookingId);
+ });
+ arr.sort((a,b)=>((b.last||{}).created||0)-((a.last||{}).created||0));
+ return arr;
+}
+function threadHTML(g,meFrom){
+ if(!g.msgs.length)return "<div class='card empty'><div class='eic'>"+icon("message","lg")+"</div><b>"+esc(t("noMessages"))+"</b></div>";
+ return "<div class='thread'>"+g.msgs.map(m=>
+  "<div class='bub "+(m.from===meFrom?"me":"them")+"'>"+esc(m.text)+
+  "<small>"+esc(fmtWhen(m.created||Date.now()))+"</small></div>").join("")+"</div>";
+}
+async function custMessages(){
+ const m=$("#main");
+ m.innerHTML="<h2 class='page'>"+esc(t("messages"))+"</h2><p class='sub'>EasyBarber</p><div id='msgBody'><div class='skel'></div></div>";
+ const load=async()=>{
+  try{
+   if(!S.shops.length)await loadShops();
+   const[md,bd]=await Promise.all([
+    api("/messages?phone="+encodeURIComponent(S.cust.phone)),
+    api("/customers/me/bookings?phone="+encodeURIComponent(S.cust.phone))]);
+   S.msgs=md.messages||[];S.myBookings=bd.bookings||[];
+  }catch(e){const b=$("#msgBody");if(b)b.innerHTML=errCard("custMessages()");return}
+  store.set("seenMsgs",Date.now());setBadge("messages",0);
+  renderCustConvs();
+ };
+ await load();
+ startMsgPoll(load);
+}
+function renderCustConvs(){
+ const body=$("#msgBody");if(!body||S.view!=="messages")return;
+ const groups=convGroups(S.msgs,S.myBookings,false);
+ if(S.convKey){
+  const g=groups.find(x=>x.key===S.convKey);
+  if(g){renderThread(body,g,false);return}
+  S.convKey=null;
+ }
+ if(!groups.length){
+  body.innerHTML="<div class='card empty'><div class='eic'>"+icon("message","lg")+"</div>"+
+   "<b>"+esc(t("noMessages"))+"</b><p>"+esc(t("noMessagesD"))+"</p></div>";return;
+ }
+ body.innerHTML=groups.map(g=>{
+  const sh=S.shops.find(s=>s.id===g.shopId);
+  const name=sh?locName(sh.name):t("barber");
+  return "<button class='conv' data-conv='"+esc(g.key)+"'>"+
+   "<span class='ava'>"+esc(name.trim().charAt(0).toUpperCase()||"E")+"</span>"+
+   "<span style='min-width:0'><b>"+esc(name)+"</b><small>"+
+   esc(g.last?g.last.text:(g.booking?fmtDate(g.booking.date)+" "+g.booking.time:""))+"</small></span>"+
+   "<span class='when'>"+(g.last?esc(fmtWhen(g.last.created||Date.now())):"")+"</span></button>";
+ }).join("");
+ $$("#msgBody [data-conv]").forEach(b=>b.onclick=()=>{S.convKey=b.dataset.conv;renderCustConvs()});
+}
+function openConv(bookingId,shopId){S.convKey=bookingId;renderCustConvs()}
+function renderThread(body,g,isBarber){
+ const title=isBarber?(g.booking?(g.booking.name||g.phone||t("customer")):(g.phone||t("customer")))
+  :(()=>{const sh=S.shops.find(s=>s.id===g.shopId);return sh?locName(sh.name):t("barber")})();
+ body.innerHTML="<button class='backlink' id='thBack'>"+icon("chev","sm")+esc(t("back"))+"</button>"+
+  "<h2 class='page' style='margin-bottom:2px'>"+esc(title)+"</h2>"+
+  (g.booking?"<p class='sub'>"+esc(fmtDate(g.booking.date))+" · "+esc(g.booking.time)+" · "+esc(g.booking.serviceName||"")+"</p>":"<p class='sub'></p>")+
+  threadHTML(g,isBarber?"barber":"customer")+
+  "<div class='composer'><div class='inp'>"+icon("message")+
+  "<input id='msgInp' placeholder='"+esc(t("msgPh"))+"'></div>"+
+  "<button class='sendbtn' id='msgSend' aria-label='"+esc(t("sendReq"))+"'>"+icon("send")+"</button></div>";
+ $("#thBack").onclick=()=>{S.convKey=null;isBarber?renderBarberConvs():renderCustConvs()};
+ const send=async()=>{
+  const inp=$("#msgInp"),text=inp.value.trim();if(!text)return;
+  inp.value="";
+  try{
+   const d=await api("/messages",{method:"POST",auth:isBarber,body:{
+    bookingId:g.bookingId,shopId:g.shopId,
+    phone:isBarber?(g.phone||""):S.cust.phone,
+    from:isBarber?"barber":"customer",text}});
+   S.msgs.push(d.message);
+   isBarber?renderBarberConvs():renderCustConvs();
+  }catch(e){toast(t("connErr"));inp.value=text}
+ };
+ $("#msgSend").onclick=send;
+ $("#msgInp").addEventListener("keydown",e=>{if(e.key==="Enter")send()});
+ window.scrollTo(0,document.body.scrollHeight);
+}
+
+/* ---------- müşteri profil ---------- */
+function custProfile(){
+ const m=$("#main");
+ const name=(S.cust&&S.cust.name)||t("guestUser");
+ m.innerHTML="<h2 class='page'>"+esc(t("profile"))+"</h2><p class='sub'>EasyBarber</p>"+
+  "<div class='profhead'><span class='ava'>"+esc(name.trim().charAt(0).toUpperCase()||"E")+"</span>"+
+  "<div><h2>"+esc(name)+"</h2><p>"+esc(S.cust?S.cust.phone:"")+"</p></div></div>"+
+  "<div class='menu'>"+
+  mrow("globe",t("language"),langName(lang),"lang")+
+  "<button class='mrow' id='pNotif'><span class='mic'>"+icon("bell")+"</span>"+
+   "<span>"+esc(t("notifications"))+"<small>"+esc(t("notifD"))+"</small></span>"+
+   "<span class='end'><span class='switch "+(S.notif?"on":"")+"'></span></span></button>"+
+  mrow("heart",t("favorites"),S.favs.length+"","favs")+
+  mrow("help",t("help"),"","help")+
+  mrow("shield",t("privacy"),"","privacy")+
+  "</div><div class='menu'>"+
+  mrow("switch",t("switchRole"),"","switch")+
+  mrow("trash",t("deleteData"),"","delete",true)+
+  mrow("logout",t("logout"),"","logout",true)+
+  "</div>";
+ $("#pNotif").onclick=()=>{S.notif=!S.notif;store.set("notif",S.notif);custProfile()};
+ $$("#main [data-act]").forEach(b=>b.onclick=()=>{
+  const a=b.dataset.act;
+  if(a==="lang")langPicker();
+  else if(a==="help")infoBox(t("helpT"),t("helpBody"));
+  else if(a==="privacy")infoBox(t("privacyT"),t("privacyBody"));
+  else if(a==="switch")switchRole();
+  else if(a==="favs"){S.filter="favs";custView("home")}
+  else if(a==="delete")confirmBox(t("deleteData"),t("deleteConfirm"),t("deleteYes"),()=>{
+    ["cust","favs","seenMsgs"].forEach(k=>store.del(k));
+    S.cust=null;S.favs=[];showPick()},true);
+  else if(a==="logout"){S.cust=null;store.del("cust");showPick()}
+ });
+}
+function mrow(ic,label,sub,act,danger){
+ return "<button class='mrow "+(danger?"danger":"")+"' data-act='"+act+"'>"+
+  "<span class='mic'>"+icon(ic)+"</span><span>"+esc(label)+
+  (sub&&act!=="lang"&&act!=="favs"?"<small>"+esc(sub)+"</small>":"")+"</span>"+
+  "<span class='end'>"+(act==="lang"||act==="favs"?esc(sub):"")+icon("chev","sm chev")+"</span></button>";
+}
+
+/* ================= BERBER ================= */
+let barbTab="login";
+async function showBarberAuth(){
+ $("#stage").innerHTML="<div class='center-wrap'><div style='width:100%;max-width:470px'>"+
+  "<button class='backlink' id='bBack'>"+icon("chev","sm")+esc(t("back"))+"</button>"+
+  "<div class='auth-card'><div class='badge'>"+icon("scissors","lg")+"</div>"+
+  "<h2>"+esc(barbTab==="login"?t("barberLogin"):t("newShopT"))+"</h2>"+
+  "<p class='sub2'>"+esc(barbTab==="login"?t("barberLoginD"):t("newShopD"))+"</p>"+
+  "<div class='tabs'><button data-btab='login' class='"+(barbTab==="login"?"on":"")+"'>"+esc(t("login"))+"</button>"+
+  "<button data-btab='register' class='"+(barbTab==="register"?"on":"")+"'>"+esc(t("createShopTab"))+"</button></div>"+
+  "<div id='bForm'><div class='skel' style='height:120px'></div></div>"+
+  "</div></div></div>";
+ $("#bBack").onclick=showPick;
+ $$("#stage [data-btab]").forEach(b=>b.onclick=()=>{barbTab=b.dataset.btab;showBarberAuth()});
+ if(barbTab==="login"){
+  try{await loadShops()}catch(e){$("#bForm").innerHTML=errCard("showBarberAuth()");return}
+  const f=$("#bForm");if(!f)return;
+  f.innerHTML="<div class='field'><label>"+esc(t("chooseShop"))+"</label><div class='inp'>"+icon("shop")+
+   "<select id='bShop'>"+S.shops.map(s=>"<option value='"+esc(s.id)+"'>"+esc(locName(s.name))+
+    (s.district?" · "+esc(s.district):"")+"</option>").join("")+"</select></div></div>"+
+   "<div class='field'><label>"+esc(t("shopPassword"))+"</label><div class='inp'>"+icon("lock")+
+   "<input id='bPass' type='password' autocomplete='current-password'></div></div>"+
+   "<button class='btn navy block' id='bGo'>"+icon("lock","sm")+esc(t("enterPanel"))+"</button>";
+  const go=async()=>{
+   const shopId=$("#bShop").value,password=$("#bPass").value;
+   if(!shopId||!password){toast(t("fillAll"));return}
+   const btn=$("#bGo");btn.disabled=true;
+   try{
+    const d=await api("/barber/login",{method:"POST",body:{shopId,password}});
+    S.token=d.token;S.myShop=d.shop;
+    store.set("token",S.token);store.set("myShop",S.myShop);
+    showBarber("panel");
+   }catch(e){btn.disabled=false;toast(e.status===401?t("wrongPass"):t("connErr"))}
+  };
+  $("#bGo").onclick=go;
+  $("#bPass").addEventListener("keydown",e=>{if(e.key==="Enter")go()});
+ }else{
+  const f=$("#bForm");if(!f)return;
+  f.innerHTML=
+   "<div class='field'><label>"+esc(t("shopName"))+" *</label><div class='inp'>"+icon("shop")+"<input id='rName'></div></div>"+
+   "<div class='two'><div class='field'><label>"+esc(t("city"))+"</label><div class='inp'>"+icon("pin")+"<input id='rCity'></div></div>"+
+   "<div class='field'><label>"+esc(t("district"))+"</label><div class='inp'>"+icon("pin")+"<input id='rDist'></div></div></div>"+
+   "<div class='field'><label>"+esc(t("phone"))+" *</label><div class='inp'>"+icon("phone")+"<input id='rPhone' type='tel' inputmode='tel'></div></div>"+
+   "<div class='two'><div class='field'><label>"+esc(t("openT"))+"</label><div class='inp'>"+icon("clock")+"<input id='rOpen' type='time' value='09:00'></div></div>"+
+   "<div class='field'><label>"+esc(t("closeT"))+"</label><div class='inp'>"+icon("clock")+"<input id='rClose' type='time' value='20:00'></div></div></div>"+
+   "<div class='field'><label>"+esc(t("shopPassword"))+" *</label><div class='inp'>"+icon("lock")+"<input id='rPass' type='password' autocomplete='new-password'></div></div>"+
+   "<button class='btn gold block' id='rGo'>"+icon("plus","sm")+esc(t("createShop"))+"</button>";
+  $("#rGo").onclick=async()=>{
+   const name=$("#rName").value.trim(),phone=cleanPhone($("#rPhone").value),password=$("#rPass").value;
+   if(!name||!validPhone(phone)||!password){toast(t("fillAll"));return}
+   const btn=$("#rGo");btn.disabled=true;
+   try{
+    const d=await api("/barber/register",{method:"POST",body:{
+     name:{tr:name,en:name,ar:name},phone,password,
+     city:$("#rCity").value.trim(),district:$("#rDist").value.trim(),
+     open:$("#rOpen").value||"09:00",close:$("#rClose").value||"20:00",
+     slot:30,chairs:1,staff:1,lat:41.0082,lng:28.9784}});
+    S.token=d.token;S.myShop=d.shop;
+    store.set("token",S.token);store.set("myShop",S.myShop);
+    toast(t("saved"));showBarber("panel");
+   }catch(e){btn.disabled=false;toast(t("connErr"))}
+  };
+ }
+}
+function showBarber(view){
+ view=view||"panel";
+ $("#stage").innerHTML=shellHTML(t("barber"),
+  [["panel","chart","panel"],["calendar","calendar","calendar"],["services","scissors","services"],
+   ["messages","message","messages"],["profile","user","profile"]]);
+ bindShell(v=>barberView(v));
+ barberView(view);
+ refreshBarberBadges();
+}
+async function loadBarberData(){
+ const[sh,bk]=await Promise.all([api("/barber/shop",{auth:true}),api("/barber/bookings",{auth:true})]);
+ S.myShop=sh.shop;store.set("myShop",S.myShop);
+ S.barberBookings=(bk.bookings||[]).slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+}
+async function refreshBarberBadges(){
+ try{await loadBarberData();
+  setBadge("panel",S.barberBookings.filter(b=>b.status==="pending").length);
+ }catch(e){if(e.status===401)barberLogout()}
+ try{const d=await api("/messages",{auth:true});S.msgs=d.messages||[];
+  const seen=store.get("seenMsgsB",0);
+  setBadge("messages",S.msgs.filter(m=>m.from==="customer"&&(m.created||0)>seen).length);
+ }catch(e){}
+}
+function barberLogout(){S.token="";S.myShop=null;store.del("token");store.del("myShop");showPick()}
+function barberView(v){
+ setNav(v);S.convKey=null;
+ if(v==="panel")barberPanel();
+ else if(v==="calendar")barberCalendar();
+ else if(v==="services")barberServices();
+ else if(v==="messages")barberMessages();
+ else if(v==="profile")barberProfile();
+ window.scrollTo(0,0);
+}
+function bookingCard(b,acts){
+ return "<div class='reqcard'><div class='top'><span class='ric'>"+icon("user")+"</span>"+
+  "<div><h3>"+esc(b.name||t("customer"))+"</h3>"+
+  "<small style='color:var(--mut);font-weight:650'>"+esc(b.serviceName||"")+"</small></div>"+
+  stBadge(b.status)+"</div>"+
+  "<div class='reqmeta'><span>"+icon("calendar","sm")+esc(fmtDate(b.date))+"</span>"+
+  "<span>"+icon("clock","sm")+esc(b.time)+"</span>"+
+  (b.price?"<span>"+icon("wallet","sm")+"₺"+esc(b.price)+"</span>":"")+
+  (b.phone?"<span>"+icon("phone","sm")+"<a href='tel:"+esc(b.phone)+"'>"+esc(b.phone)+"</a></span>":"")+"</div>"+
+  (acts?"<div class='reqacts'>"+acts+"</div>":"")+"</div>";
+}
+function actBtns(b){
+ if(b.status==="pending")
+  return "<button class='btn okb sm' data-act2='approve' data-id='"+esc(b.id)+"'>"+icon("check","sm")+esc(t("approve"))+"</button>"+
+         "<button class='btn danger sm' data-act2='reject' data-id='"+esc(b.id)+"'>"+icon("x","sm")+esc(t("reject"))+"</button>"+
+         msgBtn(b);
+ if(b.status==="confirmed")
+  return "<button class='btn pri sm' data-act2='complete' data-id='"+esc(b.id)+"'>"+icon("check","sm")+esc(t("complete"))+"</button>"+
+         "<button class='btn ghost sm' data-act2='no-show' data-id='"+esc(b.id)+"'>"+icon("x","sm")+esc(t("noShow"))+"</button>"+
+         msgBtn(b);
+ return msgBtn(b);
+}
+function msgBtn(b){return "<button class='btn ghost sm' data-bmsg='"+esc(b.id)+"'>"+icon("message","sm")+esc(t("messages"))+"</button>"}
+function bindBookingActs(root,refresh){
+ $$(root+" [data-act2]").forEach(btn=>btn.onclick=async()=>{
+  btn.disabled=true;
+  try{
+   await api("/bookings/"+encodeURIComponent(btn.dataset.id)+"/"+btn.dataset.act2,
+    {method:"POST",auth:true,body:{}});
+   toast({approve:t("approved"),reject:t("rejected"),complete:t("completed"),"no-show":t("noShowDone")}[btn.dataset.act2]);
+   await loadBarberData();refresh();refreshBarberBadges();
+  }catch(e){btn.disabled=false;toast(t("connErr"))}
+ });
+ $$(root+" [data-bmsg]").forEach(btn=>btn.onclick=()=>{barberView("messages");
+  setTimeout(()=>{S.convKey=btn.dataset.bmsg;renderBarberConvs()},60)});
+}
+
+/* ---------- panel ---------- */
+async function barberPanel(){
+ const m=$("#main");
+ m.innerHTML="<h2 class='page'>"+esc(S.myShop?locName(S.myShop.name):t("panel"))+"</h2>"+
+  "<p class='sub'>"+esc(fmtDate(todayStr()))+"</p><div id='panelBody'><div class='skel'></div><div class='skel'></div></div>";
+ try{await loadBarberData();await loadShops()}catch(e){
+  if(e.status===401)return barberLogout();
+  const b=$("#panelBody");if(b)b.innerHTML=errCard("barberPanel()");return}
+ const body=$("#panelBody");if(!body)return;
+ const td=todayStr();
+ const pending=S.barberBookings.filter(b=>b.status==="pending");
+ const todays=S.barberBookings.filter(b=>b.date===td&&b.status!=="cancelled"&&b.status!=="rejected");
+ const weekAgo=dstr(new Date(Date.now()-6*864e5));
+ const rev=S.barberBookings.filter(b=>b.date>=weekAgo&&b.date<=td&&
+   (b.status==="completed"||b.status==="confirmed")).reduce((a,b)=>a+(+b.price||0),0);
+ const r=S.myShop?shopRating(S.myShop.id):null;
+ body.innerHTML=
+  "<div class='stats'>"+
+  statCard("s1","bell",pending.length,t("pendingReq"))+
+  statCard("s2","calendar",todays.length,t("today"))+
+  statCard("s3","wallet","₺"+rev,t("weekRev"))+
+  statCard("s4","star",r?r.avg:"—",t("ratingLbl"))+
+  "</div>"+
+  "<h3 class='sec'>"+icon("bell")+esc(t("newRequests"))+(pending.length?" ("+pending.length+")":"")+"</h3>"+
+  (pending.length?pending.map(b=>bookingCard(b,actBtns(b))).join("")
+   :"<div class='card empty' style='padding:26px'><b>"+esc(t("noPending"))+"</b></div>")+
+  "<h3 class='sec'>"+icon("calendar")+esc(t("todayList"))+"</h3>"+
+  (todays.length?todays.map(b=>bookingCard(b,actBtns(b))).join("")
+   :"<div class='card empty' style='padding:26px'><b>"+esc(t("noToday"))+"</b></div>")+
+  "<button class='fab' id='walkinFab'>"+icon("plus")+esc(t("walkin"))+"</button>";
+ bindBookingActs("#panelBody",barberPanel);
+ $("#walkinFab").onclick=walkinForm;
+ refreshBarberBadges();
+}
+function statCard(cls,ic,val,lbl){
+ return "<div class='stat "+cls+"'><span class='sic'>"+icon(ic)+"</span><b>"+esc(val)+"</b><small>"+esc(lbl)+"</small></div>";
+}
+function walkinForm(){
+ const sh=S.myShop;if(!sh)return;
+ modal("<h3>"+esc(t("walkin"))+"</h3>"+
+  "<div class='field'><label>"+esc(t("customerName"))+" *</label><div class='inp'>"+icon("user")+"<input id='wName'></div></div>"+
+  "<div class='field'><label>"+esc(t("phone"))+"</label><div class='inp'>"+icon("phone")+"<input id='wPhone' type='tel' inputmode='tel'></div></div>"+
+  "<div class='field'><label>"+esc(t("service"))+"</label><div class='inp'>"+icon("scissors")+
+  "<select id='wSvc'>"+(sh.services||[]).map(s=>"<option value='"+esc(s.id)+"'>"+esc(locName(s.name))+" · ₺"+esc(s.price)+"</option>").join("")+"</select></div></div>"+
+  "<div class='two'><div class='field'><label>"+esc(t("date"))+"</label><div class='inp'>"+icon("calendar")+
+  "<input id='wDate' type='date' value='"+todayStr()+"'></div></div>"+
+  "<div class='field'><label>"+esc(t("time"))+"</label><div class='inp'>"+icon("clock")+
+  "<input id='wTime' type='time' value='"+pad(new Date().getHours())+":00'></div></div></div>"+
+  "<button class='btn gold block' id='wGo'>"+icon("plus","sm")+esc(t("save"))+"</button>");
+ $("#wGo").onclick=async()=>{
+  const name=$("#wName").value.trim();
+  if(!name){toast(t("fillAll"));return}
+  const svc=(sh.services||[]).find(s=>s.id===$("#wSvc").value)||{};
+  try{
+   await api("/barber/bookings",{method:"POST",auth:true,body:{
+    name,phone:cleanPhone($("#wPhone").value),
+    serviceId:svc.id||"",serviceName:locName(svc.name),
+    price:+svc.price||0,dur:+svc.dur||30,
+    date:$("#wDate").value||todayStr(),time:$("#wTime").value||"12:00",status:"confirmed"}});
+   closeModal();toast(t("walkinAdded"));
+   await loadBarberData();barberPanel();
+  }catch(e){toast(e.status===409?t("slotFull"):t("connErr"))}
+ };
+}
+
+/* ---------- takvim ---------- */
+async function barberCalendar(){
+ const m=$("#main");
+ if(!S.calDate)S.calDate=todayStr();
+ m.innerHTML="<h2 class='page'>"+esc(t("calendar"))+"</h2><p class='sub'>"+esc(t("allBookings"))+"</p>"+
+  "<div class='days' id='calDays'></div><div id='calBody'><div class='skel'></div></div>";
+ let html="";
+ for(let i=0;i<14;i++){
+  const d=new Date();d.setDate(d.getDate()+i);const ds=dstr(d);
+  html+="<button class='day "+(S.calDate===ds?"on":"")+"' data-cal='"+ds+"'>"+
+   "<small>"+esc(d.toLocaleDateString(lang,{weekday:"short"}))+"</small><b>"+d.getDate()+"</b>"+
+   "<span>"+esc(d.toLocaleDateString(lang,{month:"short"}))+"</span></button>";
+ }
+ $("#calDays").innerHTML=html;
+ $$("#calDays .day").forEach(b=>b.onclick=()=>{S.calDate=b.dataset.cal;barberCalendar()});
+ try{await loadBarberData()}catch(e){
+  if(e.status===401)return barberLogout();
+  const b=$("#calBody");if(b)b.innerHTML=errCard("barberCalendar()");return}
+ const body=$("#calBody");if(!body)return;
+ const list=S.barberBookings.filter(b=>b.date===S.calDate);
+ body.innerHTML="<h3 class='sec'>"+icon("calendar")+esc(fmtDate(S.calDate))+" ("+list.length+")</h3>"+
+  (list.length?list.map(b=>bookingCard(b,actBtns(b))).join("")
+   :"<div class='card empty'><div class='eic'>"+icon("calendar","lg")+"</div><b>"+esc(t("noToday"))+"</b></div>");
+ bindBookingActs("#calBody",barberCalendar);
+}
+
+/* ---------- hizmetler + dükkan ayarları ---------- */
+async function barberServices(){
+ const m=$("#main");
+ m.innerHTML="<h2 class='page'>"+esc(t("services"))+"</h2><p class='sub'>"+esc(S.myShop?locName(S.myShop.name):"")+"</p>"+
+  "<div id='svcBody'><div class='skel'></div><div class='skel'></div></div>";
+ try{await loadBarberData()}catch(e){
+  if(e.status===401)return barberLogout();
+  const b=$("#svcBody");if(b)b.innerHTML=errCard("barberServices()");return}
+ const body=$("#svcBody");if(!body)return;
+ const sh=S.myShop;
+ body.innerHTML=
+  "<h3 class='sec'>"+icon("scissors")+esc(t("services"))+"</h3>"+
+  (sh.services||[]).map((s,i)=>
+   "<div class='editrow'><span class='sic' style='width:46px;height:46px;flex:none;border-radius:14px;background:var(--infobg);color:var(--teal2);display:grid;place-items:center'>"+icon("scissors")+"</span>"+
+   "<span class='grow'><b>"+esc(locName(s.name))+"</b><small>"+esc(s.dur)+" "+esc(t("min"))+"</small></span>"+
+   "<span class='num'><label>"+esc(t("priceLbl"))+"</label><span class='inp'><input type='number' min='0' data-price='"+i+"' value='"+esc(s.price)+"'></span></span>"+
+   "<span class='num'><label>"+esc(t("durLbl"))+"</label><span class='inp'><input type='number' min='5' step='5' data-dur='"+i+"' value='"+esc(s.dur)+"'></span></span>"+
+   "<button class='iconbtn' data-delsvc='"+i+"' aria-label='"+esc(t("del"))+"' style='color:var(--bad)'>"+icon("trash","sm")+"</button></div>").join("")+
+  "<button class='btn pri block' id='svcSave'>"+icon("check","sm")+esc(t("save"))+"</button>"+
+  "<div class='card panelcard' style='margin-top:18px'><h3>"+icon("plus")+esc(t("addService"))+"</h3>"+
+  "<div class='field'><label>"+esc(t("svcName"))+"</label><div class='inp'>"+icon("tag")+"<input id='nsName'></div></div>"+
+  "<div class='two'><div class='field'><label>"+esc(t("priceLbl"))+"</label><div class='inp'>"+icon("wallet")+"<input id='nsPrice' type='number' min='0' value='200'></div></div>"+
+  "<div class='field'><label>"+esc(t("durLbl"))+"</label><div class='inp'>"+icon("clock")+"<input id='nsDur' type='number' min='5' step='5' value='30'></div></div></div>"+
+  "<button class='btn gold block' id='nsAdd'>"+icon("plus","sm")+esc(t("addService"))+"</button></div>"+
+  "<div class='card panelcard'><h3>"+icon("clock")+esc(t("workingHours"))+"</h3>"+
+  "<div class='three'>"+
+  "<div class='field'><label>"+esc(t("openT"))+"</label><div class='inp'><input id='hOpen' type='time' value='"+esc(sh.open||"09:00")+"'></div></div>"+
+  "<div class='field'><label>"+esc(t("closeT"))+"</label><div class='inp'><input id='hClose' type='time' value='"+esc(sh.close||"20:00")+"'></div></div>"+
+  "<div class='field'><label>"+esc(t("slotLbl"))+"</label><div class='inp'><input id='hSlot' type='number' min='10' step='5' value='"+esc(sh.slot||30)+"'></div></div></div>"+
+  "<button class='btn pri block' id='hSave'>"+icon("check","sm")+esc(t("save"))+"</button></div>"+
+  "<div class='card panelcard'><h3>"+icon("shop")+esc(t("shopInfo"))+"</h3>"+
+  "<div class='field'><label>"+esc(t("shopName"))+"</label><div class='inp'>"+icon("shop")+"<input id='siName' value='"+esc(locName(sh.name))+"'></div></div>"+
+  "<div class='two'><div class='field'><label>"+esc(t("city"))+"</label><div class='inp'>"+icon("pin")+"<input id='siCity' value='"+esc(sh.city||"")+"'></div></div>"+
+  "<div class='field'><label>"+esc(t("district"))+"</label><div class='inp'>"+icon("pin")+"<input id='siDist' value='"+esc(sh.district||"")+"'></div></div></div>"+
+  "<div class='field'><label>"+esc(t("phone"))+"</label><div class='inp'>"+icon("phone")+"<input id='siPhone' type='tel' value='"+esc(sh.phone||"")+"'></div></div>"+
+  "<div class='two'><div class='field'><label>"+esc(t("chairs"))+"</label><div class='inp'>"+icon("chair")+"<input id='siChairs' type='number' min='1' value='"+esc(sh.chairs||1)+"'></div></div>"+
+  "<div class='field'><label>"+esc(t("staff"))+"</label><div class='inp'>"+icon("users")+"<input id='siStaff' type='number' min='1' value='"+esc(sh.staff||1)+"'></div></div></div>"+
+  "<button class='btn pri block' id='siSave'>"+icon("check","sm")+esc(t("save"))+"</button></div>"+
+  "<div class='card panelcard'><h3>"+icon("lock")+esc(t("changePass"))+"</h3>"+
+  "<div class='field'><label>"+esc(t("newPass"))+"</label><div class='inp'>"+icon("lock")+"<input id='npPass' type='password' autocomplete='new-password'></div></div>"+
+  "<button class='btn navy block' id='npSave'>"+icon("lock","sm")+esc(t("changePass"))+"</button></div>";
+ const saveServices=async(list)=>{
+  const d=await api("/barber/services",{method:"PUT",auth:true,body:{services:list}});
+  S.myShop=d.shop;store.set("myShop",S.myShop);toast(t("saved"));barberServices();
+ };
+ $("#svcSave").onclick=async()=>{
+  const list=(sh.services||[]).map((s,i)=>Object.assign({},s,{
+   price:+document.querySelector("[data-price='"+i+"']").value||0,
+   dur:+document.querySelector("[data-dur='"+i+"']").value||30}));
+  try{await saveServices(list)}catch(e){toast(t("connErr"))}
+ };
+ $$("#svcBody [data-delsvc]").forEach(b=>b.onclick=async()=>{
+  const list=(sh.services||[]).filter((_,i)=>i!==+b.dataset.delsvc);
+  try{await saveServices(list)}catch(e){toast(t("connErr"))}
+ });
+ $("#nsAdd").onclick=async()=>{
+  const name=$("#nsName").value.trim();if(!name){toast(t("fillAll"));return}
+  const list=(sh.services||[]).concat([{id:"svc-"+Date.now().toString(36),
+   name:{tr:name,en:name,ar:name},price:+$("#nsPrice").value||0,dur:+$("#nsDur").value||30}]);
+  try{await saveServices(list)}catch(e){toast(t("connErr"))}
+ };
+ $("#hSave").onclick=async()=>{
+  try{const d=await api("/barber/hours",{method:"PUT",auth:true,body:{
+    open:$("#hOpen").value,close:$("#hClose").value,slot:+$("#hSlot").value||30}});
+   S.myShop=d.shop;store.set("myShop",S.myShop);toast(t("saved"));
+  }catch(e){toast(t("connErr"))}
+ };
+ $("#siSave").onclick=async()=>{
+  const name=$("#siName").value.trim();
+  try{const d=await api("/barber/shop",{method:"PUT",auth:true,body:{
+    name:{tr:name,en:name,ar:name},city:$("#siCity").value.trim(),district:$("#siDist").value.trim(),
+    phone:cleanPhone($("#siPhone").value),chairs:+$("#siChairs").value||1,staff:+$("#siStaff").value||1}});
+   S.myShop=d.shop;store.set("myShop",S.myShop);toast(t("saved"));
+  }catch(e){toast(t("connErr"))}
+ };
+ $("#npSave").onclick=async()=>{
+  const pw=$("#npPass").value;if(!pw){toast(t("fillAll"));return}
+  try{await api("/barber/shop",{method:"PUT",auth:true,body:{password:pw}});
+   $("#npPass").value="";toast(t("saved"));
+  }catch(e){toast(t("connErr"))}
+ };
+}
+
+/* ---------- berber mesajlar ---------- */
+async function barberMessages(){
+ const m=$("#main");
+ m.innerHTML="<h2 class='page'>"+esc(t("messages"))+"</h2><p class='sub'>"+esc(S.myShop?locName(S.myShop.name):"")+"</p>"+
+  "<div id='msgBody'><div class='skel'></div></div>";
+ const load=async()=>{
+  try{await loadBarberData();
+   const d=await api("/messages",{auth:true});S.msgs=d.messages||[];
+  }catch(e){if(e.status===401)return barberLogout();
+   const b=$("#msgBody");if(b)b.innerHTML=errCard("barberMessages()");return}
+  store.set("seenMsgsB",Date.now());setBadge("messages",0);
+  renderBarberConvs();
+ };
+ await load();
+ startMsgPoll(load);
+}
+function renderBarberConvs(){
+ const body=$("#msgBody");if(!body||S.view!=="messages")return;
+ const groups=convGroups(S.msgs,S.barberBookings,true);
+ if(S.convKey){
+  const g=groups.find(x=>x.key===S.convKey);
+  if(g){renderThread(body,g,true);return}
+  S.convKey=null;
+ }
+ if(!groups.length){
+  body.innerHTML="<div class='card empty'><div class='eic'>"+icon("message","lg")+"</div>"+
+   "<b>"+esc(t("noMessages"))+"</b><p>"+esc(t("noMessagesD"))+"</p></div>";return;
+ }
+ body.innerHTML=groups.map(g=>{
+  const name=g.booking?(g.booking.name||g.phone||t("customer")):(g.phone||t("customer"));
+  return "<button class='conv' data-conv='"+esc(g.key)+"'>"+
+   "<span class='ava'>"+esc(name.trim().charAt(0).toUpperCase()||"E")+"</span>"+
+   "<span style='min-width:0'><b>"+esc(name)+"</b><small>"+
+   esc(g.last?g.last.text:(g.booking?fmtDate(g.booking.date)+" "+g.booking.time:""))+"</small></span>"+
+   "<span class='when'>"+(g.last?esc(fmtWhen(g.last.created||Date.now())):"")+"</span></button>";
+ }).join("");
+ $$("#msgBody [data-conv]").forEach(b=>b.onclick=()=>{S.convKey=b.dataset.conv;renderBarberConvs()});
+}
+
+/* ---------- berber profil ---------- */
+function barberProfile(){
+ const m=$("#main");const sh=S.myShop||{};
+ const name=locName(sh.name)||t("barber");
+ m.innerHTML="<h2 class='page'>"+esc(t("profile"))+"</h2><p class='sub'>EasyBarber</p>"+
+  "<div class='profhead'><span class='ava'>"+esc(name.trim().charAt(0).toUpperCase()||"E")+"</span>"+
+  "<div><h2>"+esc(name)+"</h2><p>"+esc([sh.district,sh.city].filter(Boolean).join(", "))+
+  (sh.phone?" · "+esc(sh.phone):"")+"</p></div></div>"+
+  "<div class='menu'>"+
+  mrow("globe",t("language"),langName(lang),"lang")+
+  mrow("shop",t("shopInfo"),"","shop")+
+  mrow("help",t("help"),"","help")+
+  mrow("shield",t("privacy"),"","privacy")+
+  "</div><div class='menu'>"+
+  mrow("switch",t("switchRole"),"","switch")+
+  mrow("logout",t("logout"),"","logout",true)+
+  "</div>";
+ $$("#main [data-act]").forEach(b=>b.onclick=()=>{
+  const a=b.dataset.act;
+  if(a==="lang")langPicker();
+  else if(a==="shop")barberView("services");
+  else if(a==="help")infoBox(t("helpT"),t("helpBody"));
+  else if(a==="privacy")infoBox(t("privacyT"),t("privacyBody"));
+  else if(a==="switch")switchRole();
+  else if(a==="logout")barberLogout();
+ });
+}
+
+/* ---------- başlat ---------- */
+applyLang();
+setTimeout(()=>{
+ $("#splash").classList.add("off");
+ setTimeout(()=>$("#splash").remove(),500);
+ showPick();
+},1400);
+</script>
+</body>
+</html>
