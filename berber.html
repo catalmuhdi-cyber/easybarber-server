@@ -397,6 +397,20 @@ nav#nav .bdg{position:absolute;top:4px;inset-inline-end:10px;background:#e74c3c;
  .ob-art{height:300px}
 }
 @media(min-width:1150px){.grid{grid-template-columns:repeat(3,1fr)}}
+
+/* ===== fix v2027-01-02d: form overflow + clean language pill ===== */
+.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.three{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
+.two>*,.three>*,.field{min-width:0}
+.inp{min-width:0;max-width:100%;width:100%}
+.inp input,.inp select{flex:1 1 auto;width:100%;min-width:0;max-width:100%}
+input,select,textarea{max-width:100%}
+.auth-card{max-width:min(470px,100%)}
+.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.langs{background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 6px 20px rgba(11,34,57,.12)}
+.langs button{background:transparent;border:0;box-shadow:none}
+body:has(#shell.on) .langs{display:none}
+@media(min-width:768px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.svclist{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <script>
 "use strict";
@@ -1587,6 +1601,9 @@ setTimeout(()=>{
  setTimeout(()=>$("#splash").remove(),500);
  showPick();
 },1400);
+</script>
+<script>/* fix v2027-01-02d fallback: hide fixed language pill inside app shell (top bar has its own language button), so no buttons peek out behind it */
+(function(){function f(){var l=document.getElementById('langs');if(l)l.style.display=document.querySelector('#shell.on')?'none':''}new MutationObserver(f).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});f()})();
 </script>
 </body>
 </html>

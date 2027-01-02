@@ -431,6 +431,23 @@ img,svg,video{max-width:100%}
   #app{max-width:1180px!important}
   .tabbar,.tabbar.app{inset-inline-start:max(16px,calc(50% - 574px))!important}
 }
+
+/* ===== fix v2027-01-02d: form overflow + clean language pill ===== */
+.fgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.fgrid>*,.field{min-width:0}
+input.inp,select.inp,textarea.inp{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+.slots{grid-template-columns:repeat(4,minmax(0,1fr))}
+.statgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.days{grid-template-columns:repeat(7,minmax(0,1fr))}
+.langchips{grid-template-columns:repeat(3,minmax(0,1fr))}
+.langchips>*{min-width:0}
+.langs{display:flex;gap:2px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:3px;box-shadow:none}
+.langs button{background:transparent;border:0;box-shadow:none;border-radius:999px;color:#fff;padding:6px 11px}
+.langs button.on{background:linear-gradient(135deg,var(--gold2),var(--gold));border:0;color:var(--navy)}
+@media(max-width:420px){.langs button{padding:6px 8px}}
+@media(min-width:640px){.slots{grid-template-columns:repeat(6,minmax(0,1fr))}.statgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:768px){.fgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.langchips{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:380px){.fgrid{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -443,9 +460,7 @@ img,svg,video{max-width:100%}
    EasyBarber MÜŞTERİ — SUNUCU BAĞLANTI YERİ / SERVER CONNECTION
    ------------------------------------------------------------
    Uygulama ilk açılışta aşağıdaki sunucuya otomatik bağlanır.
-   Profil ekranından sunucu adresi değiştirilebilir; adres boş veya
-   yanlışsa uygulama sessizce bu cihazda çalışmaz, aşağıdaki
-   varsayılan sunucuya geri döner.
+   Sunucu adresi sabittir; kullanıcıya gösterilmez.
    Beklenen uçlar: GET /shops · POST /bookings
    GET /customers/me/bookings · POST /bookings/:id/cancel
    GET /messages · POST /messages
@@ -465,14 +480,7 @@ function normalizeApiBase(v){
   if(u.hostname==="easybarber-server.onrender.com")path="";
   return u.protocol+"//"+u.host+path;
  }catch(e){return ""}}
-function apiBase(){
- try{var v=localStorage.getItem("easybarber_api_base_url");
-  if(v!==null){var n=normalizeApiBase(v);
-   if(n){if(n!==v){try{localStorage.setItem("easybarber_api_base_url",n)}catch(e){}}return n}
-   /* empty/wrong saved address: heal it — never silently local-only */
-   try{localStorage.removeItem("easybarber_api_base_url")}catch(e){}}
- }catch(e){}
- return EASYBARBER_API_BASE_URL}
+function apiBase(){return EASYBARBER_API_BASE_URL}
 function apiOn(){return !!apiBase()}
 /* Free Render servers sleep when idle and take ~50s to wake. A slow request is
    NOT an error: show "server waking" after 2.5s, wait up to 60s, retry once,
@@ -921,9 +929,9 @@ Object.assign(L.tr,{mapTitle:"Harita",mapNote:"Haritayı sürükleyebilir, + / �
 Object.assign(L.en,{mapTitle:"Map",mapNote:"Drag the map, use + / − to zoom. Tap a barber and the map moves to that shop.",locateMe:"Find my location",locating:"Locating…",locError:"Location unavailable; showing the barbers on the map.",youHere:"You are here",away:"away",showOnMap:"Show on map",stepInfo:"Your details",stepLoc:"Your location",stepPhone:"Your phone",feat1:"See nearby barbers on the map",feat2:"See busy times, book instantly",feat3:"Message your barber in the app",hello:"Hello",openCount:"open now",shopCount:"barbers",north:"N"});
 Object.assign(L.ar,{mapTitle:"الخريطة",mapNote:"اسحب الخريطة واستخدم + / − للتكبير. اضغط على حلاق لتنتقل الخريطة إلى محله.",locateMe:"تحديد موقعي",locating:"جارٍ تحديد الموقع…",locError:"تعذر تحديد الموقع؛ يظهر الحلاقون على الخريطة.",youHere:"أنت هنا",away:"بعيد",showOnMap:"عرض على الخريطة",stepInfo:"بياناتك",stepLoc:"موقعك",stepPhone:"هاتفك",feat1:"شاهد الحلاقين القريبين على الخريطة",feat2:"شاهد الأوقات الممتلئة واحجز فورًا",feat3:"راسل حلاقك داخل التطبيق",hello:"مرحبًا",openCount:"مفتوح الآن",shopCount:"حلاق",north:"ش"});
 
-Object.assign(L.tr,{skip:"Atla",next:"İleri",getStarted:"Başla",register:"Kayıt Ol",guest:"Misafir olarak devam et",forgot:"Şifremi unuttum",or:"veya",slide1t:"Yakındaki berberleri bul",slide1d:"Haritada berberleri, mesafeyi ve yol tarifini gör. Sana en yakın dükkânı saniyeler içinde seç.",slide2t:"Koltuğun boş saatine randevu al",slide2d:"Dolu saatler kapalı görünür; hizmeti, günü ve saati seç, talebin berbere anında gitsin.",slide3t:"Berberle uygulama içinde mesajlaş",slide3d:"Onay, iptal ve hatırlatmalar mesaj olarak gelir. Telefon numaran berberin sana ulaşması için zorunludur.",createAccount:"Hesabını oluştur",welcomeBack:"Tekrar hoş geldin",loginSub:"Telefonun ve şifrenle giriş yap",registerSub:"Bir dakika sürmez; telefon zorunludur",passShort:"Şifre en az 4 karakter olmalı",userNotFound:"Bu telefonla hesap bulunamadı. Kayıt ol veya misafir devam et.",resetNote:"Şifren bu cihazda saklanır; SMS gönderilmez. Telefonunu ve yeni şifreni yazarak sıfırlayabilirsin.",resetDone:"Şifren yenilendi, giriş yapabilirsin",notifications:"Bildirimler",noNotif:"Yeni bildirimin yok",settings:"Ayarlar",language:"Dil",notifPref:"Bildirimler",newShop:"Yeni berber dükkânı ekle",shopAdded:"Dükkânın listeye eklendi",close:"Kapat",catHair:"Saç",catBeard:"Sakal",catKids:"Çocuk",bookNow:"Randevu",refreshing:"Yenileniyor…",guestLbl:"Misafir",account:"Hesabım",helpText:"1) Berberi seç. 2) Hizmet, gün ve boş bir saat seç. 3) Talebi gönder; berber onaylayınca mesaj gelir. Taleplerim ve Mesajlar bölümlerinden takip edebilirsin.",privacyText:"Bilgilerin bu cihazda saklanır. Profil bölümünden sunucu adresi bağlarsan randevuların o sunucuya gönderilir. Verilerini Profil bölümünden silebilirsin.",showPass:"Şifreyi göster",chairsLbl:"Koltuk sayısı"});
-Object.assign(L.en,{skip:"Skip",next:"Next",getStarted:"Get Started",register:"Sign Up",guest:"Continue as guest",forgot:"Forgot password",or:"or",slide1t:"Find barbers near you",slide1d:"See barbers, distance and directions on the map. Pick the shop closest to you in seconds.",slide2t:"Book a free chair time",slide2d:"Busy times are shown as full; choose service, day and time and your request reaches the barber instantly.",slide3t:"Message your barber in the app",slide3d:"Approvals, cancellations and reminders arrive as messages. Your phone number is required so the barber can reach you.",createAccount:"Create your account",welcomeBack:"Welcome back",loginSub:"Log in with your phone and password",registerSub:"Takes a minute; phone is required",passShort:"Password must be at least 4 characters",userNotFound:"No account found with this phone. Sign up or continue as guest.",resetNote:"Your password is stored on this device; no SMS is sent. Enter your phone and a new password to reset it.",resetDone:"Password updated, you can log in",notifications:"Notifications",noNotif:"No new notifications",settings:"Settings",language:"Language",notifPref:"Notifications",newShop:"Add a new barber shop",shopAdded:"Your shop was added to the list",close:"Close",catHair:"Hair",catBeard:"Beard",catKids:"Kids",bookNow:"Book",refreshing:"Refreshing…",guestLbl:"Guest",account:"My Account",helpText:"1) Pick a barber. 2) Choose a service, day and a free time. 3) Send the request; you get a message when the barber approves. Track it in My Requests and Messages.",privacyText:"Your details are stored on this device. If you connect a server address in Profile, your bookings are sent to that server. You can delete your data in Profile.",showPass:"Show password",chairsLbl:"Chairs"});
-Object.assign(L.ar,{skip:"تخطي",next:"التالي",getStarted:"ابدأ",register:"إنشاء حساب",guest:"المتابعة كضيف",forgot:"نسيت كلمة المرور",or:"أو",slide1t:"ابحث عن حلاقين قريبين",slide1d:"شاهد الحلاقين والمسافة والاتجاهات على الخريطة. اختر أقرب محل إليك في ثوانٍ.",slide2t:"احجز وقت كرسي فارغ",slide2d:"تظهر الأوقات الممتلئة مغلقة؛ اختر الخدمة واليوم والوقت ويصل طلبك إلى الحلاق فورًا.",slide3t:"راسل حلاقك داخل التطبيق",slide3d:"تصل الموافقات والإلغاءات والتذكيرات كرسائل. رقم هاتفك إلزامي ليتمكن الحلاق من الوصول إليك.",createAccount:"أنشئ حسابك",welcomeBack:"أهلًا بعودتك",loginSub:"سجل الدخول برقم هاتفك وكلمة المرور",registerSub:"يستغرق دقيقة؛ الهاتف إلزامي",passShort:"كلمة المرور 4 أحرف على الأقل",userNotFound:"لا يوجد حساب بهذا الرقم. أنشئ حسابًا أو تابع كضيف.",resetNote:"كلمة المرور محفوظة على هذا الجهاز؛ لا تُرسل رسالة SMS. أدخل هاتفك وكلمة مرور جديدة لإعادة التعيين.",resetDone:"تم تحديث كلمة المرور، يمكنك تسجيل الدخول",notifications:"الإشعارات",noNotif:"لا إشعارات جديدة",settings:"الإعدادات",language:"اللغة",notifPref:"الإشعارات",newShop:"إضافة محل حلاقة جديد",shopAdded:"أُضيف محلك إلى القائمة",close:"إغلاق",catHair:"شعر",catBeard:"لحية",catKids:"أطفال",bookNow:"احجز",refreshing:"جارٍ التحديث…",guestLbl:"ضيف",account:"حسابي",helpText:"1) اختر حلاقًا. 2) اختر الخدمة واليوم ووقتًا فارغًا. 3) أرسل الطلب؛ تصلك رسالة عند موافقة الحلاق. تابع في طلباتي والرسائل.",privacyText:"بياناتك محفوظة على هذا الجهاز. إذا ربطت عنوان خادم في الملف الشخصي تُرسل حجوزاتك إلى ذلك الخادم. يمكنك حذف بياناتك من الملف الشخصي.",showPass:"إظهار كلمة المرور",chairsLbl:"عدد الكراسي"});
+Object.assign(L.tr,{skip:"Atla",next:"İleri",getStarted:"Başla",register:"Kayıt Ol",guest:"Misafir olarak devam et",forgot:"Şifremi unuttum",or:"veya",slide1t:"Yakındaki berberleri bul",slide1d:"Haritada berberleri, mesafeyi ve yol tarifini gör. Sana en yakın dükkânı saniyeler içinde seç.",slide2t:"Koltuğun boş saatine randevu al",slide2d:"Dolu saatler kapalı görünür; hizmeti, günü ve saati seç, talebin berbere anında gitsin.",slide3t:"Berberle uygulama içinde mesajlaş",slide3d:"Onay, iptal ve hatırlatmalar mesaj olarak gelir. Telefon numaran berberin sana ulaşması için zorunludur.",createAccount:"Hesabını oluştur",welcomeBack:"Tekrar hoş geldin",loginSub:"Telefonun ve şifrenle giriş yap",registerSub:"Bir dakika sürmez; telefon zorunludur",passShort:"Şifre en az 4 karakter olmalı",userNotFound:"Bu telefonla hesap bulunamadı. Kayıt ol veya misafir devam et.",resetNote:"Şifren bu cihazda saklanır; SMS gönderilmez. Telefonunu ve yeni şifreni yazarak sıfırlayabilirsin.",resetDone:"Şifren yenilendi, giriş yapabilirsin",notifications:"Bildirimler",noNotif:"Yeni bildirimin yok",settings:"Ayarlar",language:"Dil",notifPref:"Bildirimler",newShop:"Yeni berber dükkânı ekle",shopAdded:"Dükkânın listeye eklendi",close:"Kapat",catHair:"Saç",catBeard:"Sakal",catKids:"Çocuk",bookNow:"Randevu",refreshing:"Yenileniyor…",guestLbl:"Misafir",account:"Hesabım",helpText:"1) Berberi seç. 2) Hizmet, gün ve boş bir saat seç. 3) Talebi gönder; berber onaylayınca mesaj gelir. Taleplerim ve Mesajlar bölümlerinden takip edebilirsin.",privacyText:"Bilgilerin güvenli şekilde saklanır. Verilerini Profil bölümünden silebilirsin.",showPass:"Şifreyi göster",chairsLbl:"Koltuk sayısı"});
+Object.assign(L.en,{skip:"Skip",next:"Next",getStarted:"Get Started",register:"Sign Up",guest:"Continue as guest",forgot:"Forgot password",or:"or",slide1t:"Find barbers near you",slide1d:"See barbers, distance and directions on the map. Pick the shop closest to you in seconds.",slide2t:"Book a free chair time",slide2d:"Busy times are shown as full; choose service, day and time and your request reaches the barber instantly.",slide3t:"Message your barber in the app",slide3d:"Approvals, cancellations and reminders arrive as messages. Your phone number is required so the barber can reach you.",createAccount:"Create your account",welcomeBack:"Welcome back",loginSub:"Log in with your phone and password",registerSub:"Takes a minute; phone is required",passShort:"Password must be at least 4 characters",userNotFound:"No account found with this phone. Sign up or continue as guest.",resetNote:"Your password is stored on this device; no SMS is sent. Enter your phone and a new password to reset it.",resetDone:"Password updated, you can log in",notifications:"Notifications",noNotif:"No new notifications",settings:"Settings",language:"Language",notifPref:"Notifications",newShop:"Add a new barber shop",shopAdded:"Your shop was added to the list",close:"Close",catHair:"Hair",catBeard:"Beard",catKids:"Kids",bookNow:"Book",refreshing:"Refreshing…",guestLbl:"Guest",account:"My Account",helpText:"1) Pick a barber. 2) Choose a service, day and a free time. 3) Send the request; you get a message when the barber approves. Track it in My Requests and Messages.",privacyText:"Your details are stored securely. You can delete your data in Profile.",showPass:"Show password",chairsLbl:"Chairs"});
+Object.assign(L.ar,{skip:"تخطي",next:"التالي",getStarted:"ابدأ",register:"إنشاء حساب",guest:"المتابعة كضيف",forgot:"نسيت كلمة المرور",or:"أو",slide1t:"ابحث عن حلاقين قريبين",slide1d:"شاهد الحلاقين والمسافة والاتجاهات على الخريطة. اختر أقرب محل إليك في ثوانٍ.",slide2t:"احجز وقت كرسي فارغ",slide2d:"تظهر الأوقات الممتلئة مغلقة؛ اختر الخدمة واليوم والوقت ويصل طلبك إلى الحلاق فورًا.",slide3t:"راسل حلاقك داخل التطبيق",slide3d:"تصل الموافقات والإلغاءات والتذكيرات كرسائل. رقم هاتفك إلزامي ليتمكن الحلاق من الوصول إليك.",createAccount:"أنشئ حسابك",welcomeBack:"أهلًا بعودتك",loginSub:"سجل الدخول برقم هاتفك وكلمة المرور",registerSub:"يستغرق دقيقة؛ الهاتف إلزامي",passShort:"كلمة المرور 4 أحرف على الأقل",userNotFound:"لا يوجد حساب بهذا الرقم. أنشئ حسابًا أو تابع كضيف.",resetNote:"كلمة المرور محفوظة على هذا الجهاز؛ لا تُرسل رسالة SMS. أدخل هاتفك وكلمة مرور جديدة لإعادة التعيين.",resetDone:"تم تحديث كلمة المرور، يمكنك تسجيل الدخول",notifications:"الإشعارات",noNotif:"لا إشعارات جديدة",settings:"الإعدادات",language:"اللغة",notifPref:"الإشعارات",newShop:"إضافة محل حلاقة جديد",shopAdded:"أُضيف محلك إلى القائمة",close:"إغلاق",catHair:"شعر",catBeard:"لحية",catKids:"أطفال",bookNow:"احجز",refreshing:"جارٍ التحديث…",guestLbl:"ضيف",account:"حسابي",helpText:"1) اختر حلاقًا. 2) اختر الخدمة واليوم ووقتًا فارغًا. 3) أرسل الطلب؛ تصلك رسالة عند موافقة الحلاق. تابع في طلباتي والرسائل.",privacyText:"بياناتك محفوظة بأمان. يمكنك حذف بياناتك من الملف الشخصي.",showPass:"إظهار كلمة المرور",chairsLbl:"عدد الكراسي"});
 Object.assign(L.tr,{zoomIn:"Yakınlaştır",zoomOut:"Uzaklaştır",mapLoading:"Harita yükleniyor…",mapFail:"Harita görseli yüklenemedi; berberler çizim üzerinde gösteriliyor.",mapRetry:"Tekrar dene",mapOpen:"Google Haritalar'da aç"});
 Object.assign(L.en,{zoomIn:"Zoom in",zoomOut:"Zoom out",mapLoading:"Loading map…",mapFail:"Map image could not load; barbers are shown on the sketch.",mapRetry:"Try again",mapOpen:"Open in Google Maps"});
 Object.assign(L.ar,{zoomIn:"تكبير",zoomOut:"تصغير",mapLoading:"جارٍ تحميل الخريطة…",mapFail:"تعذر تحميل صورة الخريطة؛ يظهر الحلاقون على الرسم.",mapRetry:"حاول مرة أخرى",mapOpen:"افتح في خرائط Google"});
@@ -1544,7 +1552,7 @@ function viewShopDetail(){var sh=shop(ui.shopId);if(!sh)return viewCustomerHome(
  +'<div class="row" style="margin-top:6px;flex-wrap:wrap"><span class="stars">★ '+(r.n?r.avg:"—")+'</span><span class="mut">('+r.n+' '+t("reviews")+')</span><span class="tag">'+sh.chairs+' '+t("chairs")+' · '+sh.staff+' '+t("staff")+'</span>'+(isOpenNow(sh)?'<span class="tag ok">'+t("openNow")+'</span>':'')+'</div>'
  +'<div class="mut" style="margin-top:5px">'+IC.clock.replace("<svg",'<svg width="14" height="14" style="vertical-align:-2px"')+' '+esc(sh.open)+"–"+esc(sh.close)+(sh.phone?' · ☎ +'+esc(sh.phone):'')+'</div>'
  +'</div></div><div class="row" style="margin-top:14px;flex-wrap:wrap"><a class="btn sm" style="text-decoration:none;display:inline-flex;align-items:center;gap:7px" href="'+dirUrl(sh)+'" target="_blank" rel="noopener">'+IC.pin.replace("<svg",'<svg width="16" height="16"')+' '+t("directions")+(fmtDist(sh)?" · "+fmtDist(sh):"")+'</a>'+(sh.phone?'<a class="btn ghost sm" style="text-decoration:none;display:inline-flex;align-items:center" href="tel:+'+esc(sh.phone)+'">☎ '+t("call")+'</a>':"")+'</div></div>'
- +mapSection([sh],true)
+ 
  +'<h2 class="sec">'+t("chooseService")+'</h2>'+sh.services.map(function(s){return '<button class="svc '+(ui.svcId===s.id?"on":"")+'" onclick="ui.svcId=\''+s.id+'\';render()"><span class="grow"><b>'+esc(nm(s.name))+'</b><br><span class="mut">'+s.dur+' '+t("min")+'</span></span><span class="price">'+s.price+'₺</span></button>'}).join("")
  +'<h2 class="sec">'+t("chooseDay")+'</h2><div class="days">'+days.map(function(d){var ds=dstr(d);return '<button class="day '+(ui.date===ds?"on":"")+'" onclick="ui.date=\''+ds+'\';ui.time=null;render()"><small>'+d.toLocaleDateString(localeOf(),{weekday:"short"})+'</small>'+d.getDate()+'<small>'+d.toLocaleDateString(localeOf(),{month:"short"})+'</small></button>'}).join("")+'</div>'
  +'<h2 class="sec">'+t("chooseTime")+'</h2><div class="slots">'+slots.map(function(s){return '<button class="slot '+(s.full?"full":ui.time===s.time?"on":"")+'" '+(s.full?"disabled":'onclick="ui.time=\''+s.time+'\';render()"')+'>'+s.time+'</button>'}).join("")+'</div>'
@@ -1667,25 +1675,18 @@ function viewCustProfile(){var c=S.customer||{name:"",phone:"",country:"TR",city
  +'<div class="card"><h3>'+t("settings")+'</h3><label class="fl">'+t("language")+'</label>'
  +'<div class="langchips">'+LANGS.map(function(x){return '<button lang="'+x[0]+'"'+((x[0]==="ar"||x[0]==="ur")?' dir="rtl"':"")+' class="'+(S.lang===x[0]?"on":"")+'" onclick="setLang(\''+x[0]+'\')">'+x[1]+'</button>'}).join("")+'</div>'
  +'<div class="setrow"><span class="sic">'+IC.bell+'</span><span class="grow">'+t("notifPref")+'</span><span class="switch"><input type="checkbox" '+(S.notifPref?"checked":"")+' onchange="S.notifPref=this.checked;save();toast(t(\'saved\'))"><i></i></span></div>'
- +'<button class="setrow" onclick="openSheet(\'newshop\')"><span class="sic">'+IC.scissors+'</span><span class="grow">'+t("newShop")+'</span><span class="chev">›</span></button>'
+ 
  +'<button class="setrow" onclick="openSheet(\'help\')"><span class="sic">'+IC.chat+'</span><span class="grow">'+t("help")+'</span><span class="chev">›</span></button>'
  +'<button class="setrow" onclick="openSheet(\'privacy\')"><span class="sic">'+IC.shield+'</span><span class="grow">'+t("privacy")+' / '+t("terms")+'</span><span class="chev">›</span></button></div>'
  +'<h2 class="sec">'+t("profile")+'</h2><div class="card"><div class="field"><label class="fl">'+t("name")+'</label><input class="inp" id="pfName" value="'+esc(c.name)+'"></div>'
  +'<div id="pfLocWrap">'+locFields("pf",ui.loc)+'</div>'
  +'<div class="field" style="margin-top:12px">'+phoneField("pf",localNum(c.phone,c.country),countryByCode(c.country)[1])+'</div>'
  +'<button class="btn block" onclick="saveProfile()">'+t("save")+'</button></div>'
- +'<div class="card"><h3>'+t("server")+'</h3><p class="mut">'+serverStatusText()+'</p><input class="inp" id="apiUrl" dir="ltr" placeholder="'+t("serverPh")+'" value="'+esc(apiBase())+'"><button class="btn gold block" style="margin-top:10px" onclick="saveServer()">'+t("serverSave")+'</button></div>'
+ 
  +'<div class="card"><h3>'+t("complaint")+'</h3><textarea class="inp" id="compText" placeholder="'+t("complaintPh")+'"></textarea><button class="btn ghost block" style="margin-top:10px" onclick="sendComplaint()">'+t("send")+'</button></div>'
  +'<div class="card"><div class="kv"><span>'+t("help")+'</span><b>EasyBarber</b></div><div class="kv"><span>'+t("privacy")+' / '+t("terms")+'</span><b>✓</b></div>'
  +'<button class="btn bad block" style="margin-top:10px" onclick="deleteData(this)">'+t("deleteData")+'</button>'
- +'<button class="btn ghost block" style="margin-top:10px" onclick="doLogout()">'+t("logout")+'</button></div>'}
-function serverStatusText(){
- if(!apiOn())return "⚪ "+t("serverOff");
- var dot=serverState.status==="online"?"🟢 "+t("serverOn")
-  :serverState.status==="offline"?"🔴 "+t("serverDown")
-  :serverState.status==="waking"?"🟡 "+t("serverWaking")
-  :"🟡 "+t("serverChecking");
- return dot+" · "+esc(apiBase())}
+ +'<button class="btn ghost block" style="margin-top:10px" onclick="ebRoleSwitch()">⇄ '+t("roleSwitch")+'</button>'+'<button class="btn ghost block" style="margin-top:10px" onclick="doLogout()">'+t("logout")+'</button></div>'}
 function saveProfile(){var name=document.getElementById("pfName").value.trim();var phone=checkPhone("pf");
  if(!name){toast(t("nameReq"));return}if(!phone)return;
  var loc=readLoc("pf");var oldPhone=S.customer?S.customer.phone:"";
@@ -1695,14 +1696,6 @@ function saveProfile(){var name=document.getElementById("pfName").value.trim();v
  if(S.session&&S.session!=="guest")S.session=phone;
  ui._pfKey=phone+"|"+(S.session||"");
  save();toast(t("saved"));render();apiSync({silent:true})}
-function saveServer(){var raw=document.getElementById("apiUrl").value.trim();
- var v=normalizeApiBase(raw);
- if(raw&&!v){toast(t("serverBadUrl"));return}
- /* empty resets to the default EasyBarber server — never local-only */
- try{if(v)localStorage.setItem("easybarber_api_base_url",v);
-  else localStorage.removeItem("easybarber_api_base_url")}catch(e){}
- setServerStatus("checking");render();
- apiSync({silent:true}).then(function(ok){toast(ok?t("serverOn"):t("serverError"));render();flushPending(true)})}
 function sendComplaint(){var el=document.getElementById("compText");var v=el.value.trim();if(!v)return;el.value="";
  S.complaints.push({id:uid(),name:S.customer?S.customer.name:"",phone:S.customer?S.customer.phone:"",text:v,date:Date.now()});
  save();toast(t("thanks"));render()}
@@ -1741,6 +1734,8 @@ function render(){
  updateServerInd();
  initMap();
 }
+Object.assign(L.tr,{roleSwitch:"Berber / Müşteri değiştir"});Object.assign(L.en,{roleSwitch:"Switch Barber / Customer"});Object.assign(L.ar,{roleSwitch:"التبديل بين الحلاق والعميل"});
+function ebRoleSwitch(){try{parent.postMessage({type:"easybarber-role"},"*")}catch(e){}}
 render();
 setTimeout(splashDone,1500);
 apiSync();flushPending(true);
