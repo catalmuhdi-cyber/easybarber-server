@@ -22,7 +22,8 @@ function checkPassword(pw, stored) {
   if (!stored || !stored.includes(":")) return false;
   const [salt, hash] = stored.split(":");
   const test = crypto.scryptSync(String(pw), salt, 64).toString("hex");
-  return crypto.timingSafeEqual(Buffer.from(hash, "hex"), Buffer.from(test, "hex"));
+  const a = Buffer.from(hash, "hex"), b = Buffer.from(test, "hex");
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 function seedServices() {
   return [
@@ -132,7 +133,8 @@ function send(res, code, obj) {
 function readBody(req) {
   return new Promise(resolve => {
     let data = "";
-    req.on("data", c => { data += c; if (data.length > 2e6) req.destroy(); });
+    req.on("data", c => { data += c;
+      if (data.length > 2e6) { resolve({}); req.destroy(); } });
     req.on("end", () => { try { resolve(data ? JSON.parse(data) : {}); } catch (e) { resolve({}); } });
   });
 }
@@ -143,16 +145,18 @@ const server = http.createServer(async (req, res) => {
   if (req.method === "OPTIONS") return send(res, 204, {});
   try {
     /* ---- statik uygulamalar ---- */
-    if (req.method === "GET" && (p === "/" || p === "/musteri" || p === "/berber" || p === "/admin" || p === "/app")) {
-      if (p === "/") return send(res, 200, { ok: true, app: "EasyBarber Server",
+    if ((req.method === "GET" || req.method === "HEAD") &&
+        (p === "/" || p === "/musteri" || p === "/berber" || p === "/admin" || p === "/app")) {
+      if (p === "/") return send(res, 200, { ok: true, name: "EasyBarber Server",
         app: "/app", customer: "/musteri", barber: "/berber", admin: "/admin", health: "/health" });
       const name = p === "/" ? "index.html" : p === "/musteri" ? "musteri.html"
         : p === "/berber" ? "berber.html" : p === "/app" ? "easybarber.html" : "admin.html";
       let file = path.join(__dirname, "public", name);
       if (!fs.existsSync(file)) file = path.join(__dirname, name);
       if (fs.existsSync(file)) {
-        res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-        return res.end(fs.readFileSync(file));
+        res.writeHead(200, { "Content-Type": "text/html; charset=utf-8",
+          "Cache-Control": "no-cache" });
+        return res.end(req.method === "HEAD" ? undefined : fs.readFileSync(file));
       }
       return send(res, 404, { error: "not_found" });
     }
@@ -247,6 +251,8 @@ const server = http.createServer(async (req, res) => {
       const m = await readBody(req);
       const sh = authShop(req);
       const booking = db.bookings.find(b => b.id === m.bookingId);
+      if (!sh && !(m.phone || (booking && booking.phone)))
+        return send(res, 400, { error: "phone_required" });
       if (!sh && !customerAccess(req, m.phone || (booking && booking.phone) || ""))
         return send(res, 401, { error: "session_replaced" });
       const msg = addMessage({ bookingId: m.bookingId || "", shopId: m.shopId || (booking && booking.shopId) || (sh && sh.id) || "",
@@ -271,15 +277,17 @@ const server = http.createServer(async (req, res) => {
       const body = await readBody(req);
       const sh = Object.assign({}, body.shop || body);
       if (!sh.phone) return send(res, 400, { error: "phone_required" });
-      sh.id = sh.id && !shopById(sh.id) ? sh.id : uid();
-      sh.status = sh.status || "active";
-      sh.services = sh.services && sh.services.length ? sh.services : seedServices();
-      sh.blocked = sh.blocked || [];
-      sh.passwordHash = hashPassword(sh.password || "0000");
-      delete sh.password;
-      db.shops.push(sh);
+      if (!sh.password || String(sh.password).length < 4)
+        return send(res, 400, { error: "password_required" });
       const deviceId = deviceIdOf(req, body);
       if (!deviceId) return send(res, 400, { error: "device_required" });
+      sh.id = sh.id && !shopById(sh.id) ? sh.id : uid();
+      sh.status = "active";
+      sh.services = sh.services && sh.services.length ? sh.services : seedServices();
+      sh.blocked = sh.blocked || [];
+      sh.passwordHash = hashPassword(sh.password);
+      delete sh.password;
+      db.shops.push(sh);
       const token = issueSession("barber:" + sh.id, "barber", deviceId);
       return send(res, 201, { token, shop: publicShop(sh) });
     }
@@ -315,6 +323,8 @@ const server = http.createServer(async (req, res) => {
       if (req.method === "PUT" && p === "/barber/shop") {
         const body = await readBody(req);
         const upd = body.shop || body;
+        if (upd.password && String(upd.password).length < 4)
+          return send(res, 400, { error: "password_required" });
         Object.keys(upd).forEach(k => {
           if (k !== "id" && k !== "passwordHash" && k !== "password") sh[k] = upd[k];
         });
@@ -358,7 +368,8 @@ const server = http.createServer(async (req, res) => {
         if (!sh) return send(res, 404, { error: "not_found" });
         if (st[2] === "password") {
           const body = await readBody(req);
-          if (!body.password) return send(res, 400, { error: "password_required" });
+          if (!body.password || String(body.password).length < 4)
+            return send(res, 400, { error: "password_required" });
           sh.passwordHash = hashPassword(body.password);
           invalidateAccount("barber:" + sh.id);
         } else sh.status = st[2] === "approve" ? "active" : "suspended";

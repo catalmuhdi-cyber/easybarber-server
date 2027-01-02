@@ -2,438 +2,615 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b2239">
 <title>EasyBarber — Yönetici Paneli</title>
+<!-- EasyBarber yönetici paneli v2027-01-02i: ayrı dosya, birleşik uygulamadan bağımsız. -->
 <style>
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  :root{--bg:#f4f8f7;--card:#ffffff;--ink:#12303a;--muted:#6b828a;--teal:#0e9594;--teal-d:#0a7372;
-        --gold:#e9b44c;--line:#e2ecea;--red:#d9534f;--green:#1f9d63;--amber:#e08a00;--radius:16px}
-  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-       background:var(--bg);color:var(--ink);min-height:100vh}
-  button{font-family:inherit;cursor:pointer;border:none}
-  input{font-family:inherit}
-  .hidden{display:none!important}
-  #loginWrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
-    background:linear-gradient(160deg,#eaf6f4 0%,#fdf6e7 100%)}
-  .loginCard{background:var(--card);border-radius:24px;padding:34px 26px;width:100%;max-width:400px;
-    box-shadow:0 18px 45px rgba(18,48,58,.13);text-align:center}
-  .logo{font-size:32px;font-weight:800;letter-spacing:-.5px}
-  .logo span{color:var(--teal)}
-  .logoSub{color:var(--muted);font-size:14px;margin:4px 0 26px}
-  .lock{width:64px;height:64px;margin:0 auto 14px;border-radius:50%;background:#e6f4f3;
-    display:flex;align-items:center;justify-content:center;font-size:30px}
-  .field{position:relative;margin-bottom:14px}
-  .field input{width:100%;padding:15px 48px 15px 16px;font-size:16px;border:2px solid var(--line);
-    border-radius:14px;outline:none;background:#fbfdfe;color:var(--ink)}
-  .field input:focus{border-color:var(--teal)}
-  .eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;font-size:20px;padding:8px}
-  .btnMain{width:100%;padding:16px;font-size:16px;font-weight:700;color:#fff;border-radius:14px;
-    background:linear-gradient(135deg,var(--teal),var(--teal-d));box-shadow:0 8px 20px rgba(14,149,148,.35)}
-  .btnMain:disabled{opacity:.55}
-  .err{color:var(--red);font-size:14px;min-height:20px;margin-top:12px;font-weight:600}
-  .hint{color:var(--muted);font-size:13px;margin-top:6px}
-  header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
-    border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;gap:10px}
-  header .logo{font-size:22px}
-  .adminTag{background:var(--gold);color:#5a3d00;font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px}
-  header .sp{flex:1}
-  .iconBtn{background:#eef5f4;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:700;color:var(--ink)}
-  main{max-width:980px;margin:0 auto;padding:16px 14px 90px}
-  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
-  @media(min-width:640px){.stats{grid-template-columns:repeat(4,1fr)}}
-  .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
-  .stat .n{font-size:26px;font-weight:800}
-  .stat .l{color:var(--muted);font-size:13px;margin-top:2px}
-  .stat.warn .n{color:var(--amber)} .stat.good .n{color:var(--green)}
-  .tabs{display:flex;gap:8px;margin-bottom:14px}
-  .tab{flex:1;padding:12px 4px;border-radius:14px;background:#e9f1f0;font-weight:700;font-size:15px;color:var(--muted)}
-  .tab.on{background:var(--teal);color:#fff;box-shadow:0 6px 16px rgba(14,149,148,.35)}
-  .search{width:100%;padding:13px 16px;font-size:15px;border:2px solid var(--line);border-radius:14px;
-    outline:none;margin-bottom:14px;background:#fff;color:var(--ink)}
-  .search:focus{border-color:var(--teal)}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
-    padding:16px;margin-bottom:12px;box-shadow:0 3px 10px rgba(18,48,58,.04)}
-  .cardTop{display:flex;align-items:flex-start;gap:10px}
-  .avatar{width:48px;height:48px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;
-    font-size:24px;background:linear-gradient(135deg,#e6f4f3,#fdf0d3)}
-  .card h3{font-size:17px}
-  .sub{color:var(--muted);font-size:13.5px;margin-top:2px;line-height:1.45}
-  .badge{margin-left:auto;flex:none;font-size:12px;font-weight:800;padding:4px 10px;border-radius:99px}
-  .b-active{background:#e2f5ea;color:var(--green)} .b-suspended{background:#fde8e8;color:var(--red)}
-  .b-pending{background:#fdf0d3;color:var(--amber)} .b-confirmed{background:#e2f5ea;color:var(--green)}
-  .b-cancelled,.b-rejected{background:#fde8e8;color:var(--red)}
-  .b-completed{background:#e6f4f3;color:var(--teal-d)} .b-no-show{background:#eceff1;color:#607d8b}
-  .meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13.5px;color:var(--ink)}
-  .meta span{white-space:nowrap}
-  .services{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px;font-size:13.5px}
-  .services div{display:flex;justify-content:space-between;padding:3px 0;color:var(--muted)}
-  .services b{color:var(--ink)}
-  .actions{display:flex;gap:8px;margin-top:14px}
-  .act{flex:1;padding:12px 6px;border-radius:12px;font-size:14px;font-weight:700}
-  .act:disabled{opacity:.5}
-  .a-approve{background:var(--green);color:#fff}
-  .a-suspend{background:#fde8e8;color:var(--red)}
-  .a-pass{background:#eef5f4;color:var(--ink)}
-  .empty{text-align:center;color:var(--muted);padding:44px 16px;font-size:15px}
-  .empty .big{font-size:42px;margin-bottom:8px}
-  .msgText{margin-top:8px;font-size:14.5px;line-height:1.5;background:#f7fbfa;border-radius:12px;padding:10px 12px}
-  .from{font-size:12px;font-weight:800;padding:3px 9px;border-radius:99px}
-  .f-customer{background:#fdf0d3;color:#8a5d00}.f-barber{background:#e6f4f3;color:var(--teal-d)}
-  #modalWrap{position:fixed;inset:0;background:rgba(18,48,58,.5);z-index:50;display:flex;
-    align-items:flex-end;justify-content:center}
-  @media(min-width:640px){#modalWrap{align-items:center}}
-  .modal{background:#fff;width:100%;max-width:440px;border-radius:22px 22px 0 0;padding:24px 20px 28px}
-  @media(min-width:640px){.modal{border-radius:22px}}
-  .modal h3{font-size:18px;margin-bottom:6px}
-  .modal p{color:var(--muted);font-size:14px;margin-bottom:16px;line-height:1.5}
-  .modal .row{display:flex;gap:10px}
-  .btnGhost{flex:1;padding:15px;border-radius:14px;background:#eef5f4;font-weight:700;font-size:15px}
-  .modal .btnMain{flex:1;width:auto}
-  #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(80px);z-index:60;
-    background:var(--ink);color:#fff;padding:13px 22px;border-radius:99px;font-size:14.5px;font-weight:600;
-    box-shadow:0 10px 28px rgba(0,0,0,.25);transition:transform .3s;max-width:92vw;text-align:center}
-  #toast.show{transform:translateX(-50%) translateY(0)}
-  .loading{text-align:center;color:var(--muted);padding:50px 16px;font-size:15px}
-  .spin{width:38px;height:38px;border:4px solid var(--line);border-top-color:var(--teal);border-radius:50%;
-    margin:0 auto 14px;animation:sp 0.8s linear infinite}
-  @keyframes sp{to{transform:rotate(360deg)}}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--navy:#0b2239;--navy2:#123a5c;--teal:#0e7c86;--teal2:#0a5f67;--gold:#d9a441;--gold2:#f2cd7e;
+ --ink:#122b36;--mut:#637985;--line:#e3edeb;--bg:#f4f8f7;--card:#fff;
+ --ok:#12805c;--okbg:#e2f4ec;--warn:#b97a0c;--warnbg:#fdf0d7;--bad:#c0392b;--badbg:#fdecea;--infobg:#e6f2f7;
+ --sh:0 10px 30px rgba(11,34,57,.10);--sh2:0 18px 44px rgba(11,34,57,.16);--r:20px}
+html,body{height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg)}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input{font-family:inherit;font-size:16px;color:var(--ink);max-width:100%}
+.ic{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.ic.sm{width:16px;height:16px}.ic.lg{width:30px;height:30px}.ic.xl{width:44px;height:44px}
+.logo{font-weight:900;letter-spacing:-.5px;color:var(--navy)}.logo span{color:var(--teal)}
+.hide{display:none!important}
+/* language: single globe icon -> 5 languages + more -> all 13 */
+.langfab{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#fff;border:1px solid var(--line);color:var(--navy);box-shadow:var(--sh);flex:none}
+.langfab .ic{width:23px;height:23px}
+.langmenu{position:fixed;min-width:210px;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--sh2);padding:8px;display:none;z-index:130;direction:ltr}
+.langmenu.on{display:block;animation:up .22s ease}
+.langmenu button{display:flex;align-items:center;gap:10px;width:100%;text-align:start;padding:12px 14px;border-radius:13px;font-weight:750;color:var(--navy);font-size:15px}
+.langmenu button:hover{background:#eef6f4}
+.langmenu button.on{background:var(--navy);color:#fff}
+.langmenu .more{border-top:1px solid var(--line);border-radius:0 0 13px 13px;color:var(--teal2);margin-top:4px}
+.langrow{display:flex;align-items:center;gap:12px;width:100%;text-align:start;padding:14px 6px;border-bottom:1px solid var(--line);font-weight:700;color:var(--navy);font-size:15.5px}
+.langrow:last-child{border-bottom:0}
+.langrow .ic{margin-inline-start:auto;color:var(--teal)}
+@keyframes up{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+/* login */
+#loginWrap{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:76px 20px calc(30px + env(safe-area-inset-bottom));position:relative;
+ background:radial-gradient(800px 500px at 90% -10%,#d8efe9 0,transparent 55%),radial-gradient(700px 500px at -10% 110%,#f7e8c8 0,transparent 55%),linear-gradient(165deg,#eef7f4,#fdf7ea)}
+#loginWrap .langfab{position:absolute;top:calc(14px + env(safe-area-inset-top));inset-inline-end:16px}
+.loginCard{background:var(--card);border:1px solid var(--line);border-radius:30px;padding:34px 26px;width:100%;max-width:min(430px,100%);box-shadow:var(--sh2);text-align:center}
+.badge{width:78px;height:78px;border-radius:25px;display:grid;place-items:center;color:var(--navy);background:linear-gradient(140deg,var(--gold2),var(--gold));box-shadow:0 18px 38px rgba(217,164,65,.45);margin:0 auto 16px}
+.loginCard .logo{font-size:40px}
+.logoSub{color:var(--mut);font-weight:650;margin:6px 0 26px}
+.field{margin-bottom:14px;text-align:start;min-width:0}
+.field label{display:block;font-size:13px;font-weight:800;color:var(--navy);margin:0 2px 7px}
+.inp{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:0 14px;min-width:0;width:100%}
+.inp:focus-within{border-color:var(--teal)}
+.inp .ic{color:var(--mut)}
+.inp input{flex:1 1 auto;width:100%;min-width:0;border:0;outline:0;background:none;padding:15px 0}
+.eye{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;color:var(--mut);flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:16px;padding:14px 20px;font-weight:800;font-size:15.5px}
+.btn:active{transform:scale(.98)}
+.btn.pri{background:linear-gradient(140deg,#12909b,var(--teal2));color:#fff;box-shadow:0 12px 26px rgba(14,124,134,.32)}
+.btn.ghost{background:var(--card);border:1.5px solid var(--line);color:var(--navy)}
+.btn.block{width:100%}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.err{color:var(--bad);font-size:14px;min-height:20px;margin-top:12px;font-weight:700}
+.hint{color:var(--mut);font-size:13px;margin-top:4px}
+/* panel */
+header{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 18px 10px;background:rgba(244,248,247,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header .logo{font-size:22px;white-space:nowrap}
+.adminTag{background:linear-gradient(140deg,var(--gold2),var(--gold));color:var(--navy);font-size:11px;font-weight:900;padding:4px 10px;border-radius:999px;white-space:nowrap}
+header .sp{flex:1}
+.iconbtn{min-width:42px;height:42px;padding:0 12px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--card);border:1px solid var(--line);color:var(--navy);font-weight:800;font-size:14px;box-shadow:0 4px 14px rgba(11,34,57,.06)}
+header .langfab{width:42px;height:42px;border-radius:14px;box-shadow:0 4px 14px rgba(11,34,57,.06)}
+header .langfab .ic{width:22px;height:22px}
+main{max-width:1060px;margin:0 auto;padding:18px 16px 60px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh);padding:17px;min-width:0}
+.stat .sic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;margin-bottom:10px;background:var(--infobg);color:var(--teal2)}
+.stat.s-ok .sic{background:var(--okbg);color:var(--ok)}
+.stat.s-warn .sic{background:var(--warnbg);color:var(--warn)}
+.stat.s-gold .sic{background:#fdf0d7;color:var(--gold)}
+.stat b{font-size:24px;color:var(--navy);display:block;overflow-wrap:anywhere}
+.stat small{color:var(--mut);font-weight:700;font-size:13px}
+.tabs{display:flex;background:#eef4f2;border-radius:16px;padding:4px;margin-bottom:14px}
+.tabs button{flex:1 1 0;min-width:0;padding:12px 4px;border-radius:12px;font-weight:800;font-size:14.5px;color:var(--mut);display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;overflow:hidden}
+.tabs button.on{background:#fff;color:var(--navy);box-shadow:0 4px 12px rgba(11,34,57,.10)}
+.tabs button.on .ic{color:var(--teal)}
+.searchbar{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:0 16px;box-shadow:var(--sh);margin-bottom:16px}
+.searchbar .ic{color:var(--teal)}
+.searchbar input{flex:1;border:0;outline:0;background:none;padding:16px 0;min-width:0}
+#list{display:grid;grid-template-columns:minmax(0,1fr);gap:13px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--sh);padding:18px;min-width:0}
+.cardTop{display:flex;align-items:flex-start;gap:12px}
+.ava{width:50px;height:50px;flex:none;border-radius:16px;background:linear-gradient(140deg,#e6f2f7,#d8efe9);color:var(--teal2);display:grid;place-items:center}
+.card h3{color:var(--navy);font-size:16.5px;overflow-wrap:anywhere}
+.sub{color:var(--mut);font-size:13.5px;margin-top:2px;line-height:1.45;font-weight:650}
+.badge-st{margin-inline-start:auto;flex:none;display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:800;border-radius:999px;padding:5px 11px}
+.st-active,.st-confirmed{background:var(--okbg);color:var(--ok)}
+.st-suspended,.st-cancelled,.st-rejected{background:var(--badbg);color:var(--bad)}
+.st-pending{background:var(--warnbg);color:var(--warn)}
+.st-completed{background:var(--infobg);color:var(--teal2)}
+.st-no-show{background:#eceff1;color:#607d8b}
+.meta{display:flex;flex-wrap:wrap;gap:7px 16px;margin-top:13px;color:var(--mut);font-size:13.5px;font-weight:650}
+.meta span{display:inline-flex;gap:6px;align-items:center}
+.meta .ic{width:16px;height:16px;color:var(--teal)}
+.services{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px;font-size:13.5px}
+.services div{display:flex;justify-content:space-between;gap:12px;padding:3px 0;color:var(--mut);font-weight:650}
+.services b{color:var(--navy);white-space:nowrap}
+.actions{display:flex;gap:9px;margin-top:15px;flex-wrap:wrap}
+.actions .btn{flex:1 1 130px;padding:12px 10px;font-size:14px;border-radius:14px}
+.btn.okb{background:var(--okbg);color:var(--ok)}
+.btn.danger{background:var(--badbg);color:var(--bad)}
+.empty{text-align:center;padding:44px 22px;color:var(--mut);grid-column:1/-1}
+.empty .eic{width:74px;height:74px;margin:0 auto 14px;border-radius:24px;background:var(--infobg);color:var(--teal);display:grid;place-items:center}
+.empty b{color:var(--navy);font-size:17px;display:block}
+.msgText{margin-top:10px;font-size:14.5px;line-height:1.55;background:#f7fbfa;border:1px solid var(--line);border-radius:14px;padding:11px 13px;overflow-wrap:anywhere}
+.from{font-size:12px;font-weight:900;padding:4px 10px;border-radius:999px}
+.f-customer{background:var(--warnbg);color:var(--warn)}
+.f-barber{background:var(--infobg);color:var(--teal2)}
+.skel{border-radius:var(--r);background:linear-gradient(100deg,#e8f0ee 40%,#f6faf9 50%,#e8f0ee 60%);background-size:200% 100%;animation:sk 1.2s infinite;height:128px}
+@keyframes sk{to{background-position:-200% 0}}
+.modal{position:fixed;inset:0;z-index:110;background:rgba(8,26,40,.55);backdrop-filter:blur(3px);display:none;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}
+.sheet{background:#fff;width:100%;max-width:min(560px,100%);max-height:88dvh;overflow-y:auto;border-radius:28px 28px 0 0;padding:14px 22px calc(24px + env(safe-area-inset-bottom));animation:up .3s cubic-bezier(.2,1,.3,1)}
+.sheet .grip{width:46px;height:5px;border-radius:99px;background:var(--line);margin:2px auto 16px}
+.sheet h3{font-size:20px;color:var(--navy);margin-bottom:8px;display:flex;align-items:center;gap:9px}
+.sheet h3 .ic{color:var(--teal)}
+.sheet p{color:var(--mut);line-height:1.6;font-size:14.5px;margin-bottom:16px}
+.sheet .row{display:flex;gap:10px}.sheet .row .btn{flex:1;min-width:0}
+#toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translate(-50%,16px);z-index:120;background:var(--navy);color:#fff;font-weight:700;font-size:14.5px;border-radius:16px;padding:14px 20px;box-shadow:var(--sh2);opacity:0;pointer-events:none;transition:.3s;max-width:calc(100vw - 40px);text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:560px){.iconbtn .lbl{display:none}.iconbtn{padding:0 10px}header{gap:7px;padding-inline:12px}
+ .adminTag{display:none}.tabs button{font-size:13px;gap:4px}}
+@media(min-width:768px){
+ .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #list{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .modal{align-items:center}.sheet{border-radius:30px;margin:20px}
+ .loginCard{padding:42px 36px}
+}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-scissors" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.6 8.4 20 20M8.6 15.6 20 4"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.2a4 4 0 0 1 8 0v3.3"/><circle cx="12" cy="15.4" r="1.4"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2"/></symbol>
+<symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M4 4l16 16"/><path d="M9.9 6.2A9.6 9.6 0 0 1 12 6c6 0 9.5 6 9.5 6a17 17 0 0 1-3.3 3.7M6.1 8A16.6 16.6 0 0 0 2.5 12S6 18 12 18c1.2 0 2.3-.2 3.3-.6"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M20.8 3.5v4.6h-4.6"/></symbol>
+<symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5.5A2.5 2.5 0 0 1 3 18.5v-13A2.5 2.5 0 0 1 5.5 3H9"/><path d="M16 16.5 21 12l-5-4.5M21 12H9.5"/></symbol>
+<symbol id="i-shop" viewBox="0 0 24 24"><path d="M4.2 9.5 5.8 4h12.4l1.6 5.5"/><path d="M4.2 9.5a2.6 2.6 0 0 0 5.2 0 2.6 2.6 0 0 0 5.2 0 2.6 2.6 0 0 0 5.2 0"/><path d="M5.2 12.2V20.5h13.6v-8.3"/><path d="M9.7 20.5v-5.6h4.6v5.6"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+<symbol id="i-message" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 10.5h7M8.5 13.5h4"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5 16.7 16.7"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><path d="M5.2 3.8h3.6l1.7 4.4-2.3 1.7a12.6 12.6 0 0 0 5.9 5.9l1.7-2.3 4.4 1.7v3.6a2 2 0 0 1-2.1 2A17.4 17.4 0 0 1 3.2 5.9a2 2 0 0 1 2-2.1z"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.4 2"/></symbol>
+<symbol id="i-chair" viewBox="0 0 24 24"><path d="M8 2.8h7.5V11H8z"/><path d="M5.5 13.5h13"/><path d="M7 13.5V17M17 13.5V17"/><path d="M12 17v2.6M7.5 21.5h9"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.8 20c1-3.3 3.4-5 6.2-5s5.2 1.7 6.2 5"/><path d="M15.8 5.4a3.5 3.5 0 0 1 0 6.2M17.6 15.3c1.8.7 3.1 2.2 3.7 4.7"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><circle cx="16.6" cy="14.6" r="1.3"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.6l5.2 5.2L20 6.6"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15.5" r="4.5"/><path d="M11.3 12.2 20 3.5M16.5 7l3 3M13.8 9.7l2.4 2.4"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.6 3.2H4.4z"/><path d="M10 21.5a2.3 2.3 0 0 0 4 0"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4A2.5 2.5 0 1 1 12 12.1V14"/><circle cx="12" cy="17.2" r=".7" fill="currentColor"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21.5s-7.5-6.2-7.5-11.3a7.5 7.5 0 0 1 15 0C19.5 15.3 12 21.5 12 21.5z"/><circle cx="12" cy="10" r="2.7"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.8l2.9 5.9 6.5.9-4.7 4.6 1.1 6.4L12 17.5l-5.8 3.1 1.1-6.4L2.6 9.6l6.5-.9z"/></symbol>
+</defs></svg>
 
 <div id="loginWrap">
-  <div class="loginCard">
-    <div class="lock">🔐</div>
-    <div class="logo">Easy<span>Barber</span></div>
-    <div class="logoSub">Yönetici Paneli</div>
-    <div class="field">
-      <input id="pw" type="password" placeholder="Yönetici şifresi" autocomplete="current-password"
-             onkeydown="if(event.key==='Enter')login()">
-      <button class="eye" onclick="togglePw()" aria-label="Şifreyi göster">👁️</button>
-    </div>
-    <button class="btnMain" id="loginBtn" onclick="login()">Giriş Yap</button>
-    <div class="err" id="loginErr"></div>
-    <div class="hint">Bu panel sadece sana özeldir.</div>
+ <button class="langfab" data-langbtn aria-label="Dil / Language"><svg class="ic"><use href="#i-globe"/></svg></button>
+ <div class="loginCard">
+  <div class="badge"><svg class="ic xl"><use href="#i-scissors"/></svg></div>
+  <div class="logo">Easy<span>Barber</span></div>
+  <div class="logoSub" id="loginSub"></div>
+  <div class="field">
+   <label id="pwLabel" for="pw"></label>
+   <div class="inp"><svg class="ic"><use href="#i-lock"/></svg>
+    <input id="pw" type="password" autocomplete="current-password">
+    <button class="eye" id="eyeBtn" type="button" aria-label="show"><svg class="ic"><use href="#i-eye"/></svg></button>
+   </div>
   </div>
+  <button class="btn pri block" id="loginBtn"></button>
+  <div class="err" id="loginErr"></div>
+  <div class="hint" id="loginHint"></div>
+ </div>
 </div>
 
-<div id="panel" class="hidden">
-  <header>
-    <div class="logo">Easy<span>Barber</span></div>
-    <div class="adminTag">YÖNETİCİ</div>
-    <div class="sp"></div>
-    <button class="iconBtn" onclick="loadData(true)">↻ Yenile</button>
-    <button class="iconBtn" onclick="logout()">Çıkış</button>
-  </header>
-  <main>
-    <div class="stats" id="stats"></div>
-    <div class="tabs">
-      <button class="tab on" id="tab-shops" onclick="setTab('shops')">✂️ Dükkânlar</button>
-      <button class="tab" id="tab-bookings" onclick="setTab('bookings')">📅 Randevular</button>
-      <button class="tab" id="tab-messages" onclick="setTab('messages')">💬 Mesajlar</button>
-    </div>
-    <input class="search" id="search" placeholder="Ara…" oninput="render()">
-    <div id="list"><div class="loading"><div class="spin"></div>Yükleniyor…</div></div>
-  </main>
-</div>
-
-<div id="modalWrap" class="hidden">
-  <div class="modal">
-    <h3>🔑 Şifre Sıfırla</h3>
-    <p id="modalText"></p>
-    <div class="field">
-      <input id="newPw" type="text" placeholder="Yeni şifre" autocomplete="off"
-             onkeydown="if(event.key==='Enter')savePassword()">
-    </div>
-    <div class="row">
-      <button class="btnGhost" onclick="closeModal()">Vazgeç</button>
-      <button class="btnMain" id="savePwBtn" onclick="savePassword()">Kaydet</button>
-    </div>
+<div id="panel" class="hide">
+ <header>
+  <div class="logo">Easy<span>Barber</span></div>
+  <div class="adminTag" id="adminTag"></div>
+  <div class="sp"></div>
+  <button class="langfab" data-langbtn aria-label="Dil / Language"><svg class="ic"><use href="#i-globe"/></svg></button>
+  <button class="iconbtn" id="refreshBtn"><svg class="ic sm"><use href="#i-refresh"/></svg><span class="lbl" id="refreshLbl"></span></button>
+  <button class="iconbtn" id="logoutBtn"><svg class="ic sm"><use href="#i-logout"/></svg><span class="lbl" id="logoutLbl"></span></button>
+ </header>
+ <main>
+  <div class="stats" id="stats"></div>
+  <div class="tabs">
+   <button id="tab-shops" data-tab="shops"><svg class="ic sm"><use href="#i-shop"/></svg><span></span></button>
+   <button id="tab-bookings" data-tab="bookings"><svg class="ic sm"><use href="#i-calendar"/></svg><span></span></button>
+   <button id="tab-messages" data-tab="messages"><svg class="ic sm"><use href="#i-message"/></svg><span></span></button>
   </div>
+  <div class="searchbar"><svg class="ic"><use href="#i-search"/></svg><input id="search"></div>
+  <div id="list"></div>
+ </main>
 </div>
 
+<div class="langmenu" id="langMenu"></div>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div id="toast"></div>
 
 <script>
 "use strict";
-var API = (location.protocol === "http:" || location.protocol === "https:")
-  ? "" : "https://easybarber-server.onrender.com";
-var token = sessionStorage.getItem("eb_admin_token") || "";
-/* single-device sessions v2027-01-02h */
-var DEVICE_ID = (function(){ var id = ""; try { id = localStorage.getItem("eb_device_id") || ""; } catch(e){}
-  if(!id){ id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
-    : "dev-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,12);
-    try { localStorage.setItem("eb_device_id", id); } catch(e){} } return id; })();
-var data = { shops: [], bookings: [], messages: [] };
-var tab = "shops";
-var pwShopId = null;
+/* ================= EasyBarber yönetici paneli (ayrı dosya) ================= */
+const API=(location.protocol==="http:"||location.protocol==="https:")
+ ?location.origin:"https://easybarber-server.onrender.com";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const icon=(n,cls)=>'<svg class="ic '+(cls||"")+'"><use href="#i-'+n+'"/></svg>';
+const store={get(k,d){try{const v=localStorage.getItem("eb2_"+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+ set(k,v){try{localStorage.setItem("eb2_"+k,JSON.stringify(v))}catch(e){}}};
 
-function $(id){ return document.getElementById(id); }
-function esc(s){ return String(s == null ? "" : s)
-  .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
-  .replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
-function nameOf(n){
-  if(!n) return "";
-  if(typeof n === "string") return n;
-  return n.tr || n.en || n.ar || "";
+const LANGS=[["tr","Türkçe"],["en","English"],["ar","العربية"],["es","Español"],["fr","Français"],["de","Deutsch"],
+ ["it","Italiano"],["pt","Português"],["ru","Русский"],["nl","Nederlands"],["pl","Polski"],["hi","हिन्दी"],["ur","اردو"]];
+const RTL={ar:1,ur:1};
+const T={
+tr:{panel:"Yönetici Paneli",tag:"YÖNETİCİ",password:"Yönetici şifresi",login:"Giriş yap",loggingIn:"Giriş yapılıyor…",
+ waking:"Sunucu uyanıyor, bekle…",hint:"Bu panel sadece sana özeldir.",writePw:"Şifreni yaz.",wrongPw:"Şifre yanlış.",
+ connErr:"Sunucuya ulaşılamadı, tekrar dene.",sessionReset:"Başka cihazda giriş yapıldı. Tekrar giriş yap.",
+ refresh:"Yenile",logout:"Çıkış",shops:"Dükkânlar",bookings:"Randevular",messages:"Mesajlar",
+ searchShops:"Dükkân ara…",searchBookings:"Müşteri, telefon veya dükkân ara…",searchMessages:"Mesaj ara…",
+ loading:"Yükleniyor…",retry:"Tekrar dene",updated:"Güncellendi",failed:"Olmadı, tekrar dene.",
+ totalShops:"Toplam dükkân",activeShops:"Aktif dükkân",suspendedShops:"Askıdaki dükkân",
+ totalBookings:"Toplam randevu",pendingReq:"Bekleyen talep",todayBookings:"Bugünkü randevu",
+ totalMessages:"Toplam mesaj",approvedTotal:"Onaylı randevu tutarı",
+ active:"Aktif",suspended:"Askıda",noPlace:"Konum yok",noPhone:"Telefon yok",
+ chairs:"koltuk",staff:"çalışan",bookingsN:"randevu",waiting:"bekliyor",min:"dk",
+ approve:"Onayla",suspend:"Askıya al",resetPw:"Şifre sıfırla",processing:"İşleniyor…",
+ approvedOk:"Dükkân onaylandı",suspendedOk:"Dükkân askıya alındı",
+ confirmApprove:"onaylansın mı?",confirmSuspend:"askıya alınsın mı?",
+ noShops:"Dükkân yok.",noBookings:"Randevu yok.",noMessages:"Mesaj yok.",
+ customer:"Müşteri",barber:"Berber",language:"Dil",moreLang:"Daha fazla dil",
+ newPw:"Yeni şifre",newPwAgain:"Yeni şifreyi tekrar yaz",save:"Kaydet",saving:"Kaydediliyor…",
+ cancel:"Vazgeç",pwChanged:"Şifre değişti",pwShort:"Şifre en az 4 karakter olsun.",
+ passMismatch:"Şifreler uyuşmuyor, tekrar yaz.",
+ resetPwText:"için yeni giriş şifresi yaz. Berber yeni şifresiyle giriş yapacak.",
+ st_pending:"Onay bekliyor",st_confirmed:"Onaylandı",st_rejected:"Reddedildi",
+ st_cancelled:"İptal edildi",st_completed:"Tamamlandı",st_noShow:"Gelmedi"},
+en:{panel:"Admin Panel",tag:"ADMIN",password:"Admin password",login:"Log in",loggingIn:"Logging in…",
+ waking:"Server is waking up, please wait…",hint:"This panel is only for you.",writePw:"Enter your password.",wrongPw:"Wrong password.",
+ connErr:"Could not reach the server, try again.",sessionReset:"Signed in on another device. Please log in again.",
+ refresh:"Refresh",logout:"Log out",shops:"Shops",bookings:"Bookings",messages:"Messages",
+ searchShops:"Search shops…",searchBookings:"Search customer, phone or shop…",searchMessages:"Search messages…",
+ loading:"Loading…",retry:"Try again",updated:"Updated",failed:"That did not work, try again.",
+ totalShops:"Total shops",activeShops:"Active shops",suspendedShops:"Suspended shops",
+ totalBookings:"Total bookings",pendingReq:"Pending requests",todayBookings:"Today's bookings",
+ totalMessages:"Total messages",approvedTotal:"Approved booking total",
+ active:"Active",suspended:"Suspended",noPlace:"No location",noPhone:"No phone",
+ chairs:"chairs",staff:"staff",bookingsN:"bookings",waiting:"waiting",min:"min",
+ approve:"Approve",suspend:"Suspend",resetPw:"Reset password",processing:"Processing…",
+ approvedOk:"Shop approved",suspendedOk:"Shop suspended",
+ confirmApprove:"be approved?",confirmSuspend:"be suspended?",
+ noShops:"No shops.",noBookings:"No bookings.",noMessages:"No messages.",
+ customer:"Customer",barber:"Barber",language:"Language",moreLang:"More languages",
+ newPw:"New password",newPwAgain:"Repeat new password",save:"Save",saving:"Saving…",
+ cancel:"Cancel",pwChanged:"Password changed",pwShort:"Password must be at least 4 characters.",
+ passMismatch:"Passwords do not match.",
+ resetPwText:"— enter a new login password. The barber will log in with it.",
+ st_pending:"Pending approval",st_confirmed:"Confirmed",st_rejected:"Rejected",
+ st_cancelled:"Cancelled",st_completed:"Completed",st_noShow:"No-show"},
+ar:{panel:"لوحة المدير",tag:"المدير",password:"كلمة سر المدير",login:"تسجيل الدخول",loggingIn:"جارٍ تسجيل الدخول…",
+ waking:"الخادم يستيقظ، انتظر…",hint:"هذه اللوحة خاصة بك فقط.",writePw:"اكتب كلمة السر.",wrongPw:"كلمة السر خاطئة.",
+ connErr:"تعذر الوصول إلى الخادم، حاول مرة أخرى.",sessionReset:"تم تسجيل الدخول على جهاز آخر. سجّل الدخول مرة أخرى.",
+ refresh:"تحديث",logout:"خروج",shops:"المحلات",bookings:"الحجوزات",messages:"الرسائل",
+ searchShops:"ابحث عن محل…",searchBookings:"ابحث عن زبون أو هاتف أو محل…",searchMessages:"ابحث في الرسائل…",
+ loading:"جارٍ التحميل…",retry:"حاول مجدداً",updated:"تم التحديث",failed:"لم ينجح، حاول مرة أخرى.",
+ totalShops:"مجموع المحلات",activeShops:"المحلات النشطة",suspendedShops:"المحلات الموقوفة",
+ totalBookings:"مجموع الحجوزات",pendingReq:"طلبات بانتظار الموافقة",todayBookings:"حجوزات اليوم",
+ totalMessages:"مجموع الرسائل",approvedTotal:"مبلغ الحجوزات المؤكدة",
+ active:"نشط",suspended:"موقوف",noPlace:"لا يوجد موقع",noPhone:"لا يوجد هاتف",
+ chairs:"كرسي",staff:"موظف",bookingsN:"حجز",waiting:"بانتظار الموافقة",min:"دقيقة",
+ approve:"موافقة",suspend:"إيقاف",resetPw:"إعادة تعيين كلمة السر",processing:"جارٍ التنفيذ…",
+ approvedOk:"تمت الموافقة على المحل",suspendedOk:"تم إيقاف المحل",
+ confirmApprove:"تتم الموافقة عليه؟",confirmSuspend:"يتم إيقافه؟",
+ noShops:"لا توجد محلات.",noBookings:"لا توجد حجوزات.",noMessages:"لا توجد رسائل.",
+ customer:"زبون",barber:"حلاق",language:"اللغة",moreLang:"المزيد من اللغات",
+ newPw:"كلمة سر جديدة",newPwAgain:"أعد كتابة كلمة السر الجديدة",save:"حفظ",saving:"جارٍ الحفظ…",
+ cancel:"إلغاء",pwChanged:"تم تغيير كلمة السر",pwShort:"كلمة السر 4 أحرف على الأقل.",
+ passMismatch:"كلمتا السر غير متطابقتين.",
+ resetPwText:"— اكتب كلمة سر دخول جديدة. سيدخل الحلاق بها.",
+ st_pending:"بانتظار الموافقة",st_confirmed:"مؤكد",st_rejected:"مرفوض",
+ st_cancelled:"ملغي",st_completed:"مكتمل",st_noShow:"لم يحضر"}
+};
+/* Diğer diller: ana etiketler çevrili, kalanı İngilizce yedek */
+const PARTIAL={
+es:{panel:"Panel de administrador",login:"Iniciar sesión",logout:"Cerrar sesión",refresh:"Actualizar",shops:"Barberías",bookings:"Reservas",messages:"Mensajes",language:"Idioma",moreLang:"Más idiomas",password:"Contraseña de administrador",approve:"Aprobar",suspend:"Suspender",save:"Guardar",cancel:"Cancelar",customer:"Cliente",barber:"Barbero",active:"Activo",suspended:"Suspendido"},
+fr:{panel:"Panneau d'administration",login:"Se connecter",logout:"Se déconnecter",refresh:"Actualiser",shops:"Salons",bookings:"Réservations",messages:"Messages",language:"Langue",moreLang:"Plus de langues",password:"Mot de passe admin",approve:"Approuver",suspend:"Suspendre",save:"Enregistrer",cancel:"Annuler",customer:"Client",barber:"Barbier",active:"Actif",suspended:"Suspendu"},
+de:{panel:"Admin-Panel",login:"Anmelden",logout:"Abmelden",refresh:"Aktualisieren",shops:"Shops",bookings:"Termine",messages:"Nachrichten",language:"Sprache",moreLang:"Mehr Sprachen",password:"Admin-Passwort",approve:"Bestätigen",suspend:"Sperren",save:"Speichern",cancel:"Abbrechen",customer:"Kunde",barber:"Barber",active:"Aktiv",suspended:"Gesperrt"},
+it:{panel:"Pannello admin",login:"Accedi",logout:"Esci",refresh:"Aggiorna",shops:"Negozi",bookings:"Prenotazioni",messages:"Messaggi",language:"Lingua",moreLang:"Altre lingue",password:"Password admin",approve:"Approva",suspend:"Sospendi",save:"Salva",cancel:"Annulla",customer:"Cliente",barber:"Barbiere",active:"Attivo",suspended:"Sospeso"},
+pt:{panel:"Painel do administrador",login:"Entrar",logout:"Sair",refresh:"Atualizar",shops:"Barbearias",bookings:"Reservas",messages:"Mensagens",language:"Idioma",moreLang:"Mais idiomas",password:"Senha do administrador",approve:"Aprovar",suspend:"Suspender",save:"Salvar",cancel:"Cancelar",customer:"Cliente",barber:"Barbeiro",active:"Ativo",suspended:"Suspenso"},
+ru:{panel:"Панель администратора",login:"Войти",logout:"Выйти",refresh:"Обновить",shops:"Барбершопы",bookings:"Записи",messages:"Сообщения",language:"Язык",moreLang:"Другие языки",password:"Пароль администратора",approve:"Подтвердить",suspend:"Приостановить",save:"Сохранить",cancel:"Отмена",customer:"Клиент",barber:"Барбер",active:"Активен",suspended:"Приостановлен"},
+nl:{panel:"Beheerpaneel",login:"Inloggen",logout:"Uitloggen",refresh:"Vernieuwen",shops:"Zaken",bookings:"Boekingen",messages:"Berichten",language:"Taal",moreLang:"Meer talen",password:"Beheerderswachtwoord",approve:"Goedkeuren",suspend:"Opschorten",save:"Opslaan",cancel:"Annuleren",customer:"Klant",barber:"Kapper",active:"Actief",suspended:"Opgeschort"},
+pl:{panel:"Panel administratora",login:"Zaloguj",logout:"Wyloguj",refresh:"Odśwież",shops:"Zakłady",bookings:"Rezerwacje",messages:"Wiadomości",language:"Język",moreLang:"Więcej języków",password:"Hasło administratora",approve:"Zatwierdź",suspend:"Zawieś",save:"Zapisz",cancel:"Anuluj",customer:"Klient",barber:"Barber",active:"Aktywny",suspended:"Zawieszony"},
+hi:{panel:"एडमिन पैनल",login:"लॉग इन",logout:"लॉग आउट",refresh:"ताज़ा करें",shops:"दुकानें",bookings:"बुकिंग",messages:"संदेश",language:"भाषा",moreLang:"और भाषाएँ",password:"एडमिन पासवर्ड",approve:"स्वीकार करें",suspend:"निलंबित करें",save:"सहेजें",cancel:"रद्द करें",customer:"ग्राहक",barber:"नाई",active:"सक्रिय",suspended:"निलंबित"},
+ur:{panel:"ایڈمن پینل",login:"لاگ ان",logout:"لاگ آؤٹ",refresh:"تازہ کریں",shops:"دکانیں",bookings:"بکنگز",messages:"پیغامات",language:"زبان",moreLang:"مزید زبانیں",password:"ایڈمن پاس ورڈ",approve:"منظور کریں",suspend:"معطل کریں",save:"محفوظ کریں",cancel:"منسوخ کریں",customer:"گاہک",barber:"حجام",active:"فعال",suspended:"معطل"}
+};
+/* auto-lang: saved manual choice first, else browser language (navigator.languages), else English */
+function detectLang(){const list=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||""]);
+ for(const raw of list){const code=String(raw||"").toLowerCase().split(/[-_]/)[0];
+  if(LANGS.some(l=>l[0]===code))return code}return "en"}
+let lang=store.get("lang",null);if(!LANGS.some(l=>l[0]===lang))lang=detectLang();
+const t=k=>(T[lang]&&T[lang][k])||(PARTIAL[lang]&&PARTIAL[lang][k])||T.en[k]||k;
+const langName=c=>(LANGS.find(l=>l[0]===c)||[])[1]||c;
+/* currency symbol follows the choice saved in the app */
+const CURSYM={TRY:"₺",USD:"$",EUR:"€",GBP:"£",SAR:"ر.س",AED:"د.إ",KWD:"د.ك",QAR:"ر.ق",EGP:"ج.م",IQD:"د.ع"};
+const money=v=>(CURSYM[store.get("currency","TRY")]||"₺")+v;
+
+/* single-device sessions: same device id as the app */
+const DEVICE_ID=(()=>{let id=store.get("deviceId","");
+ if(!id){try{id=localStorage.getItem("eb_device_id")||""}catch(e){}}
+ if(!id)id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():
+  "dev-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,12);
+ store.set("deviceId",id);return id})();
+
+let token="";try{token=sessionStorage.getItem("eb_admin_token")||""}catch(e){}
+let data={shops:[],bookings:[],messages:[]},tab="shops",pwShopId=null,loaded=false;
+
+let toastT=null;
+function toast(msg){const el=$("#toast");el.textContent=msg;el.classList.add("on");
+ clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("on"),2800)}
+function modal(html){$("#sheet").innerHTML='<div class="grip"></div>'+html;$("#modal").classList.add("on")}
+function closeModal(){$("#modal").classList.remove("on")}
+$("#modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
+
+async function api(path,opt,onSlow){
+ opt=opt||{};const h={"Content-Type":"application/json","X-Device-Id":DEVICE_ID};
+ if(token)h.Authorization="Bearer "+token;
+ const ctrl=new AbortController();
+ const slow=setTimeout(()=>{if(onSlow)onSlow()},3500);
+ const killer=setTimeout(()=>ctrl.abort(),90000);
+ let r;
+ try{r=await fetch(API+path,{method:opt.method||"GET",headers:h,signal:ctrl.signal,
+  body:opt.body?JSON.stringify(opt.body):undefined})}
+ catch(e){clearTimeout(slow);clearTimeout(killer);const err=new Error("network");err.status=0;throw err}
+ clearTimeout(slow);clearTimeout(killer);
+ let d={};try{d=await r.json()}catch(e){}
+ if(!r.ok){const e=new Error(d.error||("http_"+r.status));e.status=r.status;
+  if(r.status===401&&d.error==="session_replaced"&&token)sessionReplaced();
+  throw e}
+ return d;
 }
-function shopName(id){
-  var sh = data.shops.find(function(s){ return s.id === id; });
-  return sh ? (nameOf(sh.name) || id) : (id || "—");
+function sessionReplaced(){
+ token="";try{sessionStorage.removeItem("eb_admin_token")}catch(e){}
+ $("#panel").classList.add("hide");$("#loginWrap").classList.remove("hide");
+ $("#loginErr").textContent=t("sessionReset");
 }
-function toast(msg){
-  var t = $("toast"); t.textContent = msg; t.classList.add("show");
-  clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove("show"); }, 2800);
+
+/* ---------- language menu: globe -> 5 + more -> 13 ---------- */
+function buildLangMenu(){const m=$("#langMenu");if(!m)return;
+ const top=["tr","en","ar","es","fr"];if(!top.includes(lang))top.push(lang);
+ m.innerHTML=top.map(c=>"<button data-l='"+c+"' class='"+(c===lang?"on":"")+"'>"+
+  esc(langName(c))+(c===lang?icon("check","sm"):"")+"</button>").join("")+
+  "<button class='more' id='langMore'>"+esc(t("moreLang"))+" ›</button>";
+ $$("#langMenu [data-l]").forEach(b=>b.onclick=()=>{m.classList.remove("on");setLang(b.dataset.l)});
+ const more=$("#langMore");if(more)more.onclick=()=>{m.classList.remove("on");langPicker()};}
+function langPicker(){
+ modal("<h3>"+icon("globe")+esc(t("language"))+"</h3>"+LANGS.map(([c,n])=>
+  "<button class='langrow' data-lang='"+c+"'>"+esc(n)+(c===lang?icon("check"):"")+"</button>").join(""));
+ $$("#sheet [data-lang]").forEach(b=>b.onclick=()=>{setLang(b.dataset.lang);closeModal()});
 }
-function api(path, opts, onSlow){
-  opts = opts || {};
-  var ctrl = new AbortController();
-  var slow = setTimeout(function(){ if(onSlow) onSlow(); }, 3500);
-  var killer = setTimeout(function(){ ctrl.abort(); }, 90000);
-  var headers = { "Content-Type": "application/json", "X-Device-Id": DEVICE_ID };
-  if(token) headers["Authorization"] = "Bearer " + token;
-  return fetch(API + path, {
-    method: opts.method || "GET",
-    headers: headers,
-    body: opts.body ? JSON.stringify(opts.body) : undefined,
-    signal: ctrl.signal
-  }).then(function(r){
-    clearTimeout(slow); clearTimeout(killer);
-    return r.json().catch(function(){ return {}; }).then(function(j){
-      if(!r.ok){ var e = new Error(j.error || ("http_" + r.status)); e.status = r.status;
-        if(r.status === 401 && j.error === "session_replaced" && token){
-          token = ""; sessionStorage.removeItem("eb_admin_token");
-          $("panel").classList.add("hidden"); $("loginWrap").classList.remove("hidden");
-          $("loginErr").textContent = "Başka cihazda giriş yapıldı. Tekrar giriş yap.";
-        }
-        throw e; }
-      return j;
-    });
-  }).catch(function(e){
-    clearTimeout(slow); clearTimeout(killer);
-    if(e.name === "AbortError") throw new Error("timeout");
-    throw e;
-  });
+function setLang(l){if(!LANGS.some(x=>x[0]===l))return;lang=l;store.set("lang",l);applyLang()}
+function applyLang(){
+ document.documentElement.lang=lang;
+ document.documentElement.dir=RTL[lang]?"rtl":"ltr";
+ document.title="EasyBarber — "+t("panel");
+ buildLangMenu();
+ const setT=(sel,txt)=>{const el=$(sel);if(el)el.textContent=txt};
+ setT("#loginSub",t("panel"));setT("#pwLabel",t("password"));
+ setT("#loginBtn",t("login"));setT("#loginHint",t("hint"));
+ setT("#adminTag",t("tag"));setT("#refreshLbl",t("refresh"));setT("#logoutLbl",t("logout"));
+ ["shops","bookings","messages"].forEach(k=>{
+  const el=$("#tab-"+k+" span");if(el)el.textContent=t(k)});
+ const s=$("#search");
+ if(s)s.placeholder=t(tab==="shops"?"searchShops":tab==="bookings"?"searchBookings":"searchMessages");
+ if(loaded){renderStats();render()}
 }
-function togglePw(){
-  var i = $("pw"); i.type = i.type === "password" ? "text" : "password";
+$$("[data-langbtn]").forEach(b=>b.onclick=e=>{
+ e.stopPropagation();buildLangMenu();
+ const m=$("#langMenu"),r=b.getBoundingClientRect();
+ const was=m.classList.contains("on");
+ m.style.top=(r.bottom+10)+"px";
+ m.style.left=Math.max(10,Math.min(r.right-210,window.innerWidth-220))+"px";
+ m.classList.toggle("on",!was);
+});
+document.addEventListener("click",e=>{
+ const m=$("#langMenu");
+ if(m&&!e.target.closest("#langMenu")&&!e.target.closest("[data-langbtn]"))m.classList.remove("on")});
+
+/* ---------- login / panel ---------- */
+$("#eyeBtn").onclick=()=>{
+ const i=$("#pw");i.type=i.type==="password"?"text":"password";
+ $("#eyeBtn").innerHTML=icon(i.type==="password"?"eye":"eyeoff")};
+$("#pw").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
+$("#loginBtn").onclick=login;
+async function login(){
+ const pw=$("#pw").value.trim();
+ if(!pw){$("#loginErr").textContent=t("writePw");return}
+ const btn=$("#loginBtn");btn.disabled=true;btn.textContent=t("loggingIn");
+ $("#loginErr").textContent="";
+ try{
+  const d=await api("/admin/login",{method:"POST",body:{password:pw,deviceId:DEVICE_ID}},
+   ()=>{btn.textContent=t("waking")});
+  token=d.token;try{sessionStorage.setItem("eb_admin_token",token)}catch(e){}
+  $("#pw").value="";showPanel();
+ }catch(e){
+  $("#loginErr").textContent=e.status===401?t("wrongPw"):t("connErr");
+ }finally{btn.disabled=false;btn.textContent=t("login")}
 }
-function login(){
-  var pw = $("pw").value.trim();
-  if(!pw){ $("loginErr").textContent = "Şifreni yaz."; return; }
-  var btn = $("loginBtn");
-  btn.disabled = true; btn.textContent = "Giriş yapılıyor…"; $("loginErr").textContent = "";
-  api("/admin/login", { method: "POST", body: { password: pw, deviceId: DEVICE_ID } }, function(){
-    btn.textContent = "Sunucu uyanıyor, bekle…";
-  }).then(function(j){
-    token = j.token;
-    sessionStorage.setItem("eb_admin_token", token);
-    $("pw").value = "";
-    showPanel();
-  }).catch(function(e){
-    $("loginErr").textContent = e.status === 401 ? "Şifre yanlış."
-      : "Sunucuya ulaşılamadı, tekrar dene.";
-  }).then(function(){
-    btn.disabled = false; btn.textContent = "Giriş Yap";
-  });
-}
-function logout(){
-  token = ""; sessionStorage.removeItem("eb_admin_token");
-  $("panel").classList.add("hidden");
-  $("loginWrap").classList.remove("hidden");
-}
-setInterval(function(){ if(token && !document.hidden) api("/session", {}).catch(function(){}); }, 15000);
+$("#logoutBtn").onclick=()=>{
+ if(token)api("/logout",{method:"POST",body:{}}).catch(()=>{});
+ token="";try{sessionStorage.removeItem("eb_admin_token")}catch(e){}
+ loaded=false;
+ $("#panel").classList.add("hide");$("#loginWrap").classList.remove("hide");
+ $("#loginErr").textContent="";
+};
+$("#refreshBtn").onclick=()=>loadData(true);
+setInterval(()=>{if(token&&!document.hidden)api("/session",{}).catch(()=>{})},15000);
 function showPanel(){
-  $("loginWrap").classList.add("hidden");
-  $("panel").classList.remove("hidden");
-  loadData(false);
+ $("#loginWrap").classList.add("hide");
+ $("#panel").classList.remove("hide");
+ loadData(false);
 }
-function loadData(manual){
-  $("list").innerHTML = '<div class="loading"><div class="spin"></div>' +
-    (manual ? "Yenileniyor…" : "Yükleniyor…") + "</div>";
-  api("/admin/overview", {}, function(){
-    $("list").innerHTML = '<div class="loading"><div class="spin"></div>Sunucu uyanıyor, bekle…</div>';
-  }).then(function(j){
-    data.shops = j.shops || [];
-    data.bookings = j.bookings || [];
-    data.messages = j.messages || [];
-    renderStats(); render();
-    if(manual) toast("Güncellendi ✓");
-  }).catch(function(e){
-    if(e.status === 401){ logout(); toast("Oturum bitti, tekrar giriş yap."); return; }
-    $("list").innerHTML = '<div class="empty"><div class="big">⚠️</div>' +
-      "Sunucuya ulaşılamadı.<br><br>" +
-      '<button class="iconBtn" onclick="loadData(true)">Tekrar Dene</button></div>';
-  });
+async function loadData(manual){
+ $("#list").innerHTML="<div class='skel'></div><div class='skel'></div>";
+ try{
+  const d=await api("/admin/overview",{},()=>{
+   $("#list").innerHTML="<div class='card empty'><div class='eic'>"+icon("clock","lg")+
+    "</div><b>"+esc(t("waking"))+"</b></div>"});
+  data.shops=d.shops||[];data.bookings=d.bookings||[];data.messages=d.messages||[];
+  loaded=true;renderStats();render();
+  if(manual)toast(t("updated"));
+ }catch(e){
+  if(e.status===401)return; /* sessionReplaced already returned to login */
+  $("#list").innerHTML="<div class='card empty'><div class='eic'>"+icon("help","lg")+
+   "</div><b>"+esc(t("connErr"))+"</b>"+
+   "<button class='btn pri' style='margin-top:14px' id='retryBtn'>"+esc(t("retry"))+"</button></div>";
+  const rb=$("#retryBtn");if(rb)rb.onclick=()=>loadData(true);
+ }
 }
-function todayStr(){
-  var d = new Date();
-  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" +
-         String(d.getDate()).padStart(2,"0");
-}
+const pad=n=>String(n).padStart(2,"0");
+const todayStr=()=>{const d=new Date();
+ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+function nameOf(n){if(!n)return"";if(typeof n==="string")return n;
+ return n[lang]||n.tr||n.en||n.ar||Object.values(n)[0]||""}
+function shopName(id){const sh=data.shops.find(s=>s.id===id);
+ return sh?(nameOf(sh.name)||id):(id||"—")}
 function renderStats(){
-  var active = data.shops.filter(function(s){ return s.status === "active"; }).length;
-  var suspended = data.shops.length - active;
-  var pending = data.bookings.filter(function(b){ return b.status === "pending"; }).length;
-  var today = data.bookings.filter(function(b){ return b.date === todayStr(); }).length;
-  var income = data.bookings
-    .filter(function(b){ return b.status === "confirmed" || b.status === "completed"; })
-    .reduce(function(sum,b){ return sum + (Number(b.price) || 0); }, 0);
-  var cells = [
-    [data.shops.length, "Toplam dükkân", ""],
-    [active, "Aktif dükkân", "good"],
-    [suspended, "Askıdaki dükkân", suspended ? "warn" : ""],
-    [data.bookings.length, "Toplam randevu", ""],
-    [pending, "Bekleyen talep", pending ? "warn" : ""],
-    [today, "Bugünkü randevu", ""],
-    [data.messages.length, "Toplam mesaj", ""],
-    [income.toLocaleString("tr-TR") + "₺", "Onaylı randevu tutarı", "good"]
-  ];
-  $("stats").innerHTML = cells.map(function(c){
-    return '<div class="stat ' + c[2] + '"><div class="n">' + esc(c[0]) +
-           '</div><div class="l">' + esc(c[1]) + "</div></div>";
-  }).join("");
+ const active=data.shops.filter(s=>s.status==="active").length;
+ const suspended=data.shops.length-active;
+ const pending=data.bookings.filter(b=>b.status==="pending").length;
+ const today=data.bookings.filter(b=>b.date===todayStr()).length;
+ const income=data.bookings
+  .filter(b=>b.status==="confirmed"||b.status==="completed")
+  .reduce((sum,b)=>sum+(Number(b.price)||0),0);
+ const cells=[
+  ["shop",data.shops.length,t("totalShops"),""],
+  ["check",active,t("activeShops"),"s-ok"],
+  ["pause",suspended,t("suspendedShops"),suspended?"s-warn":""],
+  ["calendar",data.bookings.length,t("totalBookings"),""],
+  ["bell",pending,t("pendingReq"),pending?"s-warn":""],
+  ["clock",today,t("todayBookings"),""],
+  ["message",data.messages.length,t("totalMessages"),""],
+  ["wallet",money(income.toLocaleString(lang)),t("approvedTotal"),"s-gold"]];
+ $("#stats").innerHTML=cells.map(c=>
+  "<div class='stat "+c[3]+"'><span class='sic'>"+icon(c[0])+"</span><b>"+esc(c[1])+
+  "</b><small>"+esc(c[2])+"</small></div>").join("");
 }
-function setTab(t){
-  tab = t;
-  ["shops","bookings","messages"].forEach(function(k){
-    $("tab-" + k).classList.toggle("on", k === t);
-  });
-  $("search").placeholder = t === "shops" ? "Dükkân ara…" :
-    t === "bookings" ? "Müşteri, telefon veya dükkân ara…" : "Mesaj ara…";
-  render();
+$$("[data-tab]").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+function setTab(k){
+ tab=k;
+ ["shops","bookings","messages"].forEach(x=>$("#tab-"+x).classList.toggle("on",x===k));
+ $("#search").placeholder=t(k==="shops"?"searchShops":k==="bookings"?"searchBookings":"searchMessages");
+ render();
 }
+$("#search").addEventListener("input",render);
 function render(){
-  if(tab === "shops") renderShops();
-  else if(tab === "bookings") renderBookings();
-  else renderMessages();
+ if(!loaded)return;
+ if(tab==="shops")renderShops();
+ else if(tab==="bookings")renderBookings();
+ else renderMessages();
 }
-function emptyBox(icon, text){
-  return '<div class="empty"><div class="big">' + icon + "</div>" + esc(text) + "</div>";
+function emptyBox(ic,text){
+ return "<div class='card empty'><div class='eic'>"+icon(ic,"lg")+"</div><b>"+esc(text)+"</b></div>";
 }
 function renderShops(){
-  var q = $("search").value.trim().toLowerCase();
-  var list = data.shops.filter(function(s){
-    return !q || (nameOf(s.name) + " " + (s.city||"") + " " + (s.district||"") + " " +
-                  (s.phone||"") + " " + (s.owner||"")).toLowerCase().indexOf(q) > -1;
-  });
-  if(!list.length){ $("list").innerHTML = emptyBox("✂️", "Dükkân yok."); return; }
-  $("list").innerHTML = list.map(function(s){
-    var count = data.bookings.filter(function(b){ return b.shopId === s.id; }).length;
-    var pending = data.bookings.filter(function(b){
-      return b.shopId === s.id && b.status === "pending"; }).length;
-    var place = [s.district, s.city, s.country].filter(Boolean).join(", ");
-    var services = (s.services || []).map(function(sv){
-      return "<div><span>" + esc(nameOf(sv.name)) + (sv.dur ? " · " + esc(sv.dur) + " dk" : "") +
-             "</span><b>" + esc(sv.price) + "₺</b></div>";
-    }).join("");
-    var isActive = s.status === "active";
-    return '<div class="card">' +
-      '<div class="cardTop"><div class="avatar">✂️</div><div>' +
-        "<h3>" + esc(nameOf(s.name) || s.id) + "</h3>" +
-        '<div class="sub">' + esc(place || "Konum yok") +
-          (s.owner ? " · " + esc(s.owner) : "") + "</div></div>" +
-        '<span class="badge ' + (isActive ? "b-active" : "b-suspended") + '">' +
-          (isActive ? "Aktif" : "Askıda") + "</span></div>" +
-      '<div class="meta">' +
-        "<span>📞 " + esc(s.phone || "Telefon yok") + "</span>" +
-        "<span>🕐 " + esc(s.open || "?") + "–" + esc(s.close || "?") + "</span>" +
-        "<span>💺 " + esc(s.chairs != null ? s.chairs : "?") + " koltuk</span>" +
-        "<span>👥 " + esc(s.staff != null ? s.staff : "?") + " çalışan</span>" +
-        "<span>📅 " + count + " randevu" + (pending ? " (" + pending + " bekliyor)" : "") + "</span>" +
-      "</div>" +
-      (services ? '<div class="services">' + services + "</div>" : "") +
-      '<div class="actions">' +
-        (isActive
-          ? '<button class="act a-suspend" onclick="shopAction(\'' + esc(s.id) + '\',\'suspend\',this)">⏸ Askıya Al</button>'
-          : '<button class="act a-approve" onclick="shopAction(\'' + esc(s.id) + '\',\'approve\',this)">✓ Onayla</button>') +
-        '<button class="act a-pass" onclick="openPassword(\'' + esc(s.id) + '\')">🔑 Şifre Sıfırla</button>' +
-      "</div></div>";
-  }).join("");
+ const q=$("#search").value.trim().toLowerCase();
+ const list=data.shops.filter(s=>!q||
+  (nameOf(s.name)+" "+(s.city||"")+" "+(s.district||"")+" "+(s.phone||"")+" "+(s.owner||""))
+   .toLowerCase().includes(q));
+ if(!list.length){$("#list").innerHTML=emptyBox("shop",t("noShops"));return}
+ $("#list").innerHTML=list.map(s=>{
+  const count=data.bookings.filter(b=>b.shopId===s.id).length;
+  const pending=data.bookings.filter(b=>b.shopId===s.id&&b.status==="pending").length;
+  const place=[s.district,s.city,s.country].filter(Boolean).join(", ");
+  const services=(s.services||[]).map(sv=>
+   "<div><span>"+esc(nameOf(sv.name))+(sv.dur?" · "+esc(sv.dur)+" "+esc(t("min")):"")+
+   "</span><b>"+esc(money(sv.price))+"</b></div>").join("");
+  const isActive=s.status==="active";
+  return "<div class='card'><div class='cardTop'><span class='ava'>"+icon("scissors")+"</span><div>"+
+   "<h3>"+esc(nameOf(s.name)||s.id)+"</h3>"+
+   "<div class='sub'>"+esc(place||t("noPlace"))+(s.owner?" · "+esc(s.owner):"")+"</div></div>"+
+   "<span class='badge-st st-"+(isActive?"active":"suspended")+"'>"+
+    esc(isActive?t("active"):t("suspended"))+"</span></div>"+
+   "<div class='meta'>"+
+   "<span>"+icon("phone","sm")+esc(s.phone||t("noPhone"))+"</span>"+
+   "<span>"+icon("clock","sm")+esc(s.open||"?")+"–"+esc(s.close||"?")+"</span>"+
+   "<span>"+icon("chair","sm")+esc(s.chairs??"?")+" "+esc(t("chairs"))+"</span>"+
+   "<span>"+icon("users","sm")+esc(s.staff??"?")+" "+esc(t("staff"))+"</span>"+
+   "<span>"+icon("calendar","sm")+count+" "+esc(t("bookingsN"))+
+    (pending?" ("+pending+" "+esc(t("waiting"))+")":"")+"</span></div>"+
+   (services?"<div class='services'>"+services+"</div>":"")+
+   "<div class='actions'>"+
+   (isActive
+    ?"<button class='btn danger' data-shopact='suspend' data-id='"+esc(s.id)+"'>"+icon("pause","sm")+esc(t("suspend"))+"</button>"
+    :"<button class='btn okb' data-shopact='approve' data-id='"+esc(s.id)+"'>"+icon("check","sm")+esc(t("approve"))+"</button>")+
+   "<button class='btn ghost' data-resetpw='"+esc(s.id)+"'>"+icon("key","sm")+esc(t("resetPw"))+"</button>"+
+   "</div></div>";
+ }).join("");
+ bindShopActions();
 }
-var STATUS_TR = { pending:"Onay bekliyor", confirmed:"Onaylandı", rejected:"Reddedildi",
-  cancelled:"İptal edildi", completed:"Tamamlandı", "no-show":"Gelmedi" };
+const stKey=s=>"st_"+(s==="no-show"?"noShow":s);
 function renderBookings(){
-  var q = $("search").value.trim().toLowerCase();
-  var list = data.bookings.slice().sort(function(a,b){
-    return String(b.date + " " + b.time).localeCompare(String(a.date + " " + a.time));
-  }).filter(function(b){
-    var cust = b.customerName || b.name || b.customer || "";
-    return !q || (cust + " " + (b.phone||"") + " " + shopName(b.shopId)).toLowerCase().indexOf(q) > -1;
-  });
-  if(!list.length){ $("list").innerHTML = emptyBox("📅", "Randevu yok."); return; }
-  $("list").innerHTML = list.map(function(b){
-    var cust = b.customerName || b.name || b.customer || "Müşteri";
-    var svc = nameOf(b.serviceName) || nameOf(b.service) || "";
-    return '<div class="card"><div class="cardTop"><div class="avatar">📅</div><div>' +
-      "<h3>" + esc(cust) + "</h3>" +
-      '<div class="sub">' + esc(shopName(b.shopId)) + (svc ? " · " + esc(svc) : "") + "</div></div>" +
-      '<span class="badge b-' + esc(b.status || "pending") + '">' +
-        esc(STATUS_TR[b.status] || b.status || "") + "</span></div>" +
-      '<div class="meta"><span>🗓 ' + esc(b.date || "") + "</span><span>🕐 " + esc(b.time || "") + "</span>" +
-      "<span>📞 " + esc(b.phone || "") + "</span>" +
-      (b.price ? "<span>💰 " + esc(b.price) + "₺</span>" : "") + "</div></div>";
-  }).join("");
+ const q=$("#search").value.trim().toLowerCase();
+ const list=data.bookings.slice()
+  .sort((a,b)=>String(b.date+" "+b.time).localeCompare(String(a.date+" "+a.time)))
+  .filter(b=>{const cust=b.customerName||b.name||b.customer||"";
+   return !q||(cust+" "+(b.phone||"")+" "+shopName(b.shopId)).toLowerCase().includes(q)});
+ if(!list.length){$("#list").innerHTML=emptyBox("calendar",t("noBookings"));return}
+ $("#list").innerHTML=list.map(b=>{
+  const cust=b.customerName||b.name||b.customer||t("customer");
+  const svc=nameOf(b.serviceName)||nameOf(b.service)||"";
+  return "<div class='card'><div class='cardTop'><span class='ava'>"+icon("calendar")+"</span><div>"+
+   "<h3>"+esc(cust)+"</h3>"+
+   "<div class='sub'>"+esc(shopName(b.shopId))+(svc?" · "+esc(svc):"")+"</div></div>"+
+   "<span class='badge-st st-"+esc(b.status||"pending")+"'>"+
+    esc(t(stKey(b.status||"pending")))+"</span></div>"+
+   "<div class='meta'><span>"+icon("calendar","sm")+esc(b.date||"")+"</span>"+
+   "<span>"+icon("clock","sm")+esc(b.time||"")+"</span>"+
+   (b.phone?"<span>"+icon("phone","sm")+esc(b.phone)+"</span>":"")+
+   (b.price?"<span>"+icon("wallet","sm")+esc(money(b.price))+"</span>":"")+
+   "</div></div>";
+ }).join("");
 }
 function renderMessages(){
-  var q = $("search").value.trim().toLowerCase();
-  var list = data.messages.slice().sort(function(a,b){ return (b.date||0) - (a.date||0); })
-    .filter(function(m){
-      return !q || ((m.text||"") + " " + (m.phone||"") + " " + shopName(m.shopId))
-        .toLowerCase().indexOf(q) > -1;
-    });
-  if(!list.length){ $("list").innerHTML = emptyBox("💬", "Mesaj yok."); return; }
-  $("list").innerHTML = list.map(function(m){
-    var when = m.date ? new Date(m.date).toLocaleString("tr-TR",
-      { day:"2-digit", month:"short", hour:"2-digit", minute:"2-digit" }) : "";
-    var isBarber = m.from === "barber";
-    return '<div class="card"><div class="cardTop"><div>' +
-      '<span class="from ' + (isBarber ? "f-barber" : "f-customer") + '">' +
-        (isBarber ? "Berber" : "Müşteri") + "</span>" +
-      '<div class="sub" style="margin-top:6px">' + esc(shopName(m.shopId)) +
-        (m.phone ? " · 📞 " + esc(m.phone) : "") + (when ? " · " + esc(when) : "") + "</div></div></div>" +
-      '<div class="msgText">' + esc(m.text || "") + "</div></div>";
-  }).join("");
+ const q=$("#search").value.trim().toLowerCase();
+ const list=data.messages.slice()
+  .sort((a,b)=>(b.date||b.created||0)-(a.date||a.created||0))
+  .filter(m=>!q||((m.text||"")+" "+(m.phone||"")+" "+shopName(m.shopId))
+   .toLowerCase().includes(q));
+ if(!list.length){$("#list").innerHTML=emptyBox("message",t("noMessages"));return}
+ $("#list").innerHTML=list.map(m=>{
+  const ts=m.date||m.created;
+  const when=ts?new Date(ts).toLocaleString(lang,
+   {day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}):"";
+  const isBarber=m.from==="barber";
+  return "<div class='card'><div class='cardTop'><div>"+
+   "<span class='from "+(isBarber?"f-barber":"f-customer")+"'>"+
+    esc(isBarber?t("barber"):t("customer"))+"</span>"+
+   "<div class='sub' style='margin-top:7px'>"+esc(shopName(m.shopId))+
+    (m.phone?" · "+esc(m.phone):"")+(when?" · "+esc(when):"")+"</div></div></div>"+
+   "<div class='msgText'>"+esc(m.text||"")+"</div></div>";
+ }).join("");
 }
-function shopAction(id, action, btn){
-  var label = action === "approve" ? "onaylansın mı?" : "askıya alınsın mı?";
-  if(!confirm(shopName(id) + " " + label)) return;
-  btn.disabled = true; btn.textContent = "İşleniyor…";
-  api("/admin/shops/" + encodeURIComponent(id) + "/" + action, { method: "POST", body: {} })
-    .then(function(){
-      toast(action === "approve" ? "Dükkân onaylandı ✓" : "Dükkân askıya alındı ⏸");
-      loadData(false);
-    })
-    .catch(function(e){
-      if(e.status === 401){ logout(); toast("Oturum bitti, tekrar giriş yap."); return; }
-      toast("Olmadı, tekrar dene."); render();
-    });
+function bindShopActions(){
+ $$("#list [data-shopact]").forEach(btn=>btn.onclick=async()=>{
+  const id=btn.dataset.id,action=btn.dataset.shopact;
+  if(!confirm(shopName(id)+" "+t(action==="approve"?"confirmApprove":"confirmSuspend")))return;
+  btn.disabled=true;btn.textContent=t("processing");
+  try{
+   await api("/admin/shops/"+encodeURIComponent(id)+"/"+action,{method:"POST",body:{}});
+   toast(t(action==="approve"?"approvedOk":"suspendedOk"));
+   loadData(false);
+  }catch(e){if(e.status!==401){toast(t("failed"));render()}}
+ });
+ $$("#list [data-resetpw]").forEach(btn=>btn.onclick=()=>openPassword(btn.dataset.resetpw));
 }
 function openPassword(id){
-  pwShopId = id;
-  $("modalText").textContent = shopName(id) +
-    " için yeni giriş şifresi yaz. Berber yeni şifresiyle giriş yapacak.";
-  $("newPw").value = "";
-  $("modalWrap").classList.remove("hidden");
-  setTimeout(function(){ $("newPw").focus(); }, 60);
+ pwShopId=id;
+ modal("<h3>"+icon("key")+esc(t("resetPw"))+"</h3>"+
+  "<p><b>"+esc(shopName(id))+"</b> "+esc(t("resetPwText"))+"</p>"+
+  "<div class='field'><label>"+esc(t("newPw"))+"</label><div class='inp'>"+icon("lock")+
+  "<input id='newPw' type='password' autocomplete='new-password'></div></div>"+
+  "<div class='field'><label>"+esc(t("newPwAgain"))+"</label><div class='inp'>"+icon("lock")+
+  "<input id='newPw2' type='password' autocomplete='new-password'></div></div>"+
+  "<div class='row'><button class='btn ghost' id='pwCancel'>"+esc(t("cancel"))+"</button>"+
+  "<button class='btn pri' id='pwSave'>"+esc(t("save"))+"</button></div>");
+ $("#pwCancel").onclick=closeModal;
+ $("#pwSave").onclick=savePassword;
+ $("#newPw2").addEventListener("keydown",e=>{if(e.key==="Enter")savePassword()});
+ setTimeout(()=>{const el=$("#newPw");if(el)el.focus()},60);
 }
-function closeModal(){ $("modalWrap").classList.add("hidden"); pwShopId = null; }
-$("modalWrap").addEventListener("click", function(e){ if(e.target === this) closeModal(); });
-function savePassword(){
-  var pw = $("newPw").value.trim();
-  if(pw.length < 4){ toast("Şifre en az 4 karakter olsun."); return; }
-  var btn = $("savePwBtn");
-  btn.disabled = true; btn.textContent = "Kaydediliyor…";
-  api("/admin/shops/" + encodeURIComponent(pwShopId) + "/password",
-      { method: "POST", body: { password: pw } })
-    .then(function(){ closeModal(); toast("Şifre değişti ✓"); })
-    .catch(function(e){
-      if(e.status === 401){ closeModal(); logout(); toast("Oturum bitti, tekrar giriş yap."); return; }
-      toast("Olmadı, tekrar dene.");
-    })
-    .then(function(){ btn.disabled = false; btn.textContent = "Kaydet"; });
+async function savePassword(){
+ const pw=$("#newPw").value,pw2=$("#newPw2").value;
+ if(pw.length<4){toast(t("pwShort"));$("#newPw").focus();return}
+ if(pw!==pw2){toast(t("passMismatch"));$("#newPw2").focus();return}
+ const btn=$("#pwSave");btn.disabled=true;btn.textContent=t("saving");
+ try{
+  await api("/admin/shops/"+encodeURIComponent(pwShopId)+"/password",
+   {method:"POST",body:{password:pw}});
+  closeModal();toast(t("pwChanged"));
+ }catch(e){
+  btn.disabled=false;btn.textContent=t("save");
+  if(e.status!==401)toast(t("failed"));
+ }
 }
-if(token) showPanel();
+
+/* ---------- başlat ---------- */
+applyLang();
+setTab("shops");
+if(token)showPanel();
 </script>
 </body>
 </html>

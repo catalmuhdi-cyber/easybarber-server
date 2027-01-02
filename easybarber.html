@@ -453,6 +453,16 @@ input,select,textarea{max-width:100%}
 .langs button{background:transparent;border:0;box-shadow:none}
 body:has(#shell.on) .langs{display:none}
 @media(min-width:768px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.svclist{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* fix v2027-01-02i: phone/tablet overflow + nav fit */
+nav#nav button{min-width:0;flex:1 1 auto;padding-inline:8px}
+@media(max-width:380px){nav#nav button{font-size:10px;padding-inline:5px}nav#nav{gap:1px;padding:6px}}
+@media(min-width:768px){nav#nav button{flex:none}}
+@media(max-width:520px){.two,.three{grid-template-columns:minmax(0,1fr)}}
+.editrow{flex-wrap:wrap}.editrow .grow{flex:1 1 130px}
+.inp select{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.summary{flex-wrap:wrap}.summary .btn{flex:1 1 auto}
+.topbar .logo{white-space:nowrap}.rolelbl{white-space:nowrap}
+.auth-card,.ob-card{min-width:0}
 </style>
 <script>
 "use strict";
@@ -525,7 +535,7 @@ tr:{tag:"Randevun, cebinde.",q:"Berber misin, müşteri misin?",
  noShowDone:"Gelmedi olarak işaretlendi",walkinAdded:"Kapı müşterisi eklendi",cancelledOk:"İsteğin iptal edildi",
  reviews:"yorum",noReviews:"Henüz yorum yok",km:"km",away:"uzakta",
  favEmpty:"Favorin yok",favEmptyD:"Berber kartındaki kalbe dokunarak favorilerine ekleyebilirsin.",
- seeAll:"Tümünü gör",profileShop:"Dükkanım",moreLang:"Daha fazla dil",country:"Ülke",passAgain:"Şifreyi tekrar yaz",passMismatch:"Şifreler uyuşmuyor, tekrar yaz.",currency:"Para birimi",or:"veya",guestGo:"Misafir olarak devam et",sessionReset:"Başka cihazda giriş yapıldı. Tekrar giriş yap."},
+ breakStart:"Mola başlangıcı",breakEnd:"Mola bitişi",seeAll:"Tümünü gör",profileShop:"Dükkanım",moreLang:"Daha fazla dil",country:"Ülke",passAgain:"Şifreyi tekrar yaz",passMismatch:"Şifreler uyuşmuyor, tekrar yaz.",currency:"Para birimi",or:"veya",guestGo:"Misafir olarak devam et",sessionReset:"Başka cihazda giriş yapıldı. Tekrar giriş yap."},
 en:{tag:"Your appointment, in your pocket.",q:"Are you a barber or a customer?",
  custT:"I'm a customer",custD:"See nearby barbers, pick a service and send your booking request.",
  barbT:"I'm a barber",barbD:"Manage your shop, approve requests and message your customers.",
@@ -581,7 +591,7 @@ en:{tag:"Your appointment, in your pocket.",q:"Are you a barber or a customer?",
  noShowDone:"Marked as no-show",walkinAdded:"Walk-in customer added",cancelledOk:"Your request was cancelled",
  reviews:"reviews",noReviews:"No reviews yet",km:"km",away:"away",
  favEmpty:"No favorites yet",favEmptyD:"Tap the heart on a barber card to add favorites.",
- seeAll:"See all",profileShop:"My shop",moreLang:"More languages",country:"Country",passAgain:"Repeat password",passMismatch:"Passwords do not match.",currency:"Currency",or:"or",guestGo:"Continue as guest",sessionReset:"Signed in on another device. Please log in again."},
+ breakStart:"Break starts",breakEnd:"Break ends",seeAll:"See all",profileShop:"My shop",moreLang:"More languages",country:"Country",passAgain:"Repeat password",passMismatch:"Passwords do not match.",currency:"Currency",or:"or",guestGo:"Continue as guest",sessionReset:"Signed in on another device. Please log in again."},
 ar:{tag:"موعدك في جيبك.",q:"هل أنت حلاق أم زبون؟",
  custT:"أنا زبون",custD:"شاهد الحلاقين القريبين، اختر الخدمة وأرسل طلب الحجز.",
  barbT:"أنا حلاق",barbD:"أدر محلك، وافق على الطلبات وراسل زبائنك.",
@@ -637,7 +647,7 @@ ar:{tag:"موعدك في جيبك.",q:"هل أنت حلاق أم زبون؟",
  noShowDone:"تم التعليم كلم يحضر",walkinAdded:"تمت إضافة الزبون",cancelledOk:"تم إلغاء طلبك",
  reviews:"تقييم",noReviews:"لا تقييمات بعد",km:"كم",away:"بعيد",
  favEmpty:"لا مفضلة بعد",favEmptyD:"اضغط القلب على بطاقة الحلاق لإضافته إلى المفضلة.",
- seeAll:"عرض الكل",profileShop:"محلي",moreLang:"المزيد من اللغات",country:"الدولة",passAgain:"أعد كتابة كلمة السر",passMismatch:"كلمتا السر غير متطابقتين.",currency:"العملة",or:"أو",guestGo:"المتابعة كضيف",sessionReset:"تم تسجيل الدخول على جهاز آخر. سجّل الدخول مرة أخرى."}
+ breakStart:"بداية الاستراحة",breakEnd:"نهاية الاستراحة",seeAll:"عرض الكل",profileShop:"محلي",moreLang:"المزيد من اللغات",country:"الدولة",passAgain:"أعد كتابة كلمة السر",passMismatch:"كلمتا السر غير متطابقتين.",currency:"العملة",or:"أو",guestGo:"المتابعة كضيف",sessionReset:"تم تسجيل الدخول على جهاز آخر. سجّل الدخول مرة أخرى."}
 };
 /* Diğer diller: ana etiketler çevrili, kalanı İngilizce yedek */
 const PARTIAL={
@@ -735,11 +745,11 @@ const TR_DISTRICTS={
 "Hatay":"Altınözü|Antakya|Arsuz|Belen|Defne|Dörtyol|Erzin|Hassa|İskenderun|Kırıkhan|Kumlu|Payas|Reyhanlı|Samandağ|Yayladağı",
 "Manisa":"Ahmetli|Akhisar|Alaşehir|Demirci|Gölmarmara|Gördes|Kırkağaç|Köprübaşı|Kula|Salihli|Sarıgöl|Saruhanlı|Selendi|Soma|Şehzadeler|Turgutlu|Yunusemre",
 "Kayseri":"Akkışla|Bünyan|Develi|Felahiye|Hacılar|İncesu|Kocasinan|Melikgazi|Özvatan|Pınarbaşı|Sarıoğlan|Sarız|Talas|Tomarza|Yahyalı|Yeşilhisar",
-"Samsun":"19 Mayıs|Alaçam|Asarcık|Atakum|Ayvacık|Bafra|Canik|Çarşamba|Havza|İlkadım|Kavak|Ladik|Ondokuzmayıs|Salıpazarı|Tekkeköy|Terme|Vezirköprü|Yakakent",
-"Balıkesir":"Altıeylül|Ayvalık|Balya|Bandırma|Bigadiç|Burhaniye|Dursunbey|Edremit|Erdek|Gömeç|Gönen|Havran|İvrindi|Karesi|Kepsut|Manyas|Marmara|İvrindi|Savaştepe|Sındırgı|Susurluk",
+"Samsun":"19 Mayıs|Alaçam|Asarcık|Atakum|Ayvacık|Bafra|Canik|Çarşamba|Havza|İlkadım|Kavak|Ladik|Salıpazarı|Tekkeköy|Terme|Vezirköprü|Yakakent",
+"Balıkesir":"Altıeylül|Ayvalık|Balya|Bandırma|Bigadiç|Burhaniye|Dursunbey|Edremit|Erdek|Gömeç|Gönen|Havran|İvrindi|Karesi|Kepsut|Manyas|Marmara|Savaştepe|Sındırgı|Susurluk",
 "Kahramanmaraş":"Afşin|Andırın|Çağlayancerit|Dulkadiroğlu|Ekinözü|Elbistan|Göksun|Nurhak|Onikişubat|Pazarcık|Türkoğlu",
 "Van":"Bahçesaray|Başkale|Çaldıran|Çatak|Edremit|Erciş|Gevaş|Gürpınar|İpekyolu|Muradiye|Özalp|Saray|Tuşba",
-"Aydın":"Bozdoğan|Buharkent|Çine|Didim|Efeler|Germencik|İncirliova|Karacasu|Karpuzlu|Koçarlı|Köşk|Kuşadası|Kuyucak|Nazilli|Priene|Söke|Sultanhisar|Yenipazar",
+"Aydın":"Bozdoğan|Buharkent|Çine|Didim|Efeler|Germencik|İncirliova|Karacasu|Karpuzlu|Koçarlı|Köşk|Kuşadası|Kuyucak|Nazilli|Söke|Sultanhisar|Yenipazar",
 "Tekirdağ":"Çerkezköy|Çorlu|Ergene|Hayrabolu|Kapaklı|Malkara|Marmaraereğlisi|Muratlı|Saray|Süleymanpaşa|Şarköy",
 "Sakarya":"Adapazarı|Akyazı|Arifiye|Erenler|Ferizli|Geyve|Hendek|Karapürçek|Karasu|Kaynarca|Kocaali|Pamukova|Sapanca|Serdivan|Söğütlü|Taraklı",
 "Muğla":"Bodrum|Dalaman|Datça|Fethiye|Kavaklıdere|Köyceğiz|Marmaris|Menteşe|Milas|Ortaca|Seydikemer|Ula|Yatağan",
@@ -749,7 +759,7 @@ const TR_DISTRICTS={
 "Trabzon":"Akçaabat|Araklı|Arsin|Beşikdüzü|Çarşıbaşı|Çaykara|Dernekpazarı|Düzköy|Hayrat|Köprübaşı|Maçka|Of|Ortahisar|Sürmene|Şalpazarı|Tonya|Vakfıkebir|Yomra",
 "Denizli":"Acıpayam|Babadağ|Baklan|Bekilli|Beyağaç|Bozkurt|Buldan|Çal|Çameli|Çardak|Çivril|Güney|Honaz|Kale|Merkezefendi|Pamukkale|Sarayköy|Serinhisar|Tavas",
 "Ordu":"Akkuş|Altınordu|Aybastı|Çamaş|Çatalpınar|Çaybaşı|Fatsa|Gölköy|Gülyalı|Gürgentepe|İkizce|Kabadüz|Kabataş|Korgan|Kumru|Mesudiye|Perşembe|Ulubey|Ünye",
-"Afyonkarahisar":"Başmakçı|Bayat|Bolvadin|Çay|Çobanlar|Dazkırı|Dinar|Emirdağ|Evciler|Hocalar|İhsaniye|İscehisar|Kızılören|Merkez|Sandıklı|Sinpaşa|Şuhut",
+"Afyonkarahisar":"Başmakçı|Bayat|Bolvadin|Çay|Çobanlar|Dazkırı|Dinar|Emirdağ|Evciler|Hocalar|İhsaniye|İscehisar|Kızılören|Merkez|Sandıklı|Sinanpaşa|Şuhut",
 "Sivas":"Akıncılar|Altınyayla|Divriği|Doğanşar|Gemerek|Gölova|Gürün|Hafik|İmranlı|Kangal|Koyulhisar|Merkez|Şarkışla|Ulaş|Yıldızeli|Zara",
 "Elazığ":"Ağın|Alacakaya|Arıcak|Baskil|Karakoçan|Keban|Kovancılar|Maden|Merkez|Palu|Sivrice",
 "Malatya":"Akçadağ|Arapgir|Arguvan|Battalgazi|Darende|Doğanşehir|Doğanyol|Hekimhan|Kale|Kuluncak|Pütürge|Yazıhan|Yeşilyurt"
@@ -769,9 +779,14 @@ function locSelects(prefix,loc){
   "<select id='"+prefix+"Dist'>"+dists.map(d=>opt(d,loc.district)).join("")+"</select></div></div></div>";
 }
 function bindLoc(prefix,loc,rerenderFn){
- const co=$("#"+prefix+"Country"),ci=$("#"+prefix+"City");
- if(co)co.onchange=()=>{loc.country=co.value;loc.city=citiesOf(loc.country)[0]||"";loc.district=districtsOf(loc.country,loc.city)[0]||"";rerenderFn()};
- if(ci)ci.onchange=()=>{loc.city=ci.value;loc.district=districtsOf(loc.country,loc.city)[0]||"";rerenderFn()};
+ const co=$("#"+prefix+"Country"),ci=$("#"+prefix+"City"),di=$("#"+prefix+"Dist");
+ const fill=(el,vals,sel)=>{if(!el)return;el.innerHTML=vals.map(v=>"<option value='"+esc(v)+"'"+(v===sel?" selected":"")+">"+esc(v)+"</option>").join("")};
+ if(co)co.onchange=()=>{loc.country=co.value;loc.city=citiesOf(loc.country)[0]||"";
+  loc.district=districtsOf(loc.country,loc.city)[0]||"";
+  fill(ci,citiesOf(loc.country),loc.city);fill(di,districtsOf(loc.country,loc.city),loc.district)};
+ if(ci)ci.onchange=()=>{loc.city=ci.value;loc.district=districtsOf(loc.country,loc.city)[0]||"";
+  fill(di,districtsOf(loc.country,loc.city),loc.district)};
+ if(di)di.onchange=()=>{loc.district=di.value};
 }
 
 
@@ -790,7 +805,10 @@ async function api(path,opt){
  opt=opt||{};const h={"Content-Type":"application/json","X-Device-Id":DEVICE_ID};
  if(opt.auth&&S.token)h.Authorization="Bearer "+S.token;
  if(opt.custAuth&&S.custToken)h.Authorization="Bearer "+S.custToken;
- const r=await fetch(API+path,{method:opt.method||"GET",headers:h,body:opt.body?JSON.stringify(opt.body):undefined});
+ let r;const ctrl=new AbortController();const killer=setTimeout(()=>ctrl.abort(),90000);
+ try{r=await fetch(API+path,{method:opt.method||"GET",headers:h,signal:ctrl.signal,body:opt.body?JSON.stringify(opt.body):undefined})}
+ catch(e){clearTimeout(killer);const err=new Error("network");err.status=0;throw err}
+ clearTimeout(killer);
  let d={};try{d=await r.json()}catch(e){}
  if(!r.ok){const e=new Error(d.error||("http_"+r.status));e.status=r.status;e.data=d;
   if(r.status===401&&(opt.auth||opt.custAuth)&&d.error!=="wrong_password")
@@ -882,7 +900,7 @@ const cleanPhone=p=>String(p||"").replace(/[^\d+]/g,"");
 async function loadShops(){const d=await api("/shops");S.shops=d.shops||[];S.reviews=d.reviews||[];return S.shops}
 
 /* ---------- ekran akışı ---------- */
-function showPick(){stopMsgPoll();S.role=null;$("#stage").innerHTML="";$("#pick").classList.remove("hide");applyLang()}
+function showPick(){stopMsgPoll();S.role=null;authTab="login";$("#stage").innerHTML="";$("#pick").classList.remove("hide");applyLang()}
 function hidePick(){$("#pick").classList.add("hide")}
 $("#roleCust").onclick=()=>{hidePick();S.role="customer";
  if(!S.cust||!S.custToken)showAuth();
@@ -891,9 +909,11 @@ $("#roleBarb").onclick=()=>{hidePick();S.role="barber";
  if(S.token&&S.myShop)showBarber();else showBarberAuth()};
 function switchRole(){showPick()}
 function rerender(){applyLang();
+ const wasDetail=!!$("#svcList"),conv=S.convKey;
  if(introActive)showOnboarding();
- else if(S.role==="customer"&&S.cust)showCustomer(S.view);
- else if(S.role==="barber"&&S.token)showBarber(S.view);
+ else if(S.role==="customer"&&S.cust){showCustomer(S.view);
+  if(wasDetail&&S.detail)openDetail(S.detail.id);else if(conv)S.convKey=conv}
+ else if(S.role==="barber"&&S.token){showBarber(S.view);if(conv)S.convKey=conv}
  else if(S.role==="customer")showAuth();
  else if(S.role==="barber")showBarberAuth();
  else showPick()}
@@ -931,6 +951,7 @@ function showOnboarding(){
 /* ---------- müşteri giriş/kayıt/misafir ---------- */
 let authTab="login";
 function showAuth(){
+ const keepName=($("#auName")||{}).value||"",keepPhone=($("#auPhone")||{}).value||"";
  $("#stage").innerHTML="<div class='center-wrap'><div style='width:100%;max-width:470px'>"+
   "<button class='backlink' id='authBack'>"+icon("chev","sm")+esc(t("back"))+"</button>"+
   "<div class='auth-card'><div class='badge'>"+icon("scissors","lg")+"</div>"+
@@ -938,9 +959,9 @@ function showAuth(){
   "<div class='tabs'>"+["login","register"].map(k=>
     "<button data-tab='"+k+"' class='"+(authTab===k?"on":"")+"'>"+esc(t(k))+"</button>").join("")+"</div>"+
   (authTab!=="login"?"<div class='field'><label>"+esc(t("name"))+"</label><div class='inp'>"+icon("user")+
-    "<input id='auName' placeholder='"+esc(t("namePh"))+"' autocomplete='name'></div></div>":"")+
+    "<input id='auName' value='"+esc(keepName)+"' placeholder='"+esc(t("namePh"))+"' autocomplete='name'></div></div>":"")+
   "<div class='field'><label>"+esc(t("phone"))+" *</label><div class='inp'>"+icon("phone")+
-  "<input id='auPhone' type='tel' inputmode='tel' placeholder='"+esc(t("phonePh"))+"' autocomplete='tel'></div></div>"+
+  "<input id='auPhone' type='tel' inputmode='tel' value='"+esc(keepPhone)+"' placeholder='"+esc(t("phonePh"))+"' autocomplete='tel'></div></div>"+
   (authTab==="guest"?"<p class='sub2'>"+esc(t("guestD"))+"</p>":"")+
   "<button class='btn pri block' id='auGo'>"+esc(t("cont"))+"</button>"+
   "<div class='ordiv'>"+esc(t("or"))+"</div>"+
@@ -1052,6 +1073,7 @@ async function custHome(){
   renderShopList();
  });
  try{await loadShops()}catch(e){
+  if(!$("#homeBody"))return;
   $("#homeBody").innerHTML="<div class='card empty'><div class='eic'>"+icon("help","lg")+"</div><b>"+esc(t("connErr"))+"</b>"+
    "<button class='btn pri' style='margin-top:14px' onclick='custHome()'>"+esc(t("retry"))+"</button></div>";return}
  renderShopList();
@@ -1090,9 +1112,10 @@ function renderShopList(){
  body.innerHTML=(showMap?"<div id='mapWrap'><div id='map'></div><div class='mapnote'>"+icon("pin","sm")+esc(t("mapNote"))+"</div></div>":"")+
   "<div class='grid'>"+list.map(shopCard).join("")+"</div>";
  if(showMap)initMap(list);
- $$("#homeBody [data-shop]").forEach(c=>c.onclick=e=>{
+ $$("#homeBody [data-shop]").forEach(c=>{c.onclick=e=>{
   if(e.target.closest("[data-fav]"))return;
-  openDetail(c.dataset.shop)});
+  openDetail(c.dataset.shop)};
+  c.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openDetail(c.dataset.shop)}}});
  $$("#homeBody [data-fav]").forEach(b=>b.onclick=e=>{e.stopPropagation();toggleFav(b.dataset.fav);renderShopList()});
 }
 function toggleFav(id){
@@ -1127,7 +1150,8 @@ function initMap(list){
     "<span class='pb'><b>"+(i+1)+"</b></span></button>";
   });
   el.innerHTML=html;
-  $$("#map [data-pin]").forEach(p=>p.onclick=e=>{e.stopPropagation();openDetail(p.dataset.pin)});
+  $$("#map [data-pin]").forEach(p=>p.onclick=e=>{e.stopPropagation();
+   if(Date.now()-(st.movedAt||0)<250)return;openDetail(p.dataset.pin)});
  }
  draw();
  let drag=null;
@@ -1135,7 +1159,7 @@ function initMap(list){
  el.addEventListener("pointermove",e=>{
   if(!drag)return;
   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
-  if(Math.abs(dx)+Math.abs(dy)>4)drag.moved=true;
+  if(Math.abs(dx)+Math.abs(dy)>4){drag.moved=true;st.movedAt=Date.now()}
   const[cx,cy]=proj(drag.lat,drag.lng,st.z);
   const n=2**st.z;
   st.lng=(cx-dx)/(n*256)*360-180;
@@ -1211,10 +1235,11 @@ function renderTimes(){
  const now=new Date(),nowM=now.getHours()*60+now.getMinutes();
  const isToday=S.selDate===todayStr();
  const blocked=sh.blocked||[];let html="";
+ const bs=sh.breakStart?mins(sh.breakStart):-1,be=sh.breakEnd?mins(sh.breakEnd):-1;
  for(let m=o;m<c;m+=step){
   const tm=pad(Math.floor(m/60)%24)+":"+pad(m%60);
   const past=isToday&&m<=nowM;
-  const blk=blocked.includes(S.selDate+" "+tm)||blocked.includes(tm);
+  const blk=blocked.includes(S.selDate+" "+tm)||blocked.includes(tm)||(bs>=0&&be>bs&&m>=bs&&m<be);
   html+="<button class='time "+(S.selTime===tm?"on":"")+"' data-time='"+tm+"' "+(past||blk?"disabled":"")+">"+tm+"</button>";
  }
  el.innerHTML=html||"<p class='sub'>—</p>";
@@ -1234,7 +1259,7 @@ async function sendBooking(){
  if(!validPhone(phone)){toast(t("phoneReq"));$("#bkPhone").focus();return}
  const btn=$("#bkSend");btn.disabled=true;
  try{
-  if(!S.cust||S.cust.phone!==phone){
+  if(!S.cust||!S.custToken||S.cust.phone!==phone){
    const d=await api("/customer/login",{method:"POST",body:{phone,name,deviceId:DEVICE_ID}});
    S.custToken=d.token;store.set("custToken",S.custToken)}
   await api("/bookings",{method:"POST",custAuth:true,body:{
@@ -1255,6 +1280,7 @@ async function sendBooking(){
 
 /* ---------- taleplerim ---------- */
 async function custRequests(){
+ if(!S.cust){showAuth();return}
  const m=$("#main");
  m.innerHTML="<h2 class='page'>"+esc(t("requests"))+"</h2><p class='sub'>"+esc(S.cust?S.cust.phone:"")+"</p>"+
   "<div id='reqBody'><div class='skel'></div><div class='skel'></div></div>";
@@ -1262,7 +1288,7 @@ async function custRequests(){
   if(!S.shops.length)await loadShops();
   const d=await api("/customers/me/bookings?phone="+encodeURIComponent(S.cust.phone),{custAuth:true});
   S.myBookings=(d.bookings||[]).slice().sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
- }catch(e){$("#reqBody").innerHTML=errCard("custRequests()");return}
+ }catch(e){if($("#reqBody"))$("#reqBody").innerHTML=errCard("custRequests()");return}
  const body=$("#reqBody");if(!body)return;
  if(!S.myBookings.length){
   body.innerHTML="<div class='card empty'><div class='eic'>"+icon("calendar","lg")+"</div>"+
@@ -1329,6 +1355,7 @@ function threadHTML(g,meFrom){
   "<small>"+esc(fmtWhen(m.created||Date.now()))+"</small></div>").join("")+"</div>";
 }
 async function custMessages(){
+ if(!S.cust){showAuth();return}
  const m=$("#main");
  m.innerHTML="<h2 class='page'>"+esc(t("messages"))+"</h2><p class='sub'>EasyBarber</p><div id='msgBody'><div class='skel'></div></div>";
  const load=async()=>{
@@ -1444,6 +1471,8 @@ function mrow(ic,label,sub,act,danger){
 /* ================= BERBER ================= */
 let barbTab="login";
 async function showBarberAuth(){
+ const keep={};["bShop","bPass","rName","rPhone","rOpen","rClose","rPass","rPass2"].forEach(id=>{
+  const el=document.getElementById(id);if(el)keep[id]=el.value});
  $("#stage").innerHTML="<div class='center-wrap'><div style='width:100%;max-width:470px'>"+
   "<button class='backlink' id='bBack'>"+icon("chev","sm")+esc(t("back"))+"</button>"+
   "<div class='auth-card'><div class='badge'>"+icon("scissors","lg")+"</div>"+
@@ -1475,6 +1504,8 @@ async function showBarberAuth(){
     showBarber("panel");
    }catch(e){btn.disabled=false;toast(e.status===401?t("wrongPass"):t("connErr"))}
   };
+  if(keep.bShop&&$("#bShop"))$("#bShop").value=keep.bShop;
+  if(keep.bPass)$("#bPass").value=keep.bPass;
   $("#bGo").onclick=go;
   $("#bPass").addEventListener("keydown",e=>{if(e.key==="Enter")go()});
  }else{
@@ -1489,11 +1520,12 @@ async function showBarberAuth(){
    "<div class='field'><label>"+esc(t("shopPassword"))+" *</label><div class='inp'>"+icon("lock")+"<input id='rPass' type='password' autocomplete='new-password'></div></div>"+
    "<div class='field'><label>"+esc(t("passAgain"))+" *</label><div class='inp'>"+icon("lock")+"<input id='rPass2' type='password' autocomplete='new-password'></div></div>"+
    "<button class='btn gold block' id='rGo'>"+icon("plus","sm")+esc(t("createShop"))+"</button>";
-  bindLoc("r",window._rLoc,()=>{const keep={n:$("#rName").value,ph:$("#rPhone").value,o:$("#rOpen").value,c:$("#rClose").value,p:$("#rPass").value,p2:$("#rPass2").value};
-   showBarberAuth().then(()=>{if($("#rName")){$("#rName").value=keep.n;$("#rPhone").value=keep.ph;$("#rOpen").value=keep.o;$("#rClose").value=keep.c;$("#rPass").value=keep.p;$("#rPass2").value=keep.p2}})});
+  bindLoc("r",window._rLoc);
+  ["rName","rPhone","rOpen","rClose","rPass","rPass2"].forEach(id=>{
+   if(keep[id]&&document.getElementById(id))document.getElementById(id).value=keep[id]});
   $("#rGo").onclick=async()=>{
    const name=$("#rName").value.trim(),phone=cleanPhone($("#rPhone").value),password=$("#rPass").value;
-   if(!name||!validPhone(phone)||!password){toast(t("fillAll"));return}
+   if(!name||!validPhone(phone)||password.length<4){toast(t("fillAll"));return}
    if(password!==$("#rPass2").value){toast(t("passMismatch"));$("#rPass2").focus();return}
    const btn=$("#rGo");btn.disabled=true;
    try{
@@ -1501,7 +1533,8 @@ async function showBarberAuth(){
      name:{tr:name,en:name,ar:name},phone,password,
      country:$("#rCountry").value,city:$("#rCity").value,district:$("#rDist").value,
      open:$("#rOpen").value||"09:00",close:$("#rClose").value||"20:00",
-     slot:30,chairs:1,staff:1,lat:41.0082,lng:28.9784}});
+     slot:30,chairs:1,staff:1,
+     lat:$("#rCity").value==="İstanbul"?41.0082:null,lng:$("#rCity").value==="İstanbul"?28.9784:null}});
     S.token=d.token;S.myShop=d.shop;
     store.set("token",S.token);store.set("myShop",S.myShop);
     toast(t("saved"));showBarber("panel");
@@ -1526,7 +1559,7 @@ async function loadBarberData(){
 async function refreshBarberBadges(){
  try{await loadBarberData();
   setBadge("panel",S.barberBookings.filter(b=>b.status==="pending").length);
- }catch(e){if(e.status===401)barberLogout()}
+ }catch(e){}
  try{const d=await api("/messages",{auth:true});S.msgs=d.messages||[];
   const seen=store.get("seenMsgsB",0);
   setBadge("messages",S.msgs.filter(m=>m.from==="customer"&&(m.created||0)>seen).length);
@@ -1586,7 +1619,7 @@ async function barberPanel(){
  m.innerHTML="<h2 class='page'>"+esc(S.myShop?locName(S.myShop.name):t("panel"))+"</h2>"+
   "<p class='sub'>"+esc(fmtDate(todayStr()))+"</p><div id='panelBody'><div class='skel'></div><div class='skel'></div></div>";
  try{await loadBarberData();await loadShops()}catch(e){
-  if(e.status===401)return barberLogout();
+  if(e.status===401)return;
   const b=$("#panelBody");if(b)b.innerHTML=errCard("barberPanel()");return}
  const body=$("#panelBody");if(!body)return;
  const td=todayStr();
@@ -1661,7 +1694,7 @@ async function barberCalendar(){
  $("#calDays").innerHTML=html;
  $$("#calDays .day").forEach(b=>b.onclick=()=>{S.calDate=b.dataset.cal;barberCalendar()});
  try{await loadBarberData()}catch(e){
-  if(e.status===401)return barberLogout();
+  if(e.status===401)return;
   const b=$("#calBody");if(b)b.innerHTML=errCard("barberCalendar()");return}
  const body=$("#calBody");if(!body)return;
  const list=S.barberBookings.filter(b=>b.date===S.calDate);
@@ -1677,10 +1710,16 @@ async function barberServices(){
  m.innerHTML="<h2 class='page'>"+esc(t("services"))+"</h2><p class='sub'>"+esc(S.myShop?locName(S.myShop.name):"")+"</p>"+
   "<div id='svcBody'><div class='skel'></div><div class='skel'></div></div>";
  try{await loadBarberData()}catch(e){
-  if(e.status===401)return barberLogout();
+  if(e.status===401)return;
   const b=$("#svcBody");if(b)b.innerHTML=errCard("barberServices()");return}
  const body=$("#svcBody");if(!body)return;
  const sh=S.myShop;
+ window._siLoc={country:sh.country||"TR",city:sh.city||citiesOf(sh.country||"TR")[0]||"",
+  district:sh.district||""};
+ if(!citiesOf(window._siLoc.country).includes(window._siLoc.city))
+  window._siLoc.city=citiesOf(window._siLoc.country)[0]||"";
+ if(!districtsOf(window._siLoc.country,window._siLoc.city).includes(window._siLoc.district))
+  window._siLoc.district=districtsOf(window._siLoc.country,window._siLoc.city)[0]||"";
  body.innerHTML=
   "<div class='card panelcard'><h3>"+icon("wallet")+esc(t("currency"))+"</h3><div class='currow'>"+
   CURS.map(([c,sym])=>"<button data-cur='"+c+"' class='"+(c===cur?"on":"")+"'>"+esc(sym)+" "+c+"</button>").join("")+"</div></div>"+
@@ -1702,11 +1741,12 @@ async function barberServices(){
   "<div class='field'><label>"+esc(t("openT"))+"</label><div class='inp'><input id='hOpen' type='time' value='"+esc(sh.open||"09:00")+"'></div></div>"+
   "<div class='field'><label>"+esc(t("closeT"))+"</label><div class='inp'><input id='hClose' type='time' value='"+esc(sh.close||"20:00")+"'></div></div>"+
   "<div class='field'><label>"+esc(t("slotLbl"))+"</label><div class='inp'><input id='hSlot' type='number' min='10' step='5' value='"+esc(sh.slot||30)+"'></div></div></div>"+
+  "<div class='two'><div class='field'><label>"+esc(t("breakStart"))+"</label><div class='inp'><input id='hBreakS' type='time' value='"+esc(sh.breakStart||"")+"'></div></div>"+
+  "<div class='field'><label>"+esc(t("breakEnd"))+"</label><div class='inp'><input id='hBreakE' type='time' value='"+esc(sh.breakEnd||"")+"'></div></div></div>"+
   "<button class='btn pri block' id='hSave'>"+icon("check","sm")+esc(t("save"))+"</button></div>"+
   "<div class='card panelcard'><h3>"+icon("shop")+esc(t("shopInfo"))+"</h3>"+
   "<div class='field'><label>"+esc(t("shopName"))+"</label><div class='inp'>"+icon("shop")+"<input id='siName' value='"+esc(locName(sh.name))+"'></div></div>"+
-  "<div class='two'><div class='field'><label>"+esc(t("city"))+"</label><div class='inp'>"+icon("pin")+"<input id='siCity' value='"+esc(sh.city||"")+"'></div></div>"+
-  "<div class='field'><label>"+esc(t("district"))+"</label><div class='inp'>"+icon("pin")+"<input id='siDist' value='"+esc(sh.district||"")+"'></div></div></div>"+
+  locSelects("si",window._siLoc)+
   "<div class='field'><label>"+esc(t("phone"))+"</label><div class='inp'>"+icon("phone")+"<input id='siPhone' type='tel' value='"+esc(sh.phone||"")+"'></div></div>"+
   "<div class='two'><div class='field'><label>"+esc(t("chairs"))+"</label><div class='inp'>"+icon("chair")+"<input id='siChairs' type='number' min='1' value='"+esc(sh.chairs||1)+"'></div></div>"+
   "<div class='field'><label>"+esc(t("staff"))+"</label><div class='inp'>"+icon("users")+"<input id='siStaff' type='number' min='1' value='"+esc(sh.staff||1)+"'></div></div></div>"+
@@ -1715,6 +1755,7 @@ async function barberServices(){
   "<div class='field'><label>"+esc(t("newPass"))+"</label><div class='inp'>"+icon("lock")+"<input id='npPass' type='password' autocomplete='new-password'></div></div>"+
   "<button class='btn navy block' id='npSave'>"+icon("lock","sm")+esc(t("changePass"))+"</button></div>";
  $$("#svcBody [data-cur]").forEach(b=>b.onclick=()=>{cur=b.dataset.cur;store.set("currency",cur);barberServices()});
+ bindLoc("si",window._siLoc);
  const saveServices=async(list)=>{
   const d=await api("/barber/services",{method:"PUT",auth:true,body:{services:list}});
   S.myShop=d.shop;store.set("myShop",S.myShop);toast(t("saved"));barberServices();
@@ -1737,20 +1778,22 @@ async function barberServices(){
  };
  $("#hSave").onclick=async()=>{
   try{const d=await api("/barber/hours",{method:"PUT",auth:true,body:{
-    open:$("#hOpen").value,close:$("#hClose").value,slot:+$("#hSlot").value||30}});
+    open:$("#hOpen").value,close:$("#hClose").value,slot:+$("#hSlot").value||30,
+    breakStart:$("#hBreakS").value,breakEnd:$("#hBreakE").value}});
    S.myShop=d.shop;store.set("myShop",S.myShop);toast(t("saved"));
   }catch(e){toast(t("connErr"))}
  };
  $("#siSave").onclick=async()=>{
   const name=$("#siName").value.trim();
   try{const d=await api("/barber/shop",{method:"PUT",auth:true,body:{
-    name:{tr:name,en:name,ar:name},city:$("#siCity").value.trim(),district:$("#siDist").value.trim(),
+    name:{tr:name,en:name,ar:name},country:$("#siCountry").value,
+    city:$("#siCity").value,district:$("#siDist").value,
     phone:cleanPhone($("#siPhone").value),chairs:+$("#siChairs").value||1,staff:+$("#siStaff").value||1}});
    S.myShop=d.shop;store.set("myShop",S.myShop);toast(t("saved"));
   }catch(e){toast(t("connErr"))}
  };
  $("#npSave").onclick=async()=>{
-  const pw=$("#npPass").value;if(!pw){toast(t("fillAll"));return}
+  const pw=$("#npPass").value;if(pw.length<4){toast(t("fillAll"));return}
   try{await api("/barber/shop",{method:"PUT",auth:true,body:{password:pw}});
    $("#npPass").value="";toast(t("saved"));
   }catch(e){toast(t("connErr"))}
@@ -1765,7 +1808,7 @@ async function barberMessages(){
  const load=async()=>{
   try{await loadBarberData();
    const d=await api("/messages",{auth:true});S.msgs=d.messages||[];
-  }catch(e){if(e.status===401)return barberLogout();
+  }catch(e){if(e.status===401)return;
    const b=$("#msgBody");if(b)b.innerHTML=errCard("barberMessages()");return}
   store.set("seenMsgsB",Date.now());setBadge("messages",0);
   renderBarberConvs();
