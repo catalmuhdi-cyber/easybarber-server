@@ -129,6 +129,15 @@ main{max-width:1060px;margin:0 auto;padding:18px 16px 60px}
  .modal{align-items:center}.sheet{border-radius:30px;margin:20px}
  .loginCard{padding:42px 36px}
 }
+
+/* fix v2027-01-02j: red errors, nav all screens */
+.field.err .inp,.inp.err{border-color:#e03131!important;box-shadow:0 0 0 3px rgba(224,49,49,.16)}
+.field.err label{color:#c92a2a}
+.ferr{color:#c92a2a;font-size:13px;font-weight:750;margin:6px 2px 0}
+nav#nav{max-width:calc(100vw - 16px)}
+@media(max-width:767px){nav#nav{left:8px;right:8px;transform:none;width:auto}nav#nav button{flex:1 1 0;min-width:0}}
+@media(min-width:768px){nav#nav{inset-inline-start:14px}main{padding-inline-start:118px}}
+@media(min-width:1280px){nav#nav{inset-inline-start:22px}main{padding-inline-start:132px}}
 </style>
 </head>
 <body>
@@ -301,7 +310,7 @@ ur:{panel:"ایڈمن پینل",login:"لاگ ان",logout:"لاگ آؤٹ",refre
 function detectLang(){const list=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||""]);
  for(const raw of list){const code=String(raw||"").toLowerCase().split(/[-_]/)[0];
   if(LANGS.some(l=>l[0]===code))return code}return "en"}
-let lang=store.get("lang",null);if(!LANGS.some(l=>l[0]===lang))lang=detectLang();
+let lang=store.get("langChosen",false)?store.get("lang",null):null;if(!LANGS.some(l=>l[0]===lang))lang=detectLang();
 const t=k=>(T[lang]&&T[lang][k])||(PARTIAL[lang]&&PARTIAL[lang][k])||T.en[k]||k;
 const langName=c=>(LANGS.find(l=>l[0]===c)||[])[1]||c;
 /* currency symbol follows the choice saved in the app */
@@ -361,7 +370,7 @@ function langPicker(){
   "<button class='langrow' data-lang='"+c+"'>"+esc(n)+(c===lang?icon("check"):"")+"</button>").join(""));
  $$("#sheet [data-lang]").forEach(b=>b.onclick=()=>{setLang(b.dataset.lang);closeModal()});
 }
-function setLang(l){if(!LANGS.some(x=>x[0]===l))return;lang=l;store.set("lang",l);applyLang()}
+function setLang(l){if(!LANGS.some(x=>x[0]===l))return;lang=l;store.set("lang",l);store.set("langChosen",true);applyLang()}
 function applyLang(){
  document.documentElement.lang=lang;
  document.documentElement.dir=RTL[lang]?"rtl":"ltr";
@@ -393,11 +402,12 @@ document.addEventListener("click",e=>{
 $("#eyeBtn").onclick=()=>{
  const i=$("#pw");i.type=i.type==="password"?"text":"password";
  $("#eyeBtn").innerHTML=icon(i.type==="password"?"eye":"eyeoff")};
+$("#pw").addEventListener("input",()=>$("#pw").closest(".inp").classList.remove("err"));
 $("#pw").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
 $("#loginBtn").onclick=login;
 async function login(){
  const pw=$("#pw").value.trim();
- if(!pw){$("#loginErr").textContent=t("writePw");return}
+ if(!pw){$("#loginErr").textContent=t("writePw");$("#pw").closest(".inp").classList.add("err");$("#pw").focus();return}
  const btn=$("#loginBtn");btn.disabled=true;btn.textContent=t("loggingIn");
  $("#loginErr").textContent="";
  try{
@@ -406,7 +416,7 @@ async function login(){
   token=d.token;try{sessionStorage.setItem("eb_admin_token",token)}catch(e){}
   $("#pw").value="";showPanel();
  }catch(e){
-  $("#loginErr").textContent=e.status===401?t("wrongPw"):t("connErr");
+  $("#loginErr").textContent=e.status===401?t("wrongPw"):t("connErr");if(e.status===401)$("#pw").closest(".inp").classList.add("err");
  }finally{btn.disabled=false;btn.textContent=t("login")}
 }
 $("#logoutBtn").onclick=()=>{

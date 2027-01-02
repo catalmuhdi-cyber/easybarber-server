@@ -193,6 +193,15 @@ nav#nav .bdg{position:absolute;top:4px;inset-inline-end:10px;background:#e74c3c;
 .currow{display:flex;flex-wrap:wrap;gap:8px}
 .currow button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:10px 15px;font-weight:800;color:var(--navy)}
 .currow button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+
+/* fix v2027-01-02j: red errors, nav all screens */
+.field.err .inp{border-color:#e03131!important;box-shadow:0 0 0 3px rgba(224,49,49,.16)}
+.field.err label{color:#c92a2a}
+.ferr{color:#c92a2a;font-size:13px;font-weight:750;margin:6px 2px 0}
+nav#nav{max-width:calc(100vw - 16px)}
+@media(max-width:767px){nav#nav{left:8px;right:8px;transform:none;width:auto}nav#nav button{flex:1 1 0;min-width:0}}
+@media(min-width:768px){nav#nav{inset-inline-start:14px}main{padding-inline-start:118px}}
+@media(min-width:1280px){nav#nav{inset-inline-start:22px}main{padding-inline-start:132px}}
 </style>
 </head>
 <body>
@@ -666,8 +675,11 @@ ur:{home:"ہوم",requests:"میری درخواستیں",messages:"پیغاما�
 function detectLang(){const list=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||""]);
  for(const raw of list){const code=String(raw||"").toLowerCase().split(/[-_]/)[0];
   if(LANGS.some(l=>l[0]===code))return code}return "en"}
-let lang=store.get("lang",null); if(!LANGS.some(l=>l[0]===lang)) lang=detectLang();
-const t=k=>(T[lang]&&T[lang][k])||(PARTIAL[lang]&&PARTIAL[lang][k])||T.en[k]||k;
+let lang=store.get("langChosen",false)?store.get("lang",null):null; if(!LANGS.some(l=>l[0]===lang)) lang=detectLang();
+const EXTRA={tr:{findMe:"Konumu bul",locating:"Konum bulunuyor…",locFound:"Konum bulundu",locFail:"Konum bulunamadı, elle seç.",editProfile:"Profili düzenle",reqField:"Bu alan zorunlu.",phoneBad:"Geçerli bir telefon yaz.",passShort:"Şifre en az 4 karakter olmalı."},
+en:{findMe:"Find my location",locating:"Finding location…",locFound:"Location found",locFail:"Location not found, choose manually.",editProfile:"Edit profile",reqField:"This field is required.",phoneBad:"Enter a valid phone number.",passShort:"Password must be at least 4 characters."},
+ar:{findMe:"ابحث عن موقعي",locating:"جارٍ تحديد الموقع…",locFound:"تم العثور على الموقع",locFail:"لم يتم العثور على الموقع، اختر يدوياً.",editProfile:"تعديل الملف الشخصي",reqField:"هذا الحقل مطلوب.",phoneBad:"اكتب رقم هاتف صحيحاً.",passShort:"كلمة السر 4 أحرف على الأقل."}};
+const t=k=>(T[lang]&&T[lang][k])||(EXTRA[lang]&&EXTRA[lang][k])||(PARTIAL[lang]&&PARTIAL[lang][k])||T.en[k]||EXTRA.en[k]||k;
 const locName=o=>{if(!o)return"";if(typeof o==="string")return o;return o[lang]||o.tr||o.en||o.ar||Object.values(o)[0]||""};
 const langName=c=>(LANGS.find(l=>l[0]===c)||[])[1]||c;
 /* currency v2027-01-02h */
@@ -834,6 +846,37 @@ setInterval(()=>{if(!document.hidden)validateSessions()},15000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)validateSessions()});
 let toastT=null;
 function toast(msg){const el=$("#toast");el.textContent=msg;el.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("on"),2600)}
+function fieldErr(id,msg){const el=document.getElementById(id);if(!el)return false;
+ const f=el.closest(".field");if(f){f.classList.add("err");
+  let m=f.querySelector(".ferr");if(!m){m=document.createElement("p");m.className="ferr";f.appendChild(m)}m.textContent=msg}
+ el.focus();el.addEventListener("input",()=>{if(f)f.classList.remove("err")},{once:true});return false}
+function normLoc(v){return String(v||"").toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i").trim()}
+function findLocation(prefix,loc,btn){
+ if(!navigator.geolocation){toast(t("locFail"));return}
+ if(btn){btn.disabled=true;btn.textContent=t("locating")}
+ navigator.geolocation.getCurrentPosition(async pos=>{
+  try{const r=await fetch("https://api.bigdatacloud.net/data/reverse-geocode-client?latitude="+pos.coords.latitude+"&longitude="+pos.coords.longitude+"&localityLanguage="+(lang==="ar"?"ar":lang==="tr"?"tr":"en"));
+   const d=await r.json();const code=(d.countryCode||"").toUpperCase();
+   if(COUNTRIES.some(c=>c[0]===code))loc.country=code;
+   const cities=citiesOf(loc.country);
+   const cityNames=[d.city,d.locality,d.principalSubdivision].filter(Boolean);
+   let city=cities.find(c=>cityNames.some(n=>normLoc(n)===normLoc(c)))||cities.find(c=>cityNames.some(n=>normLoc(n).includes(normLoc(c))||normLoc(c).includes(normLoc(n))));
+   if(city)loc.city=city; else if(d.city)loc.city=d.city;
+   const dists=districtsOf(loc.country,loc.city);
+   const dn=[d.locality,d.localityInfo&&d.localityInfo.administrative&&d.localityInfo.administrative.slice(-1)[0]&&d.localityInfo.administrative.slice(-1)[0].name].filter(Boolean);
+   let dist=dists.find(x=>dn.some(n=>normLoc(n)===normLoc(x)));
+   loc.district=dist||dists[0]||d.locality||"";
+   loc.lat=pos.coords.latitude;loc.lng=pos.coords.longitude;
+   const co=$("#"+prefix+"Country"),ci=$("#"+prefix+"City"),di=$("#"+prefix+"Dist");
+   const fill=(el,vals,sel)=>{if(!el)return;if(sel&&!vals.includes(sel))vals=[sel].concat(vals);
+    el.innerHTML=vals.map(v=>"<option value='"+esc(v)+"'"+(v===sel?" selected":"")+">"+esc(v)+"</option>").join("")};
+   if(co)co.value=loc.country;fill(ci,citiesOf(loc.country),loc.city);fill(di,districtsOf(loc.country,loc.city),loc.district);
+   toast(t("locFound")+": "+[loc.district,loc.city].filter(Boolean).join(", "));
+  }catch(e){toast(t("locFail"))}
+  if(btn){btn.disabled=false;btn.innerHTML=icon("pin","sm")+esc(t("findMe"))}
+ },()=>{toast(t("locFail"));if(btn){btn.disabled=false;btn.innerHTML=icon("pin","sm")+esc(t("findMe"))}},{timeout:12000});
+}
+function locBtn(id){return "<button type='button' class='btn ghost block' id='"+id+"' style='margin-bottom:14px'>"+icon("pin","sm")+esc(t("findMe"))+"</button>"}
 function modal(html){$("#sheet").innerHTML='<div class="grip"></div>'+html;$("#modal").classList.add("on")}
 function closeModal(){$("#modal").classList.remove("on")}
 $("#modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
@@ -850,7 +893,7 @@ function langPicker(){
   "<button class='langrow' data-lang='"+c+"'>"+esc(n)+(c===lang?icon("check"):"")+"</button>").join(""));
  $$("#sheet [data-lang]").forEach(b=>b.onclick=()=>{setLang(b.dataset.lang);closeModal();rerender()});
 }
-function setLang(l){if(!LANGS.some(x=>x[0]===l))return;lang=l;store.set("lang",l);applyLang()}
+function setLang(l){if(!LANGS.some(x=>x[0]===l))return;lang=l;store.set("lang",l);store.set("langChosen",true);applyLang()}
 function applyLang(){
  document.documentElement.lang=lang;
  document.documentElement.dir=RTL[lang]?"rtl":"ltr";
@@ -959,7 +1002,8 @@ function showAuth(){
   "<div class='tabs'>"+["login","register"].map(k=>
     "<button data-tab='"+k+"' class='"+(authTab===k?"on":"")+"'>"+esc(t(k))+"</button>").join("")+"</div>"+
   (authTab!=="login"?"<div class='field'><label>"+esc(t("name"))+"</label><div class='inp'>"+icon("user")+
-    "<input id='auName' value='"+esc(keepName)+"' placeholder='"+esc(t("namePh"))+"' autocomplete='name'></div></div>":"")+
+    "<input id='auName' value='"+esc(keepName)+"' placeholder='"+esc(t("namePh"))+"' autocomplete='name'></div></div>"+
+    locBtn("auFind")+locSelects("au",window._auLoc||(window._auLoc={country:"TR",city:"İstanbul",district:"Kadıköy"})):"")+
   "<div class='field'><label>"+esc(t("phone"))+" *</label><div class='inp'>"+icon("phone")+
   "<input id='auPhone' type='tel' inputmode='tel' value='"+esc(keepPhone)+"' placeholder='"+esc(t("phonePh"))+"' autocomplete='tel'></div></div>"+
   (authTab==="guest"?"<p class='sub2'>"+esc(t("guestD"))+"</p>":"")+
@@ -972,16 +1016,17 @@ function showAuth(){
  const _ag=$("#auGuest"); if(_ag)_ag.onclick=()=>{authTab="guest";showAuth()};
  const _al=$("#auLogin"); if(_al)_al.onclick=()=>{authTab="login";showAuth()};
  $$("#stage [data-tab]").forEach(b=>b.onclick=()=>{authTab=b.dataset.tab;showAuth()});
+ if($("#auFind")){bindLoc("au",window._auLoc);$("#auFind").onclick=e=>findLocation("au",window._auLoc,e.currentTarget)}
  $("#auGo").onclick=async()=>{
   const phone=cleanPhone($("#auPhone").value);
-  if(!validPhone(phone)){toast(t("phoneReq"));$("#auPhone").focus();return}
+  if(!validPhone(phone)){fieldErr("auPhone",t("phoneBad"));return}
   const nameEl=$("#auName");
   const name=nameEl?nameEl.value.trim():(S.cust&&S.cust.phone===phone?S.cust.name:"");
   const btn=$("#auGo");btn.disabled=true;
   try{
    const d=await api("/customer/login",{method:"POST",body:{phone,name,deviceId:DEVICE_ID}});
    S.custToken=d.token;store.set("custToken",S.custToken);
-   S.cust={name:name||"",phone,guest:authTab==="guest"};
+   S.cust={name:name||"",phone,guest:authTab==="guest",loc:window._auLoc||null};
    store.set("cust",S.cust);showCustomer("home");
   }catch(e){btn.disabled=false;toast(t("connErr"))}
  };
@@ -1432,7 +1477,7 @@ function custProfile(){
   "<div class='profhead'><span class='ava'>"+esc(name.trim().charAt(0).toUpperCase()||"E")+"</span>"+
   "<div><h2>"+esc(name)+"</h2><p>"+esc(S.cust?S.cust.phone:"")+"</p></div></div>"+
   "<div class='menu'>"+
-  mrow("globe",t("language"),langName(lang),"lang")+mrow("wallet",t("currency"),curSym()+" "+cur,"currency")+
+  mrow("user",t("editProfile"),"","edit")+mrow("globe",t("language"),langName(lang),"lang")+mrow("wallet",t("currency"),curSym()+" "+cur,"currency")+
   "<button class='mrow' id='pNotif'><span class='mic'>"+icon("bell")+"</span>"+
    "<span>"+esc(t("notifications"))+"<small>"+esc(t("notifD"))+"</small></span>"+
    "<span class='end'><span class='switch "+(S.notif?"on":"")+"'></span></span></button>"+
@@ -1447,7 +1492,8 @@ function custProfile(){
  $("#pNotif").onclick=()=>{S.notif=!S.notif;store.set("notif",S.notif);custProfile()};
  $$("#main [data-act]").forEach(b=>b.onclick=()=>{
   const a=b.dataset.act;
-  if(a==="lang")langPicker();
+  if(a==="edit")editCustProfile();
+  else if(a==="lang")langPicker();
   else if(a==="currency")currencyPicker();
   else if(a==="help")infoBox(t("helpT"),t("helpBody"));
   else if(a==="privacy")infoBox(t("privacyT"),t("privacyBody"));
@@ -1468,6 +1514,39 @@ function mrow(ic,label,sub,act,danger){
   "<span class='end'>"+(act==="lang"||act==="currency"||act==="favs"?esc(sub):"")+icon("chev","sm chev")+"</span></button>";
 }
 
+function editCustProfile(){
+ const loc=(S.cust&&S.cust.loc)||{country:"TR",city:"İstanbul",district:"Kadıköy"};window._pLoc=Object.assign({},loc);
+ modal("<h3>"+esc(t("editProfile"))+"</h3>"+
+  "<div class='field'><label>"+esc(t("name"))+"</label><div class='inp'>"+icon("user")+"<input id='epName' value='"+esc((S.cust&&S.cust.name)||"")+"'></div></div>"+
+  "<div class='field'><label>"+esc(t("phone"))+" *</label><div class='inp'>"+icon("phone")+"<input id='epPhone' type='tel' value='"+esc((S.cust&&S.cust.phone)||"")+"'></div></div>"+
+  locBtn("epFind")+locSelects("ep",window._pLoc)+
+  "<button class='btn pri block' id='epSave'>"+esc(t("save"))+"</button>");
+ bindLoc("ep",window._pLoc);$("#epFind").onclick=e=>findLocation("ep",window._pLoc,e.currentTarget);
+ $("#epSave").onclick=async()=>{
+  const name=$("#epName").value.trim(),phone=cleanPhone($("#epPhone").value);
+  if(!validPhone(phone))return fieldErr("epPhone",t("phoneBad"));
+  try{const d=await api("/customer/login",{method:"POST",body:{phone,name,deviceId:DEVICE_ID}});
+   S.custToken=d.token;store.set("custToken",S.custToken);
+   S.cust=Object.assign({},S.cust,{name,phone,loc:window._pLoc});store.set("cust",S.cust);
+   closeModal();toast(t("saved"));custProfile();
+  }catch(e){toast(t("connErr"))}};
+}
+function editBarberProfile(){
+ const sh=S.myShop||{};window._bpLoc={country:sh.country||"TR",city:sh.city||"İstanbul",district:sh.district||"Kadıköy"};
+ modal("<h3>"+esc(t("editProfile"))+"</h3>"+
+  "<div class='field'><label>"+esc(t("shopName"))+" *</label><div class='inp'>"+icon("shop")+"<input id='bpName' value='"+esc(locName(sh.name))+"'></div></div>"+
+  "<div class='field'><label>"+esc(t("phone"))+" *</label><div class='inp'>"+icon("phone")+"<input id='bpPhone' type='tel' value='"+esc(sh.phone||"")+"'></div></div>"+
+  locBtn("bpFind")+locSelects("bp",window._bpLoc)+
+  "<button class='btn pri block' id='bpSave'>"+esc(t("save"))+"</button>");
+ bindLoc("bp",window._bpLoc);$("#bpFind").onclick=e=>findLocation("bp",window._bpLoc,e.currentTarget);
+ $("#bpSave").onclick=async()=>{
+  const name=$("#bpName").value.trim(),phone=cleanPhone($("#bpPhone").value);
+  if(!name)return fieldErr("bpName",t("reqField"));
+  if(!validPhone(phone))return fieldErr("bpPhone",t("phoneBad"));
+  try{const d=await api("/barber/shop",{method:"PUT",auth:true,body:{shop:{name:{tr:name,en:name,ar:name},phone,country:window._bpLoc.country,city:window._bpLoc.city,district:window._bpLoc.district,lat:window._bpLoc.lat||sh.lat,lng:window._bpLoc.lng||sh.lng}}});
+   S.myShop=d.shop;store.set("myShop",S.myShop);closeModal();toast(t("saved"));barberProfile();
+  }catch(e){toast(t("connErr"))}};
+}
 /* ================= BERBER ================= */
 let barbTab="login";
 async function showBarberAuth(){
@@ -1495,14 +1574,14 @@ async function showBarberAuth(){
    "<button class='btn navy block' id='bGo'>"+icon("lock","sm")+esc(t("enterPanel"))+"</button>";
   const go=async()=>{
    const shopId=$("#bShop").value,password=$("#bPass").value;
-   if(!shopId||!password){toast(t("fillAll"));return}
+   if(!shopId)return fieldErr("bShop",t("reqField"));if(!password)return fieldErr("bPass",t("reqField"));
    const btn=$("#bGo");btn.disabled=true;
    try{
     const d=await api("/barber/login",{method:"POST",body:{shopId,password}});
     S.token=d.token;S.myShop=d.shop;
     store.set("token",S.token);store.set("myShop",S.myShop);
     showBarber("panel");
-   }catch(e){btn.disabled=false;toast(e.status===401?t("wrongPass"):t("connErr"))}
+   }catch(e){btn.disabled=false;if(e.status===401)fieldErr("bPass",t("wrongPass"));else toast(t("connErr"))}
   };
   if(keep.bShop&&$("#bShop"))$("#bShop").value=keep.bShop;
   if(keep.bPass)$("#bPass").value=keep.bPass;
@@ -1513,20 +1592,22 @@ async function showBarberAuth(){
   if(!window._rLoc)window._rLoc={country:"TR",city:"İstanbul",district:"Kadıköy"};
   f.innerHTML=
    "<div class='field'><label>"+esc(t("shopName"))+" *</label><div class='inp'>"+icon("shop")+"<input id='rName'></div></div>"+
-   locSelects("r",window._rLoc)+
+   locBtn("rFind")+locSelects("r",window._rLoc)+
    "<div class='field'><label>"+esc(t("phone"))+" *</label><div class='inp'>"+icon("phone")+"<input id='rPhone' type='tel' inputmode='tel'></div></div>"+
    "<div class='two'><div class='field'><label>"+esc(t("openT"))+"</label><div class='inp'>"+icon("clock")+"<input id='rOpen' type='time' value='09:00'></div></div>"+
    "<div class='field'><label>"+esc(t("closeT"))+"</label><div class='inp'>"+icon("clock")+"<input id='rClose' type='time' value='20:00'></div></div></div>"+
    "<div class='field'><label>"+esc(t("shopPassword"))+" *</label><div class='inp'>"+icon("lock")+"<input id='rPass' type='password' autocomplete='new-password'></div></div>"+
    "<div class='field'><label>"+esc(t("passAgain"))+" *</label><div class='inp'>"+icon("lock")+"<input id='rPass2' type='password' autocomplete='new-password'></div></div>"+
    "<button class='btn gold block' id='rGo'>"+icon("plus","sm")+esc(t("createShop"))+"</button>";
-  bindLoc("r",window._rLoc);
+  bindLoc("r",window._rLoc);$("#rFind").onclick=e=>findLocation("r",window._rLoc,e.currentTarget);
   ["rName","rPhone","rOpen","rClose","rPass","rPass2"].forEach(id=>{
    if(keep[id]&&document.getElementById(id))document.getElementById(id).value=keep[id]});
   $("#rGo").onclick=async()=>{
    const name=$("#rName").value.trim(),phone=cleanPhone($("#rPhone").value),password=$("#rPass").value;
-   if(!name||!validPhone(phone)||password.length<4){toast(t("fillAll"));return}
-   if(password!==$("#rPass2").value){toast(t("passMismatch"));$("#rPass2").focus();return}
+   if(!name)return fieldErr("rName",t("reqField"));
+   if(!validPhone(phone))return fieldErr("rPhone",t("phoneBad"));
+   if(password.length<4)return fieldErr("rPass",t("passShort"));
+   if(password!==$("#rPass2").value)return fieldErr("rPass2",t("passMismatch"));
    const btn=$("#rGo");btn.disabled=true;
    try{
     const d=await api("/barber/register",{method:"POST",body:{
@@ -1534,7 +1615,7 @@ async function showBarberAuth(){
      country:$("#rCountry").value,city:$("#rCity").value,district:$("#rDist").value,
      open:$("#rOpen").value||"09:00",close:$("#rClose").value||"20:00",
      slot:30,chairs:1,staff:1,
-     lat:$("#rCity").value==="İstanbul"?41.0082:null,lng:$("#rCity").value==="İstanbul"?28.9784:null}});
+     lat:(window._rLoc&&window._rLoc.lat)||($("#rCity").value==="İstanbul"?41.0082:null),lng:(window._rLoc&&window._rLoc.lng)||($("#rCity").value==="İstanbul"?28.9784:null)}});
     S.token=d.token;S.myShop=d.shop;
     store.set("token",S.token);store.set("myShop",S.myShop);
     toast(t("saved"));showBarber("panel");
@@ -1848,7 +1929,7 @@ function barberProfile(){
   "<div><h2>"+esc(name)+"</h2><p>"+esc([sh.district,sh.city].filter(Boolean).join(", "))+
   (sh.phone?" · "+esc(sh.phone):"")+"</p></div></div>"+
   "<div class='menu'>"+
-  mrow("globe",t("language"),langName(lang),"lang")+mrow("wallet",t("currency"),curSym()+" "+cur,"currency")+
+  mrow("user",t("editProfile"),"","edit")+mrow("globe",t("language"),langName(lang),"lang")+mrow("wallet",t("currency"),curSym()+" "+cur,"currency")+
   mrow("shop",t("shopInfo"),"","shop")+
   mrow("help",t("help"),"","help")+
   mrow("shield",t("privacy"),"","privacy")+
@@ -1858,7 +1939,8 @@ function barberProfile(){
   "</div>";
  $$("#main [data-act]").forEach(b=>b.onclick=()=>{
   const a=b.dataset.act;
-  if(a==="lang")langPicker();
+  if(a==="edit")editBarberProfile();
+  else if(a==="lang")langPicker();
   else if(a==="currency")currencyPicker();
   else if(a==="shop")barberView("services");
   else if(a==="help")infoBox(t("helpT"),t("helpBody"));
@@ -1870,6 +1952,8 @@ function barberProfile(){
 
 /* ---------- başlat ---------- */
 applyLang();validateSessions();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)validateSessions()});
+setInterval(validateSessions,15000);
 setTimeout(()=>{
  $("#splash").classList.add("off");
  setTimeout(()=>$("#splash").remove(),500);
