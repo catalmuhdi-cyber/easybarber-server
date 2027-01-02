@@ -627,7 +627,11 @@ pl:{home:"Start",requests:"Moje zgłoszenia",messages:"Wiadomości",profile:"Pro
 hi:{home:"होम",requests:"मेरे अनुरोध",messages:"संदेश",profile:"प्रोफ़ाइल",panel:"पैनल",calendar:"कैलेंडर",services:"सेवाएँ",searchPh:"नाई, क्षेत्र या शहर खोजें",all:"सभी",near:"पास के",rating:"रेटिंग",price:"कीमत",openNow:"अभी खुला",favs:"पसंदीदा",open:"खुला",closed:"बंद",language:"भाषा",help:"सहायता",privacy:"गोपनीयता",logout:"लॉग आउट",switchRole:"भूमिका बदलें",save:"सहेजें",approve:"स्वीकार करें",reject:"अस्वीकार करें",complete:"पूरा करें",sendReq:"अनुरोध भेजें",login:"लॉग इन",register:"पंजीकरण",guest:"अतिथि",phone:"फ़ोन",name:"आपका नाम",skip:"छोड़ें",next:"आगे",start:"शुरू करें",back:"वापस",favorites:"मेरे पसंदीदा",notifications:"सूचनाएँ",cancelReq:"रद्द करें"},
 ur:{home:"ہوم",requests:"میری درخواستیں",messages:"پیغامات",profile:"پروفائل",panel:"پینل",calendar:"کیلنڈر",services:"خدمات",searchPh:"حجام، علاقہ یا شہر تلاش کریں",all:"سب",near:"قریب",rating:"درجہ بندی",price:"قیمت",openNow:"ابھی کھلا",favs:"پسندیدہ",open:"کھلا",closed:"بند",language:"زبان",help:"مدد",privacy:"رازداری",logout:"لاگ آؤٹ",switchRole:"کردار بدلیں",save:"محفوظ کریں",approve:"منظور کریں",reject:"مسترد کریں",complete:"مکمل کریں",sendReq:"درخواست بھیجیں",login:"لاگ ان",register:"رجسٹر کریں",guest:"مہمان",phone:"فون",name:"آپ کا نام",skip:"چھوڑیں",next:"اگلا",start:"شروع کریں",back:"واپس",favorites:"میری پسندیدہ",notifications:"اطلاعات",cancelReq:"منسوخ کریں"}
 };
-let lang=store.get("lang","tr"); if(!LANGS.some(l=>l[0]===lang)) lang="tr";
+/* auto-lang v2027-01-02g: saved manual choice first, else browser language (navigator.languages), else English */
+function detectLang(){const list=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||""]);
+ for(const raw of list){const code=String(raw||"").toLowerCase().split(/[-_]/)[0];
+  if(LANGS.some(l=>l[0]===code))return code}return "en"}
+let lang=store.get("lang",null); if(!LANGS.some(l=>l[0]===lang)) lang=detectLang();
 const t=k=>(T[lang]&&T[lang][k])||(PARTIAL[lang]&&PARTIAL[lang][k])||T.en[k]||k;
 const locName=o=>{if(!o)return"";if(typeof o==="string")return o;return o[lang]||o.tr||o.en||o.ar||Object.values(o)[0]||""};
 const langName=c=>(LANGS.find(l=>l[0]===c)||[])[1]||c;

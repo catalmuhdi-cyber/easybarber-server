@@ -1015,7 +1015,12 @@ try{S=JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){S=seed()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 (function(){var d=seed();
  if(!S||typeof S!=="object")S=d;
+ /* auto-lang v2027-01-02g: saved manual choice first, else browser language, else English.
+    Older saves have no langChosen flag; a non-default lang there means a manual choice, keep it. */
  if(!LANGS.some(function(x){return x[0]===S.lang}))S.lang="tr";
+ if(!S.langChosen&&S.lang==="tr"){var _bl=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||""]);
+  S.lang="en";for(var _i=0;_i<_bl.length;_i++){var _c=String(_bl[_i]||"").toLowerCase().split(/[-_]/)[0];
+   if(LANGS.some(function(x){return x[0]===_c})){S.lang=_c;break}}}
  S.shops=Array.isArray(S.shops)&&S.shops.length?S.shops.map(normShop):d.shops.map(normShop);
  S.bookings=Array.isArray(S.bookings)?S.bookings.map(normBooking):[];
  S.messages=Array.isArray(S.messages)?S.messages.map(normMessage):[];
@@ -1332,7 +1337,7 @@ function locateMe(){
 function showSuccess(msg){var o=document.getElementById("successOverlay");document.getElementById("successText").textContent=msg;o.classList.remove("show");void o.offsetWidth;o.classList.add("show");clearTimeout(o._h);o._h=setTimeout(function(){o.classList.remove("show")},2600)}
 /* ============ Shared UI ============ */
 function langBtns(){var labels={tr:"TR",en:"EN",ar:"AR"};return '<div class="langs">'+["tr","en","ar"].map(function(l){return '<button lang="'+l+'"'+(l==="ar"?' dir="rtl"':"")+' class="'+(S.lang===l?"on":"")+'" onclick="setLang(\''+l+'\')">'+labels[l]+'</button>'}).join("")+'</div>'}
-function setLang(l){if(!LANGS.some(function(x){return x[0]===l}))return;S.lang=l;save();render();if(ui.sheet)renderSheet()}
+function setLang(l){if(!LANGS.some(function(x){return x[0]===l}))return;S.lang=l;S.langChosen=true;save();render();if(ui.sheet)renderSheet()}
 function topbar(title,sub,backFn){return '<div class="topbar">'+(backFn?'<button class="iconbtn" onclick="'+backFn+'" aria-label="'+t("back")+'">'+IC.back+'</button>':'<div class="iconbtn" style="background:var(--gold);color:var(--navy)">'+IC.scissors+'</div>')+'<div class="grow"><div class="ttl">'+esc(title)+'</div>'+(sub?'<div class="sub">'+esc(sub)+'</div>':'')+'</div>'+langBtns()+'</div>'}
 function tabbar(items,cur,fn){return '<nav class="tabbar">'+items.map(function(it){return '<button class="tab '+(cur===it[0]?"on":"")+'" onclick="'+fn+'(\''+it[0]+'\')">'+IC[it[2]]+'<span>'+esc(t(it[1]))+'</span>'+(it[3]?'<span class="badge">'+it[3]+'</span>':'')+'</button>'}).join("")+'</nav>'}
 function locFields(prefix,loc){
